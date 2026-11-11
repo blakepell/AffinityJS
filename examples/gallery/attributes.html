@@ -1,0 +1,14 @@
+<section id="app">
+    <label>Accent<select x-model="Color">
+        <option value="#5363d7">Indigo</option><option value="#167d65">Green</option>
+    </select></label>
+    <label class="check-option"><input type="checkbox" x-model="Enabled"> Enabled</label>
+    <div class="result {{Enabled ? 'active' : 'muted'}}"
+         style="border-color: {{Color}}; color: {{Color}}"
+         title="Current accent: {{Color}}" data-enabled="{{Enabled}}" aria-label="Enabled: {{Enabled}}">
+        Text, class, style, title, data and ARIA attributes all bind.
+    </div>
+    <button disabled="{{!Enabled}}" @click="Count++">Clicked {{Count}} times</button>
+    <p>Hover over the card to see its bound title.</p>
+</section>
+

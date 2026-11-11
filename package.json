@@ -1,0 +1,20 @@
+{
+  "name": "affinityjs",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Small class-oriented UI library for plain HTML and Razor Pages",
+  "exports": { ".": "./src/affinity.js", "./core": "./src/core.js" },
+  "files": ["src"],
+  "scripts": {
+    "start": "node scripts/serve.js",
+    "build": "node scripts/build.js",
+    "test": "node --test tests/*.test.js",
+    "test:browser": "playwright test",
+    "test:razor": "playwright test --config playwright.razor.config.js"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.56.1",
+    "esbuild": "^0.25.0",
+    "happy-dom": "^21.0.4"
+  }
+}

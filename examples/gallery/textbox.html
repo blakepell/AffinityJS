@@ -1,0 +1,14 @@
+<section id="app">
+    <text-box label="Project name" placeholder="Apollo" max-length="40" is-required
+        hint="Shown on invoices and reports." x-model="Name"></text-box>
+    <text-box label="Reference code" min-length="4" max-length="8" x-model="Code"
+        @value-committed="Committed($args.Value)" @keydown.enter="Log('Enter pressed')"></text-box>
+    <text-box label="Notes" multiline rows="3" max-length="120" x-model="Notes"></text-box>
+    <text-box label="Email" type="email" autocomplete="email" error="{{EmailError}}" x-model="Email"></text-box>
+    <div class="actions">
+        <button @click="Validate()">Validate all</button>
+        <button @click="Reset()">Reset from parent</button>
+    </div>
+    <p role="status">{{Status}}</p>
+    <pre>{{JSON.stringify({ Name, Code, Notes, Email }, null, 2)}}</pre>
+</section>

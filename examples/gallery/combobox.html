@@ -1,0 +1,15 @@
+<section id="app">
+    <multi-column-combo-box label="Team lead (loaded with the page)" placeholder="Type a name or a place…"
+        items="{{People}}" columns="{{Columns}}" x-model="Lead"
+        @selection-changed="Changed('Team lead', $args)"></multi-column-combo-box>
+    <multi-column-combo-box label="Reviewer (searched on the server, bound to an ID)" placeholder="Search people…"
+        hint="Asks /api/people once you pause typing for 300 ms."
+        source="/api/people" delay="300" columns="{{Columns}}" bind="value" name="ReviewerId" x-model="ReviewerId"
+        @selection-changed="Changed('Reviewer', $args)"></multi-column-combo-box>
+    <div class="actions">
+        <button @click="Clear()">Clear from parent</button>
+        <button @click="PickFirst()">Pick the first person</button>
+    </div>
+    <p role="status">{{Message}}</p>
+    <pre>{{JSON.stringify({ Lead, ReviewerId }, null, 2)}}</pre>
+</section>

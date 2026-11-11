@@ -1,0 +1,10 @@
+<section id="app">
+    <label class="check-option"><input type="checkbox" x-model="Visible"> Show counters</label>
+    <h3>x-if: create or dispose</h3>
+    <click-counter x-if="Visible" label="Recreated counter"></click-counter>
+    <p x-else>The instance was disposed. Showing it creates a new one.</p>
+    <h3>x-show: keep the same instance</h3>
+    <click-counter x-show="Visible" label="Preserved counter"></click-counter>
+    <p class="hint">Increment both, hide them, then show them. Only the second keeps its count.</p>
+</section>
+

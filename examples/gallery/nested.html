@@ -1,0 +1,11 @@
+<section id="app">
+    <counter-panel title="A component containing two components"></counter-panel>
+    <h3>Nested loop scopes</h3>
+    <article class="person" x-for="group of Groups" x-key="group.Name">
+        <h3>{{group.Name}}</h3>
+        <p x-for="(item, index) of group.Items" x-key="item">
+            {{index + 1}}. {{group.Name}} / {{item}}
+        </p>
+    </article>
+</section>
+

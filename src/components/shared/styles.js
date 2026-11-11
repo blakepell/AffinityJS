@@ -1,0 +1,168 @@
+/**
+ * The stylesheet shared by the built-in components.
+ *
+ * Every colour and radius is a custom property declared with zero specificity, so a
+ * page can restyle the components from :root, a container, or one component tag:
+ *
+ *     :root { --afx-accent: #0f766e; --afx-radius: 4px; }
+ *
+ * Colours follow the page's `color-scheme` (light or dark) through light-dark().
+ */
+export const ComponentStyles = `
+:where(:root) {
+    --afx-accent: #4f46e5;
+    --afx-text: #1f2937;
+    --afx-muted: #6b7280;
+    --afx-placeholder: #9ca3af;
+    --afx-border: #d1d5db;
+    --afx-border-strong: #9ca3af;
+    --afx-surface: #fff;
+    --afx-surface-subtle: #f3f4f6;
+    --afx-danger: #dc2626;
+    --afx-warning: #b45309;
+    --afx-radius: 6px;
+    --afx-shadow: 0 12px 32px -8px rgb(15 23 42 / .25), 0 2px 6px rgb(15 23 42 / .08);
+    --afx-popup-z: 1000;
+}
+@supports (color: light-dark(#000, #fff)) {
+    :where(:root) {
+        --afx-accent: light-dark(#4f46e5, #818cf8);
+        --afx-text: light-dark(#1f2937, #e5e7eb);
+        --afx-muted: light-dark(#6b7280, #9ca3af);
+        --afx-placeholder: light-dark(#9ca3af, #6b7280);
+        --afx-border: light-dark(#d1d5db, #3b4354);
+        --afx-border-strong: light-dark(#9ca3af, #5b6475);
+        --afx-surface: light-dark(#fff, #111827);
+        --afx-surface-subtle: light-dark(#f3f4f6, #1c2534);
+        --afx-danger: light-dark(#dc2626, #f87171);
+        --afx-warning: light-dark(#b45309, #fbbf24);
+    }
+}
+
+.afx { display: block; min-width: 0; color: var(--afx-text); text-align: start; }
+.afx *, .afx *::before, .afx *::after { box-sizing: border-box; }
+.afx .afx-field { display: flex; flex-direction: column; gap: .375em; min-width: 0; }
+
+/* Label on the left, counter / range / selection count on the right. */
+.afx .afx-head { display: flex; align-items: baseline; justify-content: space-between; gap: .75em; }
+.afx .afx-label { display: block; margin: 0; padding: 0; color: var(--afx-text); font: inherit; font-size: .875em; font-weight: 600; line-height: 1.35; }
+.afx .afx-required { color: var(--afx-danger); }
+.afx .afx-meta { margin-inline-start: auto; color: var(--afx-muted); font-size: .8125em; line-height: 1.35; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.afx .afx-meta-limit { color: var(--afx-warning); font-weight: 600; }
+.afx .afx-meta-invalid { color: var(--afx-danger); font-weight: 600; }
+
+/* The visible control. The native input inside it is borderless. */
+.afx .afx-anchor { position: relative; }
+.afx .afx-box { display: flex; align-items: center; min-height: 2.5em; border: 1px solid var(--afx-border); border-radius: var(--afx-radius); background: var(--afx-surface); transition: border-color .15s, box-shadow .15s; }
+.afx .afx-box:hover { border-color: var(--afx-border-strong); }
+.afx .afx-box:focus-within { border-color: var(--afx-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--afx-accent) 22%, transparent); }
+.afx .afx-invalid .afx-box { border-color: var(--afx-danger); }
+.afx .afx-invalid .afx-box:focus-within { box-shadow: 0 0 0 3px color-mix(in srgb, var(--afx-danger) 22%, transparent); }
+.afx .afx-readonly .afx-box { background: var(--afx-surface-subtle); }
+.afx .afx-disabled .afx-box { border-color: var(--afx-border); background: var(--afx-surface-subtle); color: var(--afx-muted); cursor: not-allowed; }
+
+.afx .afx-input { display: block; flex: 1; width: 100%; min-width: 0; max-width: none; margin: 0; padding: .5em .75em; border: 0; border-radius: inherit; outline: 0; background: transparent; box-shadow: none; color: inherit; font: inherit; line-height: 1.5; appearance: none; }
+.afx .afx-input:focus, .afx .afx-input:focus-visible { outline: 0; box-shadow: none; }
+.afx .afx-input::placeholder { color: var(--afx-placeholder); opacity: 1; }
+.afx .afx-input:disabled { opacity: 1; cursor: not-allowed; -webkit-text-fill-color: currentColor; }
+.afx textarea.afx-input { min-height: 4.5em; resize: vertical; }
+.afx .afx-affix { flex: none; padding-inline-start: .75em; color: var(--afx-muted); line-height: 1.5; user-select: none; }
+.afx .afx-affix + .afx-input { padding-inline-start: .375em; }
+.afx .afx-affix-end { padding-inline: 0 .75em; }
+
+.afx .afx-error, .afx .afx-hint { margin: 0; font-size: .8125em; line-height: 1.4; }
+.afx .afx-error { color: var(--afx-danger); }
+.afx .afx-hint { color: var(--afx-muted); }
+
+/* Search box: a magnifier before the input, a clear button after it. */
+.afx .afx-search-icon { display: inline-grid; flex: none; place-items: center; padding-inline-start: .75em; color: var(--afx-muted); }
+.afx .afx-search-icon svg { width: 1em; height: 1em; }
+.afx .afx-search-icon + .afx-input { padding-inline-start: .5em; }
+.afx .afx-search .afx-box:focus-within .afx-search-icon { color: var(--afx-accent); }
+.afx .afx-search-clear { margin-inline-end: .3125em; }
+.afx .afx-search-clear svg { width: .625em; height: .625em; }
+
+/* Multi-select: chips and a toggle inside the box, checkboxes in the popup. */
+.afx .afx-select { position: relative; flex-wrap: wrap; gap: .25em; padding: .25em 2.125em .25em .3125em; cursor: pointer; }
+.afx .afx-disabled .afx-select { cursor: not-allowed; }
+.afx .afx-toggle { flex: 1 1 4em; min-width: 4em; min-height: 1.875em; margin: 0; padding: .125em .4375em; border: 0; border-radius: inherit; outline: 0; background: none; box-shadow: none; color: inherit; font: inherit; line-height: 1.5; text-align: start; cursor: inherit; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.afx .afx-toggle:hover, .afx .afx-toggle:disabled { background: none; opacity: 1; }
+.afx .afx-placeholder { color: var(--afx-placeholder); }
+.afx .afx-caret { position: absolute; inset-inline-end: .625em; top: .6875em; width: 1em; height: 1em; color: var(--afx-muted); pointer-events: none; transition: transform .15s; }
+.afx .afx-open .afx-caret { transform: rotate(180deg); }
+
+.afx .afx-chip { display: inline-flex; align-items: center; gap: .125em; max-width: 100%; padding: .125em .1875em .125em .625em; border-radius: 999px; background: color-mix(in srgb, var(--afx-accent) 13%, var(--afx-surface)); color: var(--afx-text); font-size: .8125em; line-height: 1.6; cursor: default; }
+.afx .afx-chip-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.afx .afx-chip-remove { display: inline-grid; flex: none; place-items: center; width: 1.375em; height: 1.375em; margin: 0; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--afx-muted); font: inherit; line-height: 1; cursor: pointer; }
+.afx .afx-chip-remove:hover { background: color-mix(in srgb, var(--afx-accent) 24%, transparent); color: var(--afx-text); }
+.afx .afx-chip-remove:focus-visible { outline: 2px solid var(--afx-accent); outline-offset: 1px; }
+.afx .afx-chip-remove:disabled { opacity: .5; cursor: not-allowed; background: transparent; }
+.afx .afx-chip-remove svg { width: .625em; height: .625em; }
+
+.afx .afx-popup { position: absolute; z-index: var(--afx-popup-z); top: calc(100% + .25em); inset-inline: 0; overflow: hidden; border: 1px solid var(--afx-border); border-radius: calc(var(--afx-radius) + 2px); background: var(--afx-surface); box-shadow: var(--afx-shadow); animation: afx-pop .12s ease-out; }
+.afx .afx-popup-up { top: auto; bottom: calc(100% + .25em); }
+.afx .afx-filter { display: block; width: calc(100% - 1em); max-width: none; margin: .5em .5em .25em; padding: .375em .625em; border: 1px solid var(--afx-border); border-radius: var(--afx-radius); outline: 0; background: var(--afx-surface); box-shadow: none; color: inherit; font: inherit; font-size: .875em; line-height: 1.5; appearance: none; }
+.afx .afx-filter:focus, .afx .afx-filter:focus-visible { border-color: var(--afx-accent); outline: 0; box-shadow: 0 0 0 3px color-mix(in srgb, var(--afx-accent) 22%, transparent); }
+.afx .afx-filter::placeholder { color: var(--afx-placeholder); opacity: 1; }
+.afx .afx-actions { display: flex; justify-content: space-between; gap: .5em; padding: .375em .625em; border-bottom: 1px solid var(--afx-border); }
+.afx .afx-link { margin: 0; padding: .125em .25em; border: 0; border-radius: 4px; background: none; color: var(--afx-accent); font: inherit; font-size: .8125em; font-weight: 600; line-height: 1.5; cursor: pointer; }
+.afx .afx-link:hover { background: none; text-decoration: underline; }
+.afx .afx-link:focus-visible { outline: 2px solid var(--afx-accent); outline-offset: 1px; }
+.afx .afx-link:disabled { color: var(--afx-muted); opacity: .7; text-decoration: none; cursor: default; }
+.afx .afx-options { max-height: 15em; padding: .25em; overflow: auto; overscroll-behavior: contain; }
+.afx .afx-option { display: flex; align-items: center; gap: .625em; margin: 0; padding: .4375em .625em; border-radius: calc(var(--afx-radius) - 2px); color: var(--afx-text); font: inherit; font-size: .9375em; font-weight: 400; line-height: 1.4; cursor: pointer; user-select: none; }
+.afx .afx-option:hover { background: var(--afx-surface-subtle); }
+.afx .afx-check { flex: none; width: 1.0625em; height: 1.0625em; margin: 0; accent-color: var(--afx-accent); cursor: pointer; }
+.afx .afx-check:focus-visible { outline: 2px solid var(--afx-accent); outline-offset: 2px; }
+.afx .afx-empty { margin: 0; padding: .75em; color: var(--afx-muted); font-size: .875em; text-align: center; }
+
+/* Multi-column combo box: an input with buttons in the box, a grid of rows in the popup. */
+.afx .afx-combo { padding-inline-end: .3125em; }
+.afx .afx-combo .afx-input { text-overflow: ellipsis; }
+.afx .afx-combo-button { display: inline-grid; flex: none; place-items: center; width: 1.75em; height: 1.75em; margin: 0; padding: 0; border: 0; border-radius: calc(var(--afx-radius) - 2px); background: transparent; box-shadow: none; color: var(--afx-muted); font: inherit; line-height: 1; cursor: pointer; }
+.afx .afx-combo-button:hover { background: var(--afx-surface-subtle); color: var(--afx-text); }
+.afx .afx-combo-button:disabled { background: transparent; color: var(--afx-muted); opacity: .6; cursor: not-allowed; }
+.afx .afx-combo-button svg { width: 1em; height: 1em; transition: transform .15s; }
+.afx .afx-combo-clear svg { width: .625em; height: .625em; }
+.afx .afx-open .afx-combo-toggle svg { transform: rotate(180deg); }
+
+.afx .afx-popup-sized { inset-inline-end: auto; max-width: calc(100vw - 2em); }
+.afx .afx-grid { max-height: 17em; overflow: auto; overscroll-behavior: contain; font-size: .9375em; }
+.afx .afx-grid-headed { scroll-padding-top: 2.25em; }
+.afx .afx-grid-body { min-width: var(--afx-grid-min, 0); }
+.afx .afx-grid-head, .afx .afx-grid-row { display: grid; grid-template-columns: var(--afx-columns, minmax(0, 1fr)); }
+.afx .afx-grid-cell { min-width: 0; padding: .4375em .75em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.afx .afx-grid-head { position: sticky; z-index: 1; top: 0; border-bottom: 1px solid var(--afx-border); background: var(--afx-surface-subtle); color: var(--afx-muted); font-weight: 600; letter-spacing: .04em; text-transform: uppercase; user-select: none; }
+.afx .afx-grid-head .afx-grid-cell { padding: .625em .9375em; font-size: .8em; line-height: 1.4; }
+.afx .afx-grid-row { color: var(--afx-text); line-height: 1.4; cursor: pointer; user-select: none; }
+.afx .afx-grid-row + .afx-grid-row { border-top: 1px solid color-mix(in srgb, var(--afx-border) 50%, transparent); }
+.afx .afx-grid-row:hover { background: var(--afx-surface-subtle); }
+.afx .afx-grid-active, .afx .afx-grid-active:hover { background: color-mix(in srgb, var(--afx-accent) 13%, var(--afx-surface)); }
+.afx .afx-grid-selected { box-shadow: inset 3px 0 0 var(--afx-accent); }
+.afx .afx-grid-selected .afx-grid-cell:first-child { font-weight: 600; }
+.afx .afx-grid-foot { padding: .375em .75em; border-top: 1px solid var(--afx-border); background: var(--afx-surface-subtle); color: var(--afx-muted); font-size: .8125em; line-height: 1.5; }
+
+@keyframes afx-pop { from { opacity: 0; transform: translateY(-4px); } }
+@media (prefers-reduced-motion: reduce) {
+    .afx .afx-box, .afx .afx-caret, .afx .afx-combo-button svg { transition: none; }
+    .afx .afx-popup { animation: none; }
+}
+`;
+
+const installed = new WeakSet();
+
+/**
+ * Add the stylesheet to a document once. A page that ships the CSS itself (for
+ * example under a strict style-src policy) marks its own <link> or <style> with
+ * `data-affinity-styles`, and nothing is injected.
+ */
+export function installStyles(document) {
+    if (!document || installed.has(document)) return;
+    installed.add(document);
+    if (document.querySelector('[data-affinity-styles]')) return;
+    const style = document.createElement('style');
+    style.setAttribute('data-affinity-styles', '');
+    style.textContent = ComponentStyles;
+    // First in <head>, so the page's own stylesheets win any tie.
+    (document.head ?? document.documentElement).prepend(style);
+}

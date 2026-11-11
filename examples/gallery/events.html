@@ -1,0 +1,13 @@
+<section id="app">
+    <h3>Native events</h3>
+    <button @click="Clicks++" @mouseover="Hover()">Clicked {{Clicks}} times</button>
+    <p>{{HoverText}}</p>
+    <label>Press Enter<input @keydown.enter="EnterCount++"></label>
+    <p>Enter pressed {{EnterCount}} times</p>
+    <h3>Component event → caller</h3>
+    <signal-button label="Send custom event" @chosen="Receive($sender, $args)"></signal-button>
+    <p role="status">{{Message}}</p>
+    <button @click.once="Once()">Runs only once</button>
+    <p>{{OnceMessage}}</p>
+</section>
+

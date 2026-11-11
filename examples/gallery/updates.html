@@ -1,0 +1,11 @@
+<section id="app">
+    <p class="result">{{Person.Name}}</p>
+    <div class="actions">
+        <button @click="Replace()">Replace object</button>
+        <button @click="Mutate()">Mutate + Invalidate</button>
+        <button @click="Add()">Push + Invalidate</button>
+    </div>
+    <label>Nested x-model invalidates automatically<input x-model="Person.Name"></label>
+    <ul><li x-for="item of Items" x-key="item.Id">{{item.Name}}</li></ul>
+</section>
+

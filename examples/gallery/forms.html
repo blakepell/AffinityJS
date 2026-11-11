@@ -1,0 +1,24 @@
+<section id="app">
+    <form @submit.prevent="Save()">
+        <label>Name<input x-model="Name" required></label>
+        <label>Seats<input type="number" min="1" x-model="Seats"></label>
+        <label class="check-option"><input type="checkbox" x-model="Enabled"> Enabled</label>
+        <fieldset><legend>Plan</legend>
+            <label><input type="radio" name="plan" value="personal" x-model="Plan"> Personal</label>
+            <label><input type="radio" name="plan" value="team" x-model="Plan"> Team</label>
+        </fieldset>
+        <label>Language<select x-model="Language">
+            <option value="js">JavaScript</option><option value="cs">C#</option>
+        </select></label>
+        <label>Skills (Ctrl / Command to select multiple)
+            <select multiple x-model="Skills">
+                <option value="html">HTML</option><option value="css">CSS</option><option value="js">JavaScript</option>
+            </select>
+        </label>
+        <label>Notes<textarea x-model="Notes"></textarea></label>
+        <button type="submit">Save locally</button>
+    </form>
+    <pre>{{JSON.stringify({Name, Seats, Enabled, Plan, Language, Skills, Notes}, null, 2)}}</pre>
+    <p role="status">{{Status}}</p>
+</section>
+

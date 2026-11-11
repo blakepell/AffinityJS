@@ -1,0 +1,13 @@
+<section id="app">
+    <form @submit.prevent="Submit($event.target)">
+        <currency-box label="Invoice amount" name="Amount" is-required x-model="Amount"></currency-box>
+        <div class="columns">
+            <currency-box label="Deposit" name="Deposit" min="0" max="500" x-model="Deposit"></currency-box>
+            <currency-box label="Adjustment" name="Adjustment" allow-negative
+                hint="Credits are negative." x-model="Adjustment"></currency-box>
+        </div>
+        <button type="submit">Submit form</button>
+    </form>
+    <div class="result"><span class="caption">BALANCE DUE</span><h2>{{Balance}}</h2></div>
+    <p role="status">{{Status}}</p>
+</section>

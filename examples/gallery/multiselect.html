@@ -1,0 +1,12 @@
+<section id="app">
+    <multi-select label="Choose your team" items="{{People}}" x-model="Selected"
+        @selection-changed="Changed($args)"></multi-select>
+    <multi-select label="Reviewers (bound to IDs)" items="{{People}}" bind="value" filterable
+        placeholder="Nobody yet" x-model="ReviewerIds"></multi-select>
+    <div class="actions">
+        <button @click="Clear()">Clear from parent</button>
+        <button @click="Reload()">Reload people</button>
+    </div>
+    <p role="status">{{Message}}</p>
+    <pre>{{JSON.stringify({ Selected, ReviewerIds }, null, 2)}}</pre>
+</section>

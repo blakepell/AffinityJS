@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Learn AffinityJS with live examples, editable source and a complete syntax reference.">
+    <title>AffinityJS — Example studio</title>
+    <link rel="stylesheet" href="/examples/studio.css">
+    <script>
+        // Apply the saved theme before first paint to avoid a flash.
+        (function () {
+            var m = document.cookie.match(/(?:^|; )theme=(light|dark)/);
+            var dark = m ? m[1] === 'dark' : window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches;
+            document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+        })();
+    </script>
+</head>
+<body>
+    <a class="skip-link" href="#main">Skip to example</a>
+    <header class="topbar">
+        <a class="brand" href="#example/binding" aria-label="AffinityJS home"><span class="brand-mark">a</span><span>Affinity<span class="brand-light">JS</span></span><span class="version">0.1</span></a>
+        <nav aria-label="Main navigation"><a id="examples-link" href="#example/binding">Examples</a><a id="reference-link" href="#docs">Reference</a></nav>
+        <span class="top-note"><span class="status-dot"></span>No build step. Just JavaScript.</span>
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch to dark theme" title="Toggle light/dark theme">
+            <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+            <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        </button>
+    </header>
+    <div class="workspace">
+        <aside class="sidebar">
+            <div class="sidebar-heading"><span class="eyebrow">EXAMPLE LIBRARY</span><span id="example-count" class="count">17</span></div>
+            <div id="search-host" class="search-host"><search-box id="search" watermark="Find an example…" aria-label="Find an example" name="example-filter"></search-box></div>
+            <nav id="example-nav" aria-label="Examples"></nav>
+            <p id="no-results" hidden>No matching examples.</p>
+        </aside>
+        <main id="main" tabindex="-1">
+            <div id="example-view">
+                <div class="breadcrumb">EXAMPLES <span>/</span> <span id="group-name"></span></div>
+                <div class="example-heading"><div><h1 id="example-title"></h1><p id="example-summary"></p></div><a id="feature-reference" class="text-link" href="#docs">Read the reference ↗</a></div>
+                <p id="description" class="description"></p>
+                <div id="tags" class="tags"></div>
+                <div class="studio">
+                    <section class="preview-panel" aria-label="Live preview">
+                        <div class="panel-toolbar"><div><span class="status-dot"></span><strong>Live preview</strong></div><button id="reset" class="quiet-button" title="Restore original source and restart">↻ Reset</button></div>
+                        <div class="preview-canvas"><iframe id="preview" title="Live example preview" sandbox="allow-scripts allow-same-origin allow-forms" referrerpolicy="no-referrer"></iframe></div>
+                        <div class="try-it"><span class="try-icon">↳</span><div><strong>TRY IT OUT</strong><p id="try-text"></p></div></div>
+                    </section>
+                    <section class="source-panel" aria-label="Example source">
+                        <div class="source-toolbar"><div id="source-tabs" role="tablist" aria-label="Source files"></div><button id="copy" class="copy-button" aria-label="Copy current source">Copy</button></div>
+                        <div class="file-bar"><span id="filename"></span><button id="edit" class="source-action" aria-pressed="false">Edit source</button></div>
+                        <div id="source-content" role="tabpanel" tabindex="0"><pre id="code"><code id="highlighted"></code></pre><textarea id="editor" aria-label="Source editor" spellcheck="false" wrap="off" hidden></textarea></div>
+                        <div class="source-footer"><span id="source-meta"></span><div><span id="edit-state">Original source</span><button id="run" class="run-button">▶ Run</button></div></div>
+                    </section>
+                </div>
+                <p id="feedback" class="feedback" role="status" aria-live="polite"></p>
+                <div class="below-studio"><p><span class="mini-icon">&lt;/&gt;</span> Real source. Running locally. <span class="muted">Edit HTML or JavaScript, then Run.</span></p><a id="next-example" href="#example/forms">Next example →</a></div>
+                <section id="key-explainer" class="concept-card" hidden>
+                    <div><span class="eyebrow">UNDERSTANDING IDENTITY</span><h2>A key belongs to the renderer.</h2><p><code>x-for</code> creates the <code>person</code> variable. <code>x-key="person.Id"</code> identifies its row. <code>x-if</code> decides whether that row's contents exist.</p></div>
+                    <div class="identity-flow" aria-label="A keyed row keeps its counter when moved"><div><small>BEFORE REVERSING</small><span>Ada <b>key 1 · count 3</b></span><span>Grace <b>key 2 · count 0</b></span></div><span class="flow-arrow">→</span><div><small>AFTER REVERSING</small><span>Grace <b>key 2 · count 0</b></span><span>Ada <b>key 1 · count 3</b></span></div></div>
+                </section>
+            </div>
+            <section id="docs-view" hidden>
+                <div class="breadcrumb">DOCUMENTATION <span>/</span> REFERENCE</div>
+                <div class="example-heading"><div><h1>Small syntax. Clear behavior.</h1><p>The complete AffinityJS reference.</p></div><a href="/README.md" class="text-link" download>Download Markdown ↓</a></div>
+                <div class="docs-layout"><article id="documentation" class="documentation"></article><nav id="docs-toc" aria-label="On this page"><strong>ON THIS PAGE</strong></nav></div>
+            </section>
+            <noscript>This examples page requires JavaScript. The full reference is in README.md.</noscript>
+        </main>
+    </div>
+    <script type="module" src="/examples/studio.js"></script>
+</body>
+</html>
+

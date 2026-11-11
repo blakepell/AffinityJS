@@ -1,0 +1,13 @@
+<section id="app">
+    <div class="columns">
+        <number-box label="Quantity" min="1" max="99" is-required x-model="Quantity"></number-box>
+        <number-box label="Weight" decimals="2" min="0" suffix="kg" x-model="Weight"></number-box>
+        <number-box label="Discount" min="0" max="100" step="5" suffix="%" x-model="Discount"
+            hint="Arrow keys step by 5."></number-box>
+        <number-box label="Temperature" decimals="1" suffix="°C" x-model="Temperature"></number-box>
+    </div>
+    <number-box label="Units shipped" use-grouping x-model="Units"
+        @value-committed="Committed($args.Value)"></number-box>
+    <p role="status">{{Status}}</p>
+    <pre>{{JSON.stringify({ Quantity, Weight, Discount, Temperature, Units }, null, 2)}}</pre>
+</section>

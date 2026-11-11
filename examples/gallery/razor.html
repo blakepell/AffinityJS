@@ -1,0 +1,7 @@
+<!-- This is the browser HTML equivalent of Razor's encoded attribute. -->
+<section id="app" data-initial-state="{&quot;Name&quot;:&quot;Blake from Razor&quot;}">
+    <label>Name<input x-model="Name"></label>
+    <p class="result">Hello, {{Name}}!</p>
+    <button x-on:click="Clear()">Clear</button>
+</section>
+

@@ -1,0 +1,12 @@
+<section id="app">
+    <p class="result" role="status">{{Status}}</p>
+    <p>Timer ticks: {{Ticks}}</p>
+    <div class="actions">
+        <button @click="Fail()">Throw sync error</button>
+        <button @click="FailAsync()">Throw async error</button>
+        <button @click="Stop()">Dispose app</button>
+    </div>
+    <p role="alert" x-if="ErrorMessage">{{ErrorMessage}}</p>
+    <p class="hint">Dispose stops the timer and removes handlers. Reset the preview to mount a fresh instance.</p>
+</section>
+

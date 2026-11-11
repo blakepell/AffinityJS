@@ -1,0 +1,16 @@
+<section id="app">
+    <div class="actions">
+        <button @click="Reverse()">Reverse order</button>
+        <button @click="ToggleAda()">Toggle Ada's visibility</button>
+        <button @click="Replace()">Replace objects, same IDs</button>
+    </div>
+    <p class="hint">Increment Ada's counter, then reverse. Her count follows her ID.</p>
+    <article class="person" x-for="(person, index) of People" x-key="person.Id"
+             x-if="person.IsActive" data-person-id="{{person.Id}}">
+        <span class="caption">POSITION {{index + 1}} · KEY {{person.Id}}</span>
+        <label>Name<input x-model="person.Name"></label>
+        <click-counter label="{{person.Name}}"></click-counter>
+    </article>
+    <p class="hint">Hiding Ada with x-if disposes her counter; showing her creates a fresh one.</p>
+</section>
+

@@ -1,0 +1,48 @@
+@page
+@model IndexModel
+@using System.Text.Json
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>AffinityJS + Razor Pages</title>
+    <link rel="stylesheet" href="/examples/style.css">
+</head>
+<body>
+    <header><span class="eyebrow">AffinityJS / ASP.NET Core</span><h1>Razor renders. Affinity binds.</h1></header>
+    @if (Model.SavedName is not null)
+    {
+        <p id="server-result" role="status">Server received: @Model.SavedName</p>
+    }
+    <main id="app" class="grid" data-initial-state="@JsonSerializer.Serialize(Model.InitialState)">
+        <section class="card">
+            <h2>State supplied by the page model</h2>
+            <form method="post" asp-page-handler="Save">
+                <label asp-for="Name"></label>
+                <input asp-for="Name" x-model="Name">
+                <p id="greeting">{{Greeting}}</p>
+                <div class="actions">
+                    <button type="button" x-on:click="Clear()">Clear via x-on:click</button>
+                    <button type="button" @@click="Clear()">Clear via escaped @@click</button>
+                    <button type="submit">Submit to Razor handler</button>
+                </div>
+                <p class="muted">The server receives a normal form POST with Razor's antiforgery token. This demo echoes the name; it does not persist it.</p>
+            </form>
+        </section>
+        <section class="card">
+            <h2>Built-in components</h2>
+            <text-box label="Display name" max-length="40" x-model="Name"></text-box>
+            <currency-box label="Budget" max="10000" x-model="Budget"></currency-box>
+            <multi-select label="Team" items="{{People}}" x-model="SelectedPeople"></multi-select>
+            <pre>{{JSON.stringify({ Budget, Team: SelectedPeople }, null, 2)}}</pre>
+        </section>
+    </main>
+    <script type="module">
+        import { PeopleApp } from '/examples/app.js';
+        const root = document.querySelector('#app');
+        const initialState = JSON.parse(root.dataset.initialState);
+        window.demo = new PeopleApp().Mount(root, initialState);
+    </script>
+</body>
+</html>

@@ -1,0 +1,48 @@
+<section id="app">
+    <form @submit.prevent="Submit($event.target)">
+        <h3>Named masks</h3>
+        <div class="columns">
+            <masked-text-box label="Phone" mask="phone" name="Phone" is-required
+                hint="Paste 317-555-1234 or (317) 555-1234." x-model="Phone"></masked-text-box>
+            <masked-text-box label="Mobile" mask="phone" include-literals name="Mobile"
+                hint="Bound with literals." x-model="Mobile"></masked-text-box>
+        </div>
+        <div class="columns">
+            <masked-text-box label="ZIP code" mask="zip" name="Zip" is-required x-model="Zip"></masked-text-box>
+            <masked-text-box label="ZIP+4" mask="zip4" name="Zip4"
+                hint="The last four digits are optional." x-model="Zip4"></masked-text-box>
+        </div>
+        <div class="columns">
+            <masked-text-box label="SSN" mask="ssn" name="Ssn" is-required x-model="Ssn"></masked-text-box>
+            <masked-text-box label="EIN" mask="ein" name="Ein" x-model="Ein"></masked-text-box>
+        </div>
+        <div class="columns">
+            <masked-text-box label="Date of birth" mask="date" include-literals name="BirthDate" x-model="BirthDate"></masked-text-box>
+            <masked-text-box label="Card number" mask="credit-card" name="Card" x-model="Card"
+                @value-committed="Committed('Card', $args.Value)"></masked-text-box>
+        </div>
+
+        <h3>Custom masks</h3>
+        <div class="columns">
+            <masked-text-box label="Part number" mask=">LL-0000" name="Part"
+                hint="Letters become upper case." x-model="Part"></masked-text-box>
+            <masked-text-box label="Appointment" mask="00:00 [AP]M" prompt-char="#"
+                include-literals hint="A custom prompt and a [AP] set." x-model="Appointment"></masked-text-box>
+            <masked-text-box label="Serial" mask="SN-AAAA-aaaa" is-enabled="{{IsEnabled}}"
+                hint="Four required, four optional." x-model="Serial"></masked-text-box>
+        </div>
+        <div class="columns">
+            <masked-text-box label="IPv4 address" mask="099.099.099.099" include-literals name="Ip"
+                hint="One to three digits per part. Type a period to finish a part." error="{{IpError}}" x-model="Ip"></masked-text-box>
+        </div>
+
+        <div class="actions">
+            <button type="submit">Submit form</button>
+            <button type="button" @click="Fill()">Fill from parent</button>
+            <button type="button" @click="Clear()">Clear</button>
+            <button type="button" @click="IsEnabled = !IsEnabled">{{IsEnabled ? 'Disable' : 'Enable'}} serial</button>
+        </div>
+    </form>
+    <p role="status">{{Status}}</p>
+    <pre>{{JSON.stringify({ Phone, Mobile, Zip, Zip4, Ssn, Ein, BirthDate, Card, Part, Appointment, Serial, Ip }, null, 2)}}</pre>
+</section>

@@ -1,0 +1,12 @@
+<section id="app">
+    <label for="name">Your name</label>
+    <input id="name" x-model="Name" placeholder="Try changing your name">
+    <div class="result"><span class="caption">LIVE OUTPUT</span><h2>{{Greeting}}</h2></div>
+    <label for="mirror">One-way mirror</label>
+    <input id="mirror" value="{{Name}}" readonly>
+    <div class="actions"><button @click="Clear()">Clear name</button></div>
+    <label for="alias">Optional C#-style property (trims whitespace)</label>
+    <input id="alias" x-model="Alias">
+    <p>Alias: {{Alias}}</p>
+</section>
+

@@ -1,47 +1,709 @@
-# CSJS
+# AffinityJS
 
-Run `npm run dev`, then open **http://localhost:5173** for the Examples dashboard. Requires Node 22 or newer; there are no packages to install. Files reload on save. Use `npm run dev -- --port 8080` or `PORT` to change the port. The development server binds to your computer's loopback interface. Stop it with **Ctrl+C**, **Ctrl+X**, or **q**. Terminal input settings are restored and the file watcher, reload streams, and HTTP connections are closed. Piped input also accepts `q` or `exit` followed by Enter, and the server stops when its input closes. Run `npm test` for compiler, template, source-loading, and server shutdown checks.
+A small class-oriented JavaScript UI library for standalone HTML and ASP.NET Core Razor Pages. No runtime dependencies, JSX, decorators, compilation, or reactive value wrappers. Public fields are bindable; getters and setters are optional.
 
-The dashboard links to two runnable examples:
+## Run the examples
 
-- `examples/profile.html`: the original profile, conditionals, arrays, and dynamic styling demo.
-- `examples/click-list.html`: a button with `x-click="AddItem()"` calls a CSJS method that appends items to a list rendered with `x-for`.
+Requires Node.js 20 or newer for the development server. The browser library itself only needs a modern browser with ES module support.
 
-The profile example keeps its inline `Program` and HTML template. Its library and model are loaded in document order:
-
-```html
-<script type="text/csharp" src="../lib/stdlib.csjs"></script>
-<script type="text/csharp" src="./Person.csjs"></script>
-<script type="text/csharp" id="Program">
-    public class Program {
-        public Person Who;
-        void OnLoaded() {
-            this.Who = new Person("Blake", "Pell", 48, 182.6, "#4f46e5");
-        }
-    }
-</script>
-<script type="module" src="../src/runtime.js"></script>
+```sh
+npm start
 ```
 
-`text/csjs` is also accepted. External sources resolve relative to the document URL (including `<base>`). All sources load before compilation and share a lexical scope. Keep dependencies before the classes that use them. Opening `index.html` directly from disk is unsupported: ES modules and source fetching require HTTP. Static hosting works without a build step.
+Open **http://127.0.0.1:5173** for the **Example studio**. No npm installation is needed to run this server. Choose from 18 examples, use the live preview, and inspect the actual HTML, JavaScript, component, or Razor source with syntax highlighting and line numbers. Search by feature name or syntax. Each example has a stable URL such as `/#example/keyed`.
 
-## Language design
+Select **Edit source**, change the HTML or JavaScript, then **Run** (or Ctrl/Command+Enter in the editor). **Reset** restores the original files and mounts a fresh example. Switching examples retains edits in memory for this browser tab; reloading discards them. Copy copies the current source. Component and Razor tabs are read-only references. The preview executes your HTML/JavaScript as trusted code with same-origin access; it is not an isolation boundary for untrusted programs. Razor source is displayed, not compiled in the browser.
 
-CSJS is a small, dynamically typed language with C# style declarations and JavaScript expressions. It is not a C# implementation. Types currently document intent and are erased; access modifiers are accepted but do not enforce visibility. Fields default to `null`. Use `this.Member` inside class methods. Constructors, static members, typed method parameters with defaults, typed local declarations, both `string[] names` and `string names[]`, and `foreach (Type item in expression)` are supported. Expressions, object/array literals, control flow, calls, and backtick strings use JavaScript semantics. Use explicit semicolons. The small standard library currently supplies `Console.WriteLine` and an `Exception` class with `Message`; it is extended with ordinary CSJS classes.
+The **Reference** tab renders this README with a table of contents. Individual examples live in `examples/gallery/`. The built-in components live in `src/components/`; small components used only by the examples live in `examples/controls.js`. No external font, CDN, or editor dependency is required.
 
-Keep future features in the appropriate layer:
+To run the Razor example, install the .NET 10 SDK:
 
-- `src/compiler.js`: the tokenizer protects comments and string literals; the parser produces class/member nodes; emission turns those nodes into JavaScript. `parse()` exposes this structure for tooling. Syntax errors carry source names, lines and columns.
-- Body transforms handle statement sugar. `compile(sources, { transforms: [customTransform, ...defaultTransforms] })` adds a rule returning `{ consumed, code }` for matched tokens, or `null`. Add structural features such as inheritance or properties to the parser and AST instead of introducing global text replacements.
-- `src/runtime.js`: source loading, source display, compilation, lifecycle, and diagnostics. `OnLoaded()` runs before rendering and can return a promise; `OnError(error)` receives initialization/rendering errors once an instance exists. `window.csjsReady` resolves to the instance, and the document emits `csjs:ready` on success.
-- `src/template.js`: HTML binding is independent of language compilation. `{{ expression }}` interpolates text or attributes, `x-for="item in collection"` introduces a branch-local variable, and adjacent `x-if="expression"` / `x-else` elements select a branch. Loops nest and their children inherit locals. Put a conditional pair inside a repeated wrapper when using both together. Prototype methods and `this` are available in expressions. All CSJS directives and event attributes use the `x-` prefix.
+```sh
+dotnet run --project examples/RazorDemo --urls http://127.0.0.1:5180
+```
 
-`x-click="AddItem()"` attaches a native click listener. The expression can call a method on the Program instance, use loop locals, or access the native event as `$event` (for example, `x-click="Select(item, $event)"`). A handler's returned promise is awaited before the template is rendered again from the same Program instance. Event and rendering errors go through `OnError` and the visible error panel. Use `type="button"` for buttons in forms when submission is not intended; native event behavior is preserved.
+Open **http://127.0.0.1:5180**. This demo serves the same source modules directly from the repository, so run it from this checkout. For your own application, copy `src` into `wwwroot/js/affinity` and import `affinity.js` from there.
 
-Rendering runs after initialization and after successful click handlers. It replaces the target's contents; it does not yet track state changes outside event handlers, preserve child DOM state/focus, or provide components or two-way binding. Text values are inserted as text, never parsed as HTML. The source panel retains source formatting and highlights tokens.
+## A complete small app
 
-`x-cloak` hides initial content with the `[x-cloak] { display: none !important; }` rule in the example stylesheet. Rendering removes it from the target and rendered elements after success; initialization failures reveal the error panel. `v-cloak` and `v-for` are Vue conventions, not standard HTML or JavaScript. CSJS uses `x-cloak` and `x-for`.
+```html
+<section id="app">
+    <label>Name <input x-model="Name"></label>
+    <p>Hello, {{Name}}!</p>
+    <input value="{{Name}}" readonly>
+    <button @click="Clear()">Clear</button>
+</section>
 
-The next language features should have explicit grammar and AST nodes, accompanying diagnostics, and focused behavior tests. Candidates include properties, inheritance, and imports. Generics, overloads, C# interpolation, namespaces, regular-expression literals, automatic semicolon insertion, and type checking are outside the current subset. All classes and methods need typed declarations; JavaScript is used for expressions and statement bodies. Invalid generated JavaScript also produces a visible error, but its location refers to generated code; source maps are not implemented.
+<script type="module">
+    import { App } from './src/affinity.js';
 
-CSJS scripts and template expressions execute with the page's JavaScript privileges using `Function`. They must be trusted, and the hosting content security policy must allow dynamic compilation. The profile example retains the original Tailwind CDN styling, so its visual presentation requires internet access. The dashboard and click example use local styles and work offline when served over HTTP.
+    class GreetingApp extends App {
+        Name = 'Blake';
+        Clear() { this.Name = ''; }
+    }
+
+    const app = new GreetingApp();
+    app.OnLoaded.Subscribe(() => console.log('Mounted'));
+    app.OnError.Subscribe((sender, args) => console.error(args.Error));
+    app.Mount('#app');
+</script>
+```
+
+`Mount()` accepts an element or selector and returns the instance. It binds the element's contents. Keep unrelated server-rendered content outside that element. Multiple apps may coexist on different elements.
+
+## Fields and updates
+
+```javascript
+class Example extends App {
+    Name = '';
+    People = [];
+    Person = { Name: 'Ada' };
+
+    // Optional native properties work too.
+    get Greeting() { return `Hello, ${this.Name}`; }
+    get Alias() { return this.Name; }
+    set Alias(value) { this.Name = value.trim(); }
+
+    Add(person) { this.People = [...this.People, person]; }
+}
+```
+
+Fields are observed after derived-class initialization, during mounting. Ordinary top-level assignments schedule a batched microtask update. No `ref()`, `.value`, or app-instance proxy is needed. Internally, the library installs property descriptors. Computed getters reevaluate with bindings; keep them pure.
+
+Nested objects and arrays are **not deeply observed**. Replace the field or explicitly invalidate:
+
+```javascript
+this.Person = { ...this.Person, Name: 'Grace' };
+this.People = [...this.People, newPerson];
+
+// Alternatively:
+this.Person.Name = 'Grace';
+this.People.push(newPerson);
+this.Invalidate();
+```
+
+`x-model="Person.Name"` automatically invalidates after writing a nested path. Declare fields before mounting; adding a new field later does not automatically make assignments observable. `Flush()` applies pending changes synchronously when needed by integration code or tests.
+
+The implementation reevaluates bindings on an owning app's update and only changes DOM values that need updating. It does not perform dependency tracking. One-way bindings avoid write-back listeners; they still refresh with state.
+
+## Syntax at a glance
+
+| Syntax | Meaning | Example |
+| --- | --- | --- |
+| `{{expression}}` | Read a value into text or an attribute; one-way | `<p>{{Name}}</p>` |
+| `x-model` | Write user edits back to a declared field or path | `<input x-model="Name">` |
+| `@event` / `x-on:event` | Run an expression when a native or component event fires | `<button @click="Save()">Save</button>` |
+| `x-if` | Create the subtree when true; dispose it when false | `<div x-if="IsEnabled">...</div>` |
+| `x-else` | Alternative subtree for the preceding sibling's `x-if` | `<p x-else>Disabled</p>` |
+| `x-show` | Toggle CSS display while retaining the subtree and its state | `<div x-show="IsOpen">...</div>` |
+| `x-for` | Repeat an element for each array item; introduce loop variables | `<p x-for="(person, index) of People">...</p>` |
+| `x-key` | Identify a repeated row across updates, without assigning data | `<p x-for="person of People" x-key="person.Id">...</p>` |
+| Component input | Set an inferred or declared public property | `<text-box max-length="100"></text-box>` |
+
+Directive expressions do not need double braces: use `x-if="IsEnabled"`, not `x-if="{{IsEnabled}}"`. Use braces in ordinary attribute values and bound component inputs. Component tags must have a hyphen, be registered before mounting, and use explicit closing tags in HTML.
+
+## Templates and binding syntax
+
+Use existing HTML, a `Template` string field, or an `HTMLTemplateElement`:
+
+```javascript
+class Example extends App {
+    Name = 'Ada';
+    Template = '<p>{{Name}}</p>';
+}
+
+class FromTemplate extends App {
+    Name = 'Grace';
+    Template = document.querySelector('#person-template');
+}
+```
+
+```html
+<template id="person-template"><p>{{Name}}</p></template>
+<p title="Hello, {{Name}}">{{Name}}</p>
+<div class="card {{IsEnabled ? 'active' : 'inactive'}}"
+     style="color: {{Color}}" data-person-id="{{Person.Id}}"
+     aria-label="{{Name}}">{{Person.Name}}</div>
+<input value="{{Name}}" disabled="{{!IsEnabled}}">
+```
+
+Interpolation works in normal text and attribute values. Text is not interpreted as HTML. A whole-value expression retains its native type when used as a component input; mixed text interpolation produces a string. Native DOM values and boolean attributes receive the corresponding property treatment, so `disabled="{{false}}"` enables the control. ARIA values are strings, as required by HTML.
+
+Templates are fixed at mount time. Changing `Template` later does not replace the mounted DOM. Dynamic tag names, attribute names, HTML comments, script/style contents, and directives attached to `<template>` elements are not supported. Use a normal wrapper element for structural directives. An unused `<template>` is inert until supplied as a component/app template.
+
+## Two-way forms
+
+```html
+<input x-model="Name">
+<textarea x-model="Notes"></textarea>
+<input type="checkbox" x-model="IsEnabled">
+<input type="number" x-model="Age">
+<input type="radio" value="small" x-model="Size">
+<input type="radio" value="large" x-model="Size">
+<select x-model="SelectedId">
+    <option value="a">A</option><option value="b">B</option>
+</select>
+<select multiple x-model="SelectedIds">
+    <option value="a">A</option><option value="b">B</option>
+</select>
+```
+
+Text controls use `input`; checkboxes, radios, and selects use `change`. IME composition is respected. Checkboxes bind booleans. Number/range controls bind numbers, with an empty number field represented by `null`. Single selects and radios bind strings; multiple selects bind arrays of strings.
+
+`x-model` accepts declared writable paths such as `Name` or `Person.Name`, not arbitrary expressions or bracket notation. Loop item properties can be edited with `x-model="person.Name"`; replacing the loop variable itself is unsupported. File inputs are excluded. Use `value="{{Name}}"` for one-way input binding.
+
+## Events
+
+```html
+<button @click="Increment()">Increment</button>
+<div @mouseover="ShowHint($event)">Hover</div>
+<input @input="Search($event.target.value)">
+<form @submit.prevent="Save()">...</form>
+<button @click.stop="Select(person)">Select</button>
+<input @keydown.enter="Accept()" @keydown.escape="Dismiss()">
+<button @click.once="Initialize()">Initialize once</button>
+<div @click.self="SelectContainer()">...</div>
+```
+
+Methods retain their owning instance as `this`; expressions execute when events fire. Native events are available as `$event`. Modifiers may be combined. Supported modifiers are `prevent`, `stop`, `once`, `self`, `enter`, and `escape`. `x-on:click` is an exact alias for `@click`. Call methods explicitly with parentheses.
+
+Simple inline assignments to declared app fields also work: `@click="Count++"` or `@click="Name = ''"`. App methods are clearer for multiple steps. Loop variables, event locals, and built-in names cannot be reassigned through the template scope. Nested mutations still need `Invalidate()`; do them in a method. Methods, events, and framework properties cannot be overwritten by `x-model`.
+
+| Modifier | Behavior |
+| --- | --- |
+| `.prevent` | Calls `preventDefault()` on the matching event. |
+| `.stop` | Calls `stopPropagation()`. |
+| `.once` | Removes the handler after the first event that passes its filters. |
+| `.self` | Runs only when the event target is the element itself. |
+| `.enter` | Runs only for a keyboard event with `key === 'Enter'`. |
+| `.escape` | Runs only for a keyboard event with `key === 'Escape'`. |
+
+These modifiers apply to native DOM events, not to component Event instances. For example, `@keydown.enter.once` ignores other keys and handles Enter once.
+
+## Conditionals and loops
+
+```html
+<p x-if="IsEnabled">Enabled</p>
+<p x-else>Disabled</p>
+<p x-show="IsEnabled">Hidden without destroying its state</p>
+
+<ul>
+    <li x-for="(person, index) of People" x-key="person.Id">
+        {{index + 1}}. {{person.Name}}
+        <button @click="Remove(person)">Remove</button>
+    </li>
+</ul>
+
+<div x-for="group of Groups" x-key="group.Id">
+    <p x-for="person of group.People" x-key="person.Id">
+        {{group.Name}}: {{person.Name}}
+    </p>
+</div>
+
+<p x-for="person of People" x-key="person.Id" x-if="person.IsActive">
+    {{person.Name}}
+</p>
+```
+
+`x-if` creates/disposes its subtree. `x-else` must be the next sibling element. `x-show` toggles display without disposal. On an element containing both `x-for` and `x-if`, iteration establishes the loop scope first, then the condition runs per item.
+
+Loops require arrays. Keys must be unique non-null strings, numbers, or booleans. Duplicate keys report an error without replacing the previous list. Without `x-key`, identity follows array indexes; supply keys whenever rows contain editable controls or component state.
+
+Keyed updates preserve nodes and component instances. Where available, [`moveBefore()`](https://developer.mozilla.org/en-US/docs/Web/API/Element/moveBefore) preserves native DOM state during moves. The fallback explicitly restores focus and text selection, but browsers may still fire blur/focus events and reset other native state during those fallback moves.
+
+### What x-key actually does
+
+Consider the exact combination:
+
+```html
+<p x-for="person of People" x-key="person.Id" x-if="person.IsActive">
+    {{person.Name}}
+</p>
+```
+
+There are three separate jobs, in this order:
+
+1. `x-for` reads `People` and creates a row scope with a variable called `person` for each array item.
+2. `x-key` reads `person.Id` and uses that value as the row's identity within this loop.
+3. `x-if` reads that row's `person.IsActive` and creates the paragraph only when it is true.
+
+**A key does not set a value, create a variable, set the HTML `id`, or automatically send a property to an inner control.** It is bookkeeping for the renderer. The expression can read the loop scope because `x-for` created that scope. If a child needs the ID, pass it explicitly, for example `person-id="{{person.Id}}"` on a component with a `PersonId` field. Use `data-id="{{person.Id}}"` if you want an actual DOM attribute.
+
+Suppose Ada has ID 1 and Grace has ID 2. If you reverse the array, the renderer moves the existing rows using those IDs. Ada's counter, input DOM node, and child component instances stay with Ada. Replacing an object with a new object having the same ID also reuses the row and updates its bindings to the new object.
+
+Without `x-key`, the first row is identified as index 0. After reversing, that same row now displays a different person while retaining its old child state. Using `x-key="index"` has the same positional behavior. Use a stable unique record ID for reorderable, insertable, or removable lists.
+
+Keys must be unique **within one loop**, including items whose `x-if` is false. Different loops can use the same keys. Do not generate a random key or use an editable display name as a key. Changing a key means removing the old row and creating a new one; state resets. Removing an item disposes its row. Turning `x-if` false disposes the conditional subtree even though the loop still retains the item's key. Turning it true creates fresh contents; keys do not override conditional disposal. Use `x-show` if hidden controls must retain their state.
+
+An `x-else` belongs to a sibling `x-if`; for per-item alternatives, put the `x-if` / `x-else` pair inside the repeated wrapper rather than after an element that has `x-for`. `x-key` only has meaning on the same element as `x-for`; it is not a general-purpose attribute for child controls.
+
+Try **Example studio → Lists & stable keys**: increment a counter, reverse the list, replace the objects, and toggle Ada's visibility. Each action demonstrates a different identity or lifetime rule.
+
+## Components and typed inputs
+
+```javascript
+import { App, Component, Event } from './src/affinity.js';
+
+class ChoiceBox extends Component {
+    MinLength = 2;
+    IsEnabled = true;
+    Items = [];
+    SelectionChanged = new Event();
+
+    Template = `<button x-for="item of Items" x-key="item.Id"
+        disabled="{{!IsEnabled}}" @click="Choose(item)">{{item.Name}}</button>`;
+
+    Choose(item) {
+        this.SelectionChanged.Raise(this, { Item: item });
+    }
+}
+
+App.RegisterComponent('choice-box', ChoiceBox);
+```
+
+```html
+<choice-box min-length="2" items="{{People}}"></choice-box>
+<choice-box min-length="{{MinimumLength}}"
+    is-enabled="{{Value == true}}" items="{{People}}"
+    @selection-changed="PersonSelected($args.Item)"></choice-box>
+```
+
+Public fields automatically become available as inputs, with types inferred from their initial values. `MinLength` maps to `min-length`; `IsEnabled` maps to `is-enabled`. Function fields, event fields, `Template`, and underscore-prefixed fields are not inferred as inputs. Use private `#fields` for component internals.
+
+Optional metadata overrides inference, adds validation, or supplies defaults for undefined fields:
+
+```javascript
+static Inputs = {
+    MinLength: { Type: Number, Default: 2, Validate: value => value >= 0 },
+    IsEnabled: { Type: Boolean, Default: true },
+    Items: { Type: Array, DefaultFactory: () => [] },
+    Provider: { Type: Function }
+};
+```
+
+Supported types are `String`, `Number`, `Boolean`, `Array`, `Object`, and `Function`. Boolean literals accept `true`, `false`, or an empty attribute (true); numeric literals must be finite. Arrays, objects, and callbacks are passed using whole-value expressions. Null is permitted unless rejected by `Validate`.
+
+Defaults only apply to undefined fields. `DefaultFactory` is called per instance; `Default` values are cloned when possible, while a function-valued `Default` remains a callback. A `Default` function is never treated as a factory. Metadata-declared inputs should have a field or a default. Every component instance receives its own field initializers.
+
+Input bindings update from the parent. They do not implicitly write back. Objects and arrays are passed by reference; replace values and raise events when parent notification is needed. Component templates resolve against the component; input expressions and caller event handlers resolve against the parent, including its loop scope. Components can contain registered child components.
+
+### Custom events and component form binding
+
+```javascript
+SelectionChanged = new Event();
+// Inside a component method:
+this.SelectionChanged.Raise(this, { Item: item });
+
+// Outside a component:
+const control = App.GetInstance(document.querySelector('choice-box'));
+const unsubscribe = control.SelectionChanged.Subscribe((sender, args) => {
+    console.log(args.Item);
+});
+unsubscribe();
+// Alternatively: control.SelectionChanged.Unsubscribe(theSameHandler);
+```
+
+Caller markup receives `$sender` and `$args` for component events, and `$event` for native DOM events. DOM modifiers do not apply to component events. Event names map to kebab-case.
+
+Custom editable components use a `Value` field and a `ValueChanged` event:
+
+```javascript
+Value = [];
+ValueChanged = new Event();
+
+// Inside a method after making an edit:
+this.ValueChanged.Raise(this, { Value: this.Value });
+```
+
+```html
+<multi-select items="{{People}}" x-model="SelectedPeople"></multi-select>
+```
+
+`<multi-select>` is one of the [built-in components](#built-in-components); its source in `src/components/multi-select/` is a complete example of this contract.
+
+## Built-in components
+
+Importing `affinity.js` registers six form controls. They are ordinary components built on the public API, in `src/components/`, one folder each.
+
+| Tag | Class | Value |
+| --- | --- | --- |
+| `<text-box>` | `TextBox` | String |
+| `<number-box>` | `NumberBox` | Number, or `null` when empty |
+| `<currency-box>` | `CurrencyBox` | Number of US dollars, or `null` when empty |
+| `<masked-text-box>` | `MaskedTextBox` | String of the characters entered, or the formatted text |
+| `<search-box>` | `SearchBox` | String typed so far |
+| `<multi-select>` | `MultiSelect` | Array of item objects, or of their IDs |
+| `<multi-column-combo-box>` | `MultiColumnComboBox` | One item object or its ID, or `null` when empty |
+
+```html
+<text-box label="Title" max-length="100" x-model="Title"></text-box>
+<number-box label="Quantity" min="1" max="99" x-model="Quantity"></number-box>
+<currency-box label="Amount" x-model="Amount"></currency-box>
+<masked-text-box label="Phone" mask="phone" x-model="Phone"></masked-text-box>
+<multi-select label="Team" items="{{People}}" x-model="Team"></multi-select>
+<multi-column-combo-box label="Lead" items="{{People}}" columns="{{Columns}}" x-model="Lead"></multi-column-combo-box>
+```
+
+Each control puts its label above the box on the left and a small status above it on the right: a character counter, the allowed range, or the number selected. A hint or an error message goes below. To use the runtime without the components, import `core.js` instead of `affinity.js`.
+
+### Shared inputs
+
+| Input | Meaning |
+| --- | --- |
+| `label` | Text above the control, linked to it for assistive technology. |
+| `hint` | Help text below the control. |
+| `error` | An error message from the caller, such as a server validation result. Shown in place of the hint. |
+| `name` | Form field name. When set, the value is submitted with an enclosing form. |
+| `is-required` | Marks the label with an asterisk and validates that a value is present. |
+| `is-enabled` | `false` disables the control. |
+| `placeholder` | Text shown while the control is empty. |
+| `is-read-only`, `prefix`, `suffix` | Text, number, currency and masked text boxes. A prefix or suffix is short text inside the box, such as `suffix="kg"`. |
+
+### Text box
+
+```html
+<text-box label="Project name" max-length="40" is-required x-model="Name"></text-box>
+<text-box label="Code" min-length="4" max-length="8" x-model="Code"></text-box>
+<text-box label="Notes" multiline rows="4" max-length="500" x-model="Notes"></text-box>
+<text-box label="Email" type="email" autocomplete="email" x-model="Email"></text-box>
+```
+
+With `max-length`, a counter such as `5/100` appears above the box on the right, and the browser stops input at the limit. With only `min-length` it reads `3 / min 5`. The counter turns amber at the limit and red when the length is invalid. Set `show-counter="false"` to hide it. `type` accepts the text-like input types: `text`, `email`, `password`, `tel`, `url` and `search`.
+
+### Number box
+
+```html
+<number-box label="Quantity" min="1" max="99" x-model="Quantity"></number-box>
+<number-box label="Weight" decimals="2" suffix="kg" x-model="Weight"></number-box>
+<number-box label="Discount" min="0" max="100" step="5" suffix="%" x-model="Discount"></number-box>
+```
+
+| Input | Default | Meaning |
+| --- | --- | --- |
+| `min`, `max` | none | Optional bounds. Either may be set alone. |
+| `decimals` | `0` | Decimal places accepted. `0` means whole numbers only. |
+| `step` | `1` | Amount added or removed by Arrow Up and Arrow Down. |
+| `allow-negative` | `true` | Accept a leading minus sign. A `min` of zero or more also rules it out. |
+| `use-grouping` | `false` | Show thousands separators when the box does not have focus. |
+| `show-range` | `true` | Show the range above the box on the right when `min` or `max` is set. |
+
+Characters that cannot be part of the number are dropped as they are typed or pasted, and the caret stays where it was. A value outside the range is flagged while typing and clamped when the edit is committed. The control is a text input with a numeric keyboard hint rather than `type="number"`, which avoids that type's scroll-wheel changes and inconsistent parsing.
+
+### Currency box
+
+```html
+<currency-box label="Invoice amount" name="Amount" is-required x-model="Amount"></currency-box>
+<currency-box label="Deposit" min="0" max="500" x-model="Deposit"></currency-box>
+<currency-box label="Adjustment" allow-negative x-model="Adjustment"></currency-box>
+```
+
+A number box preset for US dollars: a `$` prefix, two decimal places, and no negative amounts unless `allow-negative` is set. Without focus it shows `1,234.50`; while editing it shows `1234.50`. Every number box input applies. The value is a JavaScript number rounded to cents. With a `name`, the form receives the plain text `1234.50`, which model-binds to a C# `decimal`; do money arithmetic on the server in `decimal`.
+
+### Search box
+
+```html
+<search-box watermark="Find an example…" debounce="200" x-model="Query" @searched="Run($args.Value)"></search-box>
+```
+
+A magnifier, a watermark while empty, and a clear button once there is text. `Value` follows every keystroke. `Searched` (`$args.Value`) is raised after the user pauses (`debounce` milliseconds, 0 for immediately), on Enter, and when the box is cleared. Escape clears a non-empty box (and raises `Cleared`); on an empty box it is left for the page. The clear button keeps focus in the input. `show-clear="false"` hides the button; `Clear()`, `Search()` and `Focus()` are available from code.
+
+### Masked text box
+
+```html
+<masked-text-box label="Phone" mask="phone" is-required x-model="Phone"></masked-text-box>
+<masked-text-box label="ZIP+4" mask="zip4" name="Zip" x-model="Zip"></masked-text-box>
+<masked-text-box label="Mobile" mask="phone" include-literals x-model="Mobile"></masked-text-box>
+<masked-text-box label="Part number" mask=">LL-0000" x-model="Part"></masked-text-box>
+```
+
+An input that guides entry through a fixed format. While it has focus the whole mask is shown with a prompt in each open position, `(___) ___-____`, and the caret steps over the literals as you type. Characters that do not fit their position are dropped as they are typed or pasted, so pasting `317-555-1234` or `(317) 555-1234` both give `(317) 555-1234`. Backspace and Delete clear a position without shifting the rest; pressing Backspace just after a literal clears the character before it. When the box is empty its placeholder shows the empty mask, unless `placeholder` is set.
+
+| Input | Default | Meaning |
+| --- | --- | --- |
+| `mask` | none | A mask string, or the name of one in `Masks`. |
+| `prompt-char` | `_` | The character shown in each open position. |
+| `include-literals` | `false` | Bind the formatted text, `(317) 555-1234`, instead of only the characters entered, `3175551234`. |
+| `custom-characters` | none | Extra mask characters, each mapped to the characters it accepts: `{{ { P: 'AaPp' } }}`. |
+| `autocomplete` | `off` | The native autocomplete hint. |
+
+| Mask character | Accepts |
+| --- | --- |
+| `0` | A digit, required. |
+| `9` | A digit, optional. |
+| `#` | A digit, space, `+` or `-`, optional. |
+| `L` / `?` | A letter, required / optional. |
+| `A` / `a` | A letter or digit, required / optional. |
+| `&` / `C` | Any character, required (not a space) / optional. |
+| `[abc]` | One of the listed characters, required: `00:00 [AP]M`. |
+| `>` / `<` / `\|` | Convert the letters that follow to upper case / lower case / stop converting. |
+| `\` | The next character is a literal: `\0` shows a zero. |
+
+Any other character is a literal. The named masks are `phone` `(000) 000-0000`, `phone-ext` `(000) 000-0000 x99999`, `zip` `00000`, `zip4` `00000-9999`, `ssn` `000-00-0000`, `ein` `00-0000000`, `credit-card` `0000 0000 0000 0000`, `date` `00/00/0000` and `time` `00:00`. A mask only checks the kind of character in each position: `date` accepts `99/99/9999`, so validate ranges yourself and report them through `error`. Add your own names once at startup:
+
+```javascript
+import { Masks } from './src/affinity.js';
+Masks['canadian-postal'] = '>L0L 0L0';
+```
+
+Optional positions can make a part variable in length: with `099.099.099.099` and `include-literals`, typing `192.168.1.1` works, because a literal typed while optional positions remain ends that part, and the unused positions are left out of the value. The value holds the text up to the last character entered. An optional section left empty is left out, so `zip4` gives `46201` or `462041234`, and literals that end the mask are kept, so `00:00 [AP]M` gives `09:30 PM`. A value from the parent may be in either form; it is read like pasted text. With a `name`, a hidden field posts the value in the bound form. Leaving the box with some but not all required positions filled reports `Fill in the complete format: (___) ___-____`; without focus such a value keeps its prompts so the gap stays visible. The component instance also offers `RawValue`, `MaskedValue`, `IsComplete` and `IsEmpty`. On a phone the keyboard is numeric when every position takes only digits.
+
+### Multi-select
+
+```html
+<multi-select label="Team" items="{{People}}" x-model="Team"></multi-select>
+<multi-select label="Reviewers" items="{{People}}" bind="value" x-model="ReviewerIds"></multi-select>
+<multi-select label="Countries" items="{{Countries}}" value-field="Code" text-field="Title"
+    bind="value" filterable x-model="CountryCodes"></multi-select>
+```
+
+A dropdown of checkboxes. Selected items appear in the box as chips with a remove button.
+
+| Input | Default | Meaning |
+| --- | --- | --- |
+| `items` | `[]` | Objects, or plain strings and numbers. |
+| `value-field` | `Id` | The property that identifies an item. |
+| `text-field` | `Name` | The property shown to the user. |
+| `bind` | `object` | What the value holds: `object` for the selected item objects, `value` for only their `value-field`. |
+| `filterable` | `false` | Show a text filter above the options. |
+| `show-select-all` | `true` | Show the Select all and Clear actions. Select all applies to the filtered options. |
+| `placeholder` | `Select…` | Text shown when nothing is selected. |
+
+Choose `bind="object"` when the page works with the records themselves, and `bind="value"` when the model stores foreign keys, as a Razor page model with `List<int> TeamIds` does. In both modes an item is identified by its `value-field`, compared with `===`, so a selection survives `items` being reloaded as new objects. Keep the key type consistent: the number `1` and the string `"1"` are different keys. With a `name`, one hidden field per selected key is submitted, which ASP.NET binds to a list.
+
+`SelectionChanged` supplies `{ Value, Items, Item, IsSelected }`: the bound value, the selected item objects whichever way the value is bound, and the item that was just toggled (`null` for Select all and Clear). The component instance also offers `Keys`, `SelectedItems`, `Toggle(item)`, `SelectAll()`, `Clear()`, `Open()` and `Close()`.
+
+Keyboard: Enter, Space or Arrow Down opens the list; Arrow keys, Home and End move between options; Space toggles one; Escape closes and returns focus to the box. Pressing outside or tabbing away also closes it.
+
+### Multi-column combo box
+
+```html
+<multi-column-combo-box label="Team lead" items="{{People}}" columns="{{Columns}}" x-model="Lead"></multi-column-combo-box>
+<multi-column-combo-box label="Reviewer" source="/api/people" columns="{{Columns}}"
+    bind="value" name="ReviewerId" x-model="ReviewerId"></multi-column-combo-box>
+```
+
+```javascript
+Columns = [
+    { Field: 'Name', Title: 'Name', Width: '1.4fr' },
+    { Field: 'Hometown', Title: 'Hometown' },
+    { Field: 'State', Title: 'State' },
+    { Field: 'Country', Title: 'Country', Width: 140 }
+];
+```
+
+A text input whose dropdown is a grid. Typing filters the rows; one row is picked. Each column is `{ Field, Title, Width }`: `Title` defaults to the field name, a numeric `Width` is a fixed number of pixels, a string `Width` is any CSS grid track size, and a column without one shares the remaining space. When fixed widths do not fit, the grid scrolls sideways under a header that stays in place. Without `columns` the dropdown is a single unheaded column of `text-field`.
+
+The rows come from one of two places.
+
+- **`items`**, an array supplied by the page. Typing filters it in the browser immediately, matching the text anywhere in any column, without regard to case. `filter-fields` narrows the search to the fields you name.
+- **`source`**, a URL. Once typing pauses for `delay` milliseconds the control requests `GET {source}?q={text}` and lists the JSON array it answers, or the `Items` array of a JSON object. The server does the filtering and decides how many rows to return. A newer request cancels an older one, so a slow answer never replaces a later one. Opening the dropdown without typing asks for `q=` (empty) once and keeps the answer.
+
+Set both and `items` is the list shown before anything is typed. For anything a URL cannot express, such as a POST, extra headers or a client-side cache, pass `load` instead of `source`:
+
+```html
+<multi-column-combo-box label="Reviewer" load="{{SearchPeople}}" columns="{{Columns}}" x-model="Reviewer"></multi-column-combo-box>
+```
+
+```javascript
+async SearchPeople(text, signal) {
+    const response = await fetch('/api/people/search', { method: 'POST', body: JSON.stringify({ text }), signal });
+    return response.json();
+}
+```
+
+| Input | Default | Meaning |
+| --- | --- | --- |
+| `items` | `[]` | Objects, or plain strings and numbers. |
+| `columns` | `[]` | The grid's columns, each `{ Field, Title, Width }`. |
+| `value-field` | `Id` | The property that identifies an item. |
+| `text-field` | `Name` | The property shown in the box for the selected item. |
+| `bind` | `object` | What the value holds: `object` for the selected item, `value` for only its `value-field`. |
+| `filter-fields` | `[]` | Fields searched in `items`. Empty means every column's field. |
+| `source` | none | A URL that answers the rows matching the typed text. |
+| `load` | none | A function `(text, signal) => items`, or a promise of them, used instead of requesting `source`. |
+| `query-param` | `q` | The query string parameter that carries the typed text to `source`. |
+| `delay` | `250` | Milliseconds typing must pause before `source` or `load` is asked. |
+| `min-length` | `0` | Characters required before any rows are listed. |
+| `text` | none | Shown for a `bind="value"` value whose item is not loaded yet. |
+| `popup-width` | none | A CSS width for the dropdown, such as `36em`. By default it is as wide as the box. |
+| `max-rows` | `100` | The most rows rendered at once. The footer says when there are more. `0` renders all. |
+| `show-clear`, `show-footer` | `true` | The clear button in the box, and the row count under the grid. |
+
+The value follows the same rule as multi-select: `bind="object"` holds the item, `bind="value"` holds its `value-field`, and in both an item is identified by that field compared with `===`. With a `name`, one hidden field carries the key in a form post. A server-searched box bound to an ID cannot know the name of a value it was given until that row is loaded, so render it alongside the ID: `x-model="ReviewerId" text="{{ReviewerName}}"`.
+
+Text typed without picking a row is never the value. Closing the dropdown discards it and shows the selection again; emptying the box and leaving it clears the selection. `SelectionChanged` supplies `{ Value, Item }`, with `Item` null when cleared. `LoadFailed` supplies `{ Error, Text }` when `source` or `load` fails; the dropdown shows a message, and the error is logged to the console if nothing subscribes. The component instance also offers `Key`, `SelectedItem`, `IsLoading`, `Select(item)`, `Clear()`, `Open()`, `Close()` and `Refresh()`, which forgets the rows received from the server.
+
+Keyboard: typing or Arrow Down opens the dropdown; the arrow keys move the highlight, which starts on the first match; Enter picks the highlighted row and does not submit a form while the dropdown is open; Escape closes and restores the previous text. Pressing outside or tabbing away also closes it.
+
+In a Razor Page a named handler makes a convenient endpoint, `source="?handler=People"`:
+
+```csharp
+public JsonResult OnGetPeople(string q) => new(
+    _people.Where(person => person.Name.Contains(q ?? "", StringComparison.OrdinalIgnoreCase)).Take(25),
+    new JsonSerializerOptions { PropertyNamingPolicy = null });   // keep PascalCase property names
+```
+
+### Events on built-in components
+
+The components render ordinary elements inside their tag, with no shadow DOM, so native events from the inner control bubble through the tag. Nothing is re-emitted or forwarded, and `$event.target` is the real input:
+
+```html
+<text-box label="Search" x-model="Query" @keydown.enter="Search()" @focusout="Touched()"></text-box>
+```
+
+This is how web component libraries treat native events, and it removes the need for an attribute pass-through such as Vue's fallthrough attributes or a React `inputProps` object. `focus` and `blur` do not bubble in any browser; use `@focusin` and `@focusout`. On a number or currency box the native `input` event carries the text being typed, so read values from the component events:
+
+| Event | Arguments | Raised |
+| --- | --- | --- |
+| `ValueChanged` | `{ Value }` | On every edit. `x-model` listens to this. |
+| `ValueCommitted` | `{ Value }` | When an edit is finished, on blur or Enter, if the value changed. Text, number, currency and masked text boxes. |
+| `SelectionChanged` | `{ Value, Items, Item, IsSelected }` | After the selection changes. Multi-select. |
+| `SelectionChanged` | `{ Value, Item }` | After the selection changes. Multi-column combo box. |
+| `LoadFailed` | `{ Error, Text }` | When `source` or `load` fails. Multi-column combo box. |
+
+`ValueCommitted` is the place to save or recalculate once per edit instead of once per keystroke: `@value-committed="Save($args.Value)"`.
+
+### Validation
+
+Built-in checks cover `is-required`, text length, number range, and a partly filled mask. A message appears below the control after the user leaves it, not while they are still typing. `error` shows a caller's message immediately and takes precedence.
+
+```javascript
+const boxes = [...form.querySelectorAll('text-box, number-box, currency-box, masked-text-box, multi-select, multi-column-combo-box')].map(App.GetInstance);
+const valid = boxes.map(box => box.Validate()).every(Boolean);   // show all messages, then decide
+```
+
+`Validate()` reveals the control's message and returns `IsValid`. `IsValid` can be read at any time without changing what is displayed. To reword or translate the messages and labels, replace entries of the exported `Messages` object once at startup:
+
+```javascript
+import { Messages } from './src/affinity.js';
+Messages.Required = 'Required';
+Messages.MinLength = length => `Use ${length} or more characters.`;
+```
+
+### Styling and themes
+
+The components add one `<style data-affinity-styles>` element to the document when the first one mounts. Control text inherits the page's font and size. Colors follow the page's `color-scheme`, so `color-scheme: dark` on `:root` or any container switches them to dark. Restyle with custom properties on `:root`, a container, or a single tag:
+
+```css
+:root { --afx-accent: #0f766e; --afx-radius: 4px; }
+```
+
+| Property | Used for |
+| --- | --- |
+| `--afx-accent` | Focus ring, checkboxes, chips, links, and the highlighted and selected grid rows |
+| `--afx-text`, `--afx-muted`, `--afx-placeholder` | Text colors |
+| `--afx-border`, `--afx-border-strong` | Box border, at rest and on hover |
+| `--afx-surface`, `--afx-surface-subtle` | Box and popup background; disabled, read-only and hover background |
+| `--afx-danger`, `--afx-warning` | Invalid state; counter at its limit |
+| `--afx-radius`, `--afx-shadow`, `--afx-popup-z` | Corner radius, popup shadow, popup stacking order |
+
+The tags are block elements that fill their container; set width and spacing on the tag itself. A page whose Content Security Policy forbids inline styles can link the stylesheet instead: `npm run build` writes `build/affinity.css`, and a `<link rel="stylesheet" href="affinity.css" data-affinity-styles>` in the page stops the components from injecting their own. The same text is exported as `ComponentStyles`.
+
+### Writing your own field
+
+`Field` and `InputField` are exported for controls that should share this layout and behavior. A typed input only describes how text and value convert; `CurrencyBox` is a few field defaults on top of `NumberBox`.
+
+```javascript
+import { App, InputField, inputTemplate, inputAttributes } from './src/affinity.js';
+
+class PercentBox extends InputField {
+    Value = null;
+    Suffix = '%';
+    Template = inputTemplate(`<input type="text" inputmode="decimal" ${inputAttributes}>`);
+    Parse(text) { return text.trim() === '' || isNaN(text) ? null : Number(text) / 100; }
+    Format(value) { return value == null ? '' : String(Math.round(value * 10000) / 100); }
+}
+App.RegisterComponent('percent-box', PercentBox);
+```
+
+Override `Check()` to return a validation message, and `Meta` to show a status above the box on the right.
+
+## Lifecycle, errors and disposal
+
+```javascript
+app.OnLoaded.Subscribe((sender, args) => console.log(args.Element));
+app.OnError.Subscribe((sender, args) => {
+    console.error(args.Error, args.Phase, args.Expression, args.Element);
+});
+
+app.RegisterCleanup(() => clearInterval(timer)); // after mounting
+app.Dispose();
+```
+
+`OnLoaded` fires once after initial rendering. Initially mounted children load before their parent; children created later by a conditional or loop load when created. Create a new app/component instance to remount. `Dispose()` removes owned bindings, native listeners, component instances, event subscriptions, and registered cleanup resources. It leaves remaining root markup in place and releases the root's ownership.
+
+Expression, input-conversion, event, and lifecycle-handler errors reach `OnError`. Unhandled component errors propagate to the parent; unhandled root errors are logged. Async handlers are observed and rejected promises are routed through the same pipeline. Errors thrown by `OnError` handlers are logged directly to avoid recursion. Event handlers run in subscription order; async handlers are not awaited in sequence. Disposal clears the instance's event subscriptions.
+
+Invalid `Mount()` arguments or initial-state fields throw synchronously. Initial state cannot overwrite methods, events, or framework members. Callbacks are allowed only on explicitly declared `Function` inputs.
+
+## Public API reference
+
+`Component` inherits the complete `App` API. PascalCase names are intentional.
+
+| API | Contract |
+| --- | --- |
+| `new App()` / `new Component()` | Base classes for your application or reusable control. Declare fields before mounting. |
+| `Template` | Optional fixed HTML string or HTMLTemplateElement; otherwise existing root contents are compiled. |
+| `Mount(target, initialData = {})` | Mount once on an existing element or selector, apply initial fields, render, then raise OnLoaded. Returns the instance. |
+| `Element` | Mounted root element; null before mounting. |
+| `Invalidate()` | Schedule a microtask update; use after nested object or array mutation. |
+| `Flush()` | Apply pending changes synchronously. Does nothing when there are no pending changes. |
+| `RegisterCleanup(callback)` | Register resource disposal after mounting, often inside OnLoaded. Returns the callback. |
+| `Dispose()` | Release owned bindings, listeners, children, events and cleanup callbacks. Repeated calls are safe; create a new instance to remount. |
+| `App.RegisterComponent(tag, Type)` | Register a Component subclass under a lowercase hyphenated tag before mounting. |
+| `App.GetInstance(element)` | Return the app/component mounted directly on this element, or null. Does not search ancestors. |
+| `OnLoaded` | Event with `{ Element }`, raised once after initial rendering and child mounting. |
+| `OnError` | Event with `{ Error, Phase, Expression?, Element?, Event? }`; available context depends on the failing operation. |
+| `static Inputs` | Optional input metadata containing Type, Validate, Default, or DefaultFactory. |
+| `event.Subscribe(handler)` | Add a `(sender, args)` handler and return an unsubscribe function. |
+| `event.Unsubscribe(handler)` | Remove the same function reference. |
+| `event.Raise(sender, args = {})` | Invoke current handlers; observe rejected promises without awaiting them in sequence. |
+| `event.Count` | Number of currently registered handlers. |
+| `event.Clear()` | Remove all handlers. |
+| `event.SetErrorHandler(callback)` | Configure failure reporting for a standalone Event. Mount configures owned events automatically. |
+
+Framework disposal leaves nonstructural rendered markup in place, but removes owned loop rows and conditional subtrees as it releases their bindings. It is not a mechanism for restoring the original template. Clear or replace the root before mounting a new instance with existing markup, or supply a fresh Template.
+
+## Razor Pages integration
+
+```cshtml
+@using System.Text.Json
+<section id="app" data-initial-state="@JsonSerializer.Serialize(Model.InitialState)">
+    <input x-model="Name">
+    <p>Hello, {{Name}}</p>
+    <button x-on:click="Clear()">Clear</button>
+    <button @@click="Clear()">Also clear</button>
+</section>
+<script type="module">
+    import { PeopleApp } from '/examples/app.js';
+    const root = document.querySelector('#app');
+    new PeopleApp().Mount(root, JSON.parse(root.dataset.initialState));
+</script>
+```
+
+`Mount(root, initialData)` applies data to declared writable state before rendering and `OnLoaded`. Preserve PascalCase when serializing the DTO. Use Razor's normal HTML attribute encoding; do not wrap this JSON in `Html.Raw`. The browser decodes the attribute before `JSON.parse` reads it. Pass only information intended for the browser.
+
+Razor uses `@` for C# transitions, so `x-on:click` avoids escaping, or write `@@click` to render `@click`. See Microsoft's [Razor syntax reference](https://learn.microsoft.com/en-us/aspnet/core/mvc/views/razor#razor-syntax) and [server-to-JavaScript encoding guidance](https://learn.microsoft.com/en-us/aspnet/core/security/cross-site-scripting).
+
+Browser state is a copy, not a live C# object. Saving is explicit: an ordinary form POST, as shown in `examples/RazorDemo`, or your own request to a handler/API. The example preserves Razor's generated input `name` and antiforgery token. It echoes a submitted name without persisting it. There is no required ASP.NET package or client router.
+
+## Expressions and deployment limits
+
+Templates are trusted developer code. Expressions support property access, method calls, comparisons, arithmetic, boolean operators, ternaries, and JavaScript object/array literals. Known built-ins include `Math`, `JSON`, `Number`, `String`, `Boolean`, `Array`, `Object`, `Date`, and `Intl`. Missing names produce errors. Interpolation scanning supports balanced delimiters and quoted strings; regex literals, comments, and nested template literals inside interpolation are outside the supported grammar.
+
+Expression evaluation uses `new Function` and therefore requires a Content Security Policy that permits dynamic evaluation (`unsafe-eval`), or a deployment without that restriction. This evaluator is **not a sandbox**; never accept templates from untrusted users. Ordinary interpolated text is escaped through DOM text nodes. URL/style attribute values still require appropriate application validation. `x-model` assignment uses a restricted path resolver and does not evaluate assignment strings.
+
+The runtime has no router, virtual DOM, server-side renderer, hydration protocol, or deep reactivity. It is intended for modest interactive pages and reusable controls. For very large lists, use pagination or application-level virtualization.
+
+## Verification
+
+```sh
+npm install
+npm test
+npm run test:browser
+npm run test:razor
+```
+
+Tests need Node.js 20+; Razor tests also need the .NET 10 SDK. On Windows, browser tests use installed Microsoft Edge. Set `PW_CHANNEL` to `chrome` to use Chrome, or `chromium` after running `npx playwright install chromium`. On other platforms the default is Playwright Chromium; install it with that command first.
+
+Browser tests launch and stop their development servers automatically. They exercise real typing, focus and selection preservation, the built-in components with keyboard and pointer, keyed state, events, mobile layout, and Razor form submission with special characters. Screenshots are saved under `artifacts/` and failure traces under `test-results/`; both are ignored by Git.
