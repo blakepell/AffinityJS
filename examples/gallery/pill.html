@@ -1,0 +1,22 @@
+<section id="app">
+    <div class="actions">
+        <pill-control text="Info" type="Info"></pill-control>
+        <pill-control text="Warning" type="Warning"></pill-control>
+        <pill-control text="Error" type="Error"></pill-control>
+        <pill-control text="Critical" type="Critical"></pill-control>
+        <pill-control text="Debug" type="Debug"></pill-control>
+    </div>
+    <text-box label="Pill text" x-model="Text"></text-box>
+    <label>Preset
+        <select x-model="Type"><option>Info</option><option>Warning</option><option>Error</option><option>Critical</option><option>Debug</option></select>
+    </label>
+    <div class="columns">
+        <text-box label="Foreground override" placeholder="e.g. #ffffff" hint="Leave blank to use the preset." x-model="Foreground"></text-box>
+        <text-box label="Background override" placeholder="e.g. #6d28d9" hint="Accepts CSS colours and theme variables." x-model="Background"></text-box>
+    </div>
+    <div class="result">
+        <span class="caption">LIVE PILL</span>
+        <div class="actions"><pill-control text="{{Text}}" type="{{Type}}" foreground="{{Foreground}}" background="{{Background}}"></pill-control></div>
+    </div>
+    <button @click="Reset()">Reset colours</button>
+</section>

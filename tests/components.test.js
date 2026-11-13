@@ -4,6 +4,34 @@ import { Window } from 'happy-dom';
 import { App, TextBox, NumberBox, CurrencyBox, MaskedTextBox, SearchBox, Masks, MultiSelect, MultiColumnComboBox, Messages, InputField, inputTemplate, inputAttributes } from '../src/affinity.js';
 
 const cleanups = [];
+
+test('pill presets, escaped text and independent colour overrides update', async () => {
+    class Demo extends App { Text = '<b>Notice</b>'; Type = 'Info'; Foreground = ''; Background = ''; }
+    const { app, query, errors } = mount('<pill-control text="{{Text}}" type="{{Type}}" foreground="{{Foreground}}" background="{{Background}}"></pill-control>', Demo);
+    const pill = query('.afx-pill');
+    assert.equal(pill.textContent, '<b>Notice</b>');
+    assert.equal(pill.querySelector('b'), null);
+    for (const type of ['Warning', 'Error', 'Critical', 'Debug', 'info']) {
+        app.Type = type;
+        await settle();
+        assert.ok(pill.classList.contains('afx-pill-' + type.toLowerCase()));
+    }
+    app.Foreground = 'white';
+    await settle();
+    assert.equal(pill.style.color, 'white');
+    assert.equal(pill.style.backgroundColor, 'var(--afx-pill-background)');
+    app.Background = '#123456';
+    await settle();
+    assert.equal(pill.style.backgroundColor, '#123456');
+    app.Foreground = '';
+    app.Background = '';
+    app.Text = 'Updated';
+    await settle();
+    assert.equal(pill.style.color, 'var(--afx-pill-foreground)');
+    assert.equal(pill.style.backgroundColor, 'var(--afx-pill-background)');
+    assert.equal(pill.textContent, 'Updated');
+    assert.deepEqual(errors, []);
+});
 const settle = async () => { for (let i = 0; i < 8; i++) await Promise.resolve(); };
 
 function mount(html, Type = App, data = {}) {

@@ -1,4 +1,6 @@
 import { App } from '../core.js';
+import { Pill } from './pill/pill.js';
+export { Pill };
 import { TextBox } from './text-box/text-box.js';
 import { NumberBox } from './number-box/number-box.js';
 import { CurrencyBox } from './currency-box/currency-box.js';
@@ -21,3 +23,4 @@ App.RegisterComponent('search-box', SearchBox);
 App.RegisterComponent('multi-select', MultiSelect);
 App.RegisterComponent('multi-column-combo-box', MultiColumnComboBox);
 App.RegisterComponent('gravatar-image', Gravatar);
+App.RegisterComponent('pill-control', Pill);

@@ -353,6 +353,7 @@ Importing `affinity.js` registers these form controls and display components. Th
 | `<search-box>` | `SearchBox` | String typed so far |
 | `<multi-select>` | `MultiSelect` | Array of item objects, or of their IDs |
 | `<multi-column-combo-box>` | `MultiColumnComboBox` | One item object or its ID, or `null` when empty |
+| `<pill-control>` | `Pill` | None (display only) |
 | `<gravatar-image>` | `Gravatar` | None (display only) |
 
 ```html
@@ -426,6 +427,15 @@ A number box preset for US dollars: a `$` prefix, two decimal places, and no neg
 ```
 
 A magnifier, a watermark while empty, and a clear button once there is text. `Value` follows every keystroke. `Searched` (`$args.Value`) is raised after the user pauses (`debounce` milliseconds, 0 for immediately), on Enter, and when the box is cleared. Escape clears a non-empty box (and raises `Cleared`); on an empty box it is left for the page. The clear button keeps focus in the input. `show-clear="false"` hides the button; `Clear()`, `Search()` and `Focus()` are available from code.
+
+### Pill
+
+```html
+<pill-control text="Deployment pending" type="Warning"></pill-control>
+<pill-control text="Custom" foreground="#ffffff" background="#6d28d9"></pill-control>
+```
+
+`Text` supplies the label. `Type` defaults to `Info` and accepts `Info`, `Warning`, `Error`, `Critical` and `Debug` (case insensitive). Tailwind blue, amber, red, rose and slate colours adapt to the page's light or dark colour scheme. `Foreground` and `Background` independently override the preset with CSS colours or theme variables; clear either to restore its preset. Customize `--afx-pill-info-foreground`, `--afx-pill-info-background` and equivalent variables for the other lowercase preset names. `Pill` is exported from `affinity.js`.
 
 ### Gravatar
 

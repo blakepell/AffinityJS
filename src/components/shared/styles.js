@@ -22,6 +22,16 @@ export const ComponentStyles = `
     --afx-warning: #b45309;
     --afx-radius: 6px;
     --afx-shadow: 0 12px 32px -8px rgb(15 23 42 / .25), 0 2px 6px rgb(15 23 42 / .08);
+    --afx-pill-info-foreground: #1e40af;
+    --afx-pill-info-background: #dbeafe;
+    --afx-pill-warning-foreground: #92400e;
+    --afx-pill-warning-background: #fef3c7;
+    --afx-pill-error-foreground: #991b1b;
+    --afx-pill-error-background: #fee2e2;
+    --afx-pill-critical-foreground: #ffffff;
+    --afx-pill-critical-background: #be123c;
+    --afx-pill-debug-foreground: #334155;
+    --afx-pill-debug-background: #e2e8f0;
     --afx-popup-z: 1000;
 }
 @supports (color: light-dark(#000, #fff)) {
@@ -35,9 +45,28 @@ export const ComponentStyles = `
         --afx-surface: light-dark(#fff, #111827);
         --afx-surface-subtle: light-dark(#f3f4f6, #1c2534);
         --afx-danger: light-dark(#dc2626, #f87171);
+        --afx-pill-info-foreground: light-dark(#1e40af, #93c5fd);
+        --afx-pill-info-background: light-dark(#dbeafe, #172554);
+        --afx-pill-warning-foreground: light-dark(#92400e, #fcd34d);
+        --afx-pill-warning-background: light-dark(#fef3c7, #451a03);
+        --afx-pill-error-foreground: light-dark(#991b1b, #fca5a5);
+        --afx-pill-error-background: light-dark(#fee2e2, #450a0a);
+        --afx-pill-critical-foreground: light-dark(#ffffff, #ffffff);
+        --afx-pill-critical-background: light-dark(#be123c, #9f1239);
+        --afx-pill-debug-foreground: light-dark(#334155, #cbd5e1);
+        --afx-pill-debug-background: light-dark(#e2e8f0, #1e293b);
         --afx-warning: light-dark(#b45309, #fbbf24);
     }
 }
+
+
+/* Pill colours use the Tailwind blue, amber, red, rose and slate palettes. */
+.afx-pill-info { --afx-pill-foreground: var(--afx-pill-info-foreground); --afx-pill-background: var(--afx-pill-info-background); }
+.afx-pill-warning { --afx-pill-foreground: var(--afx-pill-warning-foreground); --afx-pill-background: var(--afx-pill-warning-background); }
+.afx-pill-error { --afx-pill-foreground: var(--afx-pill-error-foreground); --afx-pill-background: var(--afx-pill-error-background); }
+.afx-pill-critical { --afx-pill-foreground: var(--afx-pill-critical-foreground); --afx-pill-background: var(--afx-pill-critical-background); }
+.afx-pill-debug { --afx-pill-foreground: var(--afx-pill-debug-foreground); --afx-pill-background: var(--afx-pill-debug-background); }
+.afx-pill { display: inline-flex; align-items: center; max-width: 100%; padding: .2em .75em; border-radius: 999px; font-size: .8125em; font-weight: 600; line-height: 1.5; vertical-align: middle; overflow-wrap: anywhere; }
 
 .afx { display: block; min-width: 0; color: var(--afx-text); text-align: start; }
 .afx *, .afx *::before, .afx *::after { box-sizing: border-box; }
