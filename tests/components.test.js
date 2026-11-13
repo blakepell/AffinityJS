@@ -695,6 +695,76 @@ test('masked-text-box lets a typed literal end a part of one to three digits', a
     assert.equal(query('input.afx-input').value, '10.0.0.255');
 });
 
+test('entry clear buttons update bound values, preserve focus and respect editability', async () => {
+    class Demo extends App {
+        Text = 'Hello'; Number = 0; Currency = 12.50; Masked = '317';
+        Enabled = true; ReadOnly = false; ShowClear = true;
+        Changes = []; Commits = [];
+    }
+    const { app, query, control, fire, blur, errors } = mount(`
+        <text-box x-model="Text" is-enabled="{{Enabled}}" is-read-only="{{ReadOnly}}" show-clear="{{ShowClear}}"></text-box>
+        <number-box x-model="Number" @value-changed="Changes.push($args.Value)" @value-committed="Commits.push($args.Value)"></number-box>
+        <currency-box x-model="Currency" name="amount"></currency-box>
+        <masked-text-box x-model="Masked" mask="phone" include-literals="true" name="phone"></masked-text-box>`, Demo);
+    for (const [tag, property, empty] of [
+        ['text-box', 'Text', ''], ['number-box', 'Number', null],
+        ['currency-box', 'Currency', null], ['masked-text-box', 'Masked', '']
+    ]) {
+        const input = query(tag + ' .afx-input');
+        input.focus();
+        await settle();
+        const button = query(tag + ' .afx-combo-clear');
+        assert.ok(button, 'clear is available for ' + tag);
+        assert.equal(button.getAttribute('aria-label'), Messages.Clear);
+        assert.equal(button.type, 'button');
+        assert.equal(fire(button, 'mousedown'), false, 'mousedown keeps focus in the input');
+        button.click();
+        await settle();
+        assert.equal(app[property], empty);
+        assert.equal(document.activeElement, input);
+        assert.equal(input.value, tag === 'masked-text-box' ? '(___) ___-____' : '');
+        assert.equal(query(tag + ' .afx-combo-clear'), null);
+        blur(input);
+        await settle();
+        assert.equal(input.value, '');
+    }
+    assert.deepEqual(app.Changes, [null]);
+    assert.deepEqual(app.Commits, [null]);
+    assert.equal(query('currency-box input[type=hidden]').value, '');
+    assert.equal(query('masked-text-box input[type=hidden]').value, '');
+    app.Text = 'Restored';
+    await settle();
+    for (const property of ['Enabled', 'ReadOnly', 'ShowClear']) {
+        const previous = app[property];
+        app[property] = !previous;
+        await settle();
+        assert.equal(query('text-box .afx-combo-clear'), null);
+        if (property !== 'ShowClear') {
+            control('text-box').Clear();
+            assert.equal(app.Text, 'Restored');
+        }
+        app[property] = previous;
+        await settle();
+        assert.ok(query('text-box .afx-combo-clear'));
+    }
+    assert.deepEqual(errors, []);
+});
+
+test('entry clear buttons handle multiline text and unfinished numeric input', async () => {
+    const { query, type, errors } = mount('<text-box multiline="true" value="Notes"></text-box><number-box decimals="2"></number-box>');
+    query('text-box .afx-combo-clear').click();
+    await settle();
+    assert.equal(query('textarea').value, '');
+    type(query('number-box .afx-input'), '-');
+    await settle();
+    assert.ok(query('number-box .afx-combo-clear'));
+    query('number-box .afx-combo-clear').click();
+    await settle();
+    assert.equal(query('number-box .afx-input').value, '');
+    assert.equal(query('number-box .afx-combo-clear'), null);
+    assert.deepEqual(errors, []);
+});
+
 test('search-box clears with Escape or the button, and raises Searched and Cleared', async () => {
     class Demo extends App {
         Query = ''; Searches = []; Clears = 0;
@@ -706,11 +776,11 @@ test('search-box clears with Escape or the button, and raises Searched and Clear
     const input = query('input.afx-input');
     assert.equal(input.getAttribute('placeholder'), 'Find…');
     assert.equal(input.getAttribute('aria-label'), 'Find…');
-    assert.equal(query('.afx-search-clear'), null, 'no clear button while empty');
+    assert.equal(query('.afx-combo-clear'), null, 'no clear button while empty');
     type(input, 'mask'); await settle();
     assert.equal(app.Query, 'mask');
     assert.deepEqual(app.Searches, ['mask']);
-    assert.ok(query('.afx-search-clear'));
+    assert.ok(query('.afx-combo-clear'));
     key(input, 'Enter'); await settle();
     assert.deepEqual(app.Searches, ['mask', 'mask']);
     key(input, 'Escape'); await settle();
@@ -721,9 +791,9 @@ test('search-box clears with Escape or the button, and raises Searched and Clear
     key(input, 'Escape'); await settle();
     assert.equal(app.Clears, 1, 'Escape on an empty box does nothing');
     type(input, 'abc'); await settle();
-    fire(query('.afx-search-clear'), 'click'); await settle();
+    fire(query('.afx-combo-clear'), 'click'); await settle();
     assert.equal(app.Query, '');
-    assert.equal(query('.afx-search-clear'), null);
+    assert.equal(query('.afx-combo-clear'), null);
 });
 
 test('search-box waits for Debounce before searching', async () => {

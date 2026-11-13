@@ -379,6 +379,9 @@ Each control puts its label above the box on the left and a small status above i
 | `is-enabled` | `false` disables the control. |
 | `placeholder` | Text shown while the control is empty. |
 | `is-read-only`, `prefix`, `suffix` | Text, number, currency and masked text boxes. A prefix or suffix is short text inside the box, such as `suffix="kg"`. |
+| `show-clear` | Text, number, currency, masked text and search boxes show a clear button when editable and non-empty. Set to `false` to hide it. |
+
+The entry boxes' clear button uses the multi-column combo box style and keeps focus in the input. `Clear()` also clears the value from code: text and masked text become `''`, and number and currency become `null`. Clearing raises `ValueChanged`; leaving the field or pressing Enter commits the edit as usual.
 
 ### Text box
 

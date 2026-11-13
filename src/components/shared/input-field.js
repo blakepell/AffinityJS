@@ -16,6 +16,8 @@ import { Field, fieldTemplate } from './field.js';
  * `<text-box @keydown.enter="Save()">` without the component forwarding anything.
  */
 export class InputField extends Field {
+    /** Show the clear button when there is an editable value. */
+    ShowClear = true;
     Placeholder = '';
     /** Short text shown inside the box before / after the input, such as "$" or "kg". */
     Prefix = '';
@@ -44,6 +46,12 @@ export class InputField extends Field {
 
     get FieldClass() { return super.FieldClass + (this.IsReadOnly ? ' afx-readonly' : ''); }
 
+    get IsEmpty() { return this.Value == null || this.Value === ''; }
+    get CanClear() {
+        return this.ShowClear && this.IsEnabled && !this.IsReadOnly
+            && (!this.IsEmpty || (this.#editing && this.#text !== this.EditText(this.Value)));
+    }
+
     Descriptions() {
         const ids = super.Descriptions();
         if (this.Prefix) ids.unshift(this.Id + '-prefix');
@@ -58,6 +66,16 @@ export class InputField extends Field {
     Normalize(value) { return value; }
 
     Focus() { this.Input?.focus(); }
+
+    /** Empty the value as an edit and return focus to the input. */
+    Clear() {
+        if (!this.IsEnabled || this.IsReadOnly) return;
+        this.Focus();
+        this.SetValue(this.Parse(''));
+    }
+
+    // Pressing the clear button must not commit or blur the current edit.
+    _Hold(event) { event.preventDefault(); }
 
     /** Change the value as an edit: updates the text and raises ValueChanged. */
     SetValue(value) {
@@ -134,4 +152,8 @@ export const inputTemplate = (control, extra = '') => fieldTemplate(`
         <span class="afx-affix" x-if="Prefix" id="{{Id}}-prefix">{{Prefix}}</span>
         ${control}
         <span class="afx-affix afx-affix-end" x-if="Suffix" id="{{Id}}-suffix">{{Suffix}}</span>
+        <button type="button" class="afx-combo-button afx-combo-clear afx-input-clear" x-if="CanClear" tabindex="-1" aria-label="{{Messages.Clear}}"
+            @mousedown="_Hold($event)" @click="Clear()">
+            <svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 1.5l7 7m0-7l-7 7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </button>
     </div>${extra}`);

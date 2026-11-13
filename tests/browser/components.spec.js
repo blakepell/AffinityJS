@@ -12,6 +12,30 @@ async function choose(page, id) {
     return page.frameLocator('#preview');
 }
 
+for (const [example, tag, label, value] of [
+    ['textbox', 'text-box', 'Project name', 'Clear me'],
+    ['numberbox', 'number-box', 'Quantity', '42'],
+    ['currencybox', 'currency-box', 'Invoice amount', '42.50'],
+    ['maskedtextbox', 'masked-text-box', 'Phone', '3175551234']
+]) {
+    test(`${tag} clears with the combo-style button and keeps input focus`, async ({ page }) => {
+        const frame = await choose(page, example);
+        const input = frame.getByLabel(label);
+        const field = frame.locator(tag).first();
+        await input.fill(value);
+        const clear = field.getByRole('button', { name: 'Clear', exact: true });
+        await expect(clear).toHaveClass(/afx-combo-clear/);
+        await clear.click();
+        await expect(input).toBeFocused();
+        await expect(clear).toHaveCount(0);
+        if (tag === 'masked-text-box') await expect(input).toHaveValue('(___) ___-____');
+        else await expect(input).toHaveValue('');
+        await input.press('Tab');
+        await expect(input).toHaveValue('');
+        await expect(field.getByRole('alert')).toHaveText('This field is required.');
+    });
+}
+
 test('text box counts characters, enforces its limit and validates on blur', async ({ page }) => {
     const frame = await choose(page, 'textbox');
     const name = frame.getByLabel('Project name');

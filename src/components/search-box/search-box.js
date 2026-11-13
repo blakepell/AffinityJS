@@ -48,11 +48,7 @@ export class SearchBox extends InputField {
         <span class="afx-search-icon" aria-hidden="true">
             <svg viewBox="0 0 16 16"><circle cx="6.75" cy="6.75" r="4.75" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10.5 10.5L14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
         </span>
-        <input ${searchAttributes}>
-        <button type="button" class="afx-combo-button afx-search-clear" x-if="CanClear" tabindex="-1" aria-label="{{Messages.Clear}}"
-            @mousedown="_Hold($event)" @click="Clear()">
-            <svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 1.5l7 7m0-7l-7 7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
-        </button>`);
+        <input ${searchAttributes}>`);
 
     get FieldClass() { return super.FieldClass + ' afx-search'; }
     get CanClear() { return this.ShowClear && this.IsEnabled && !this.IsReadOnly && !!this.Value; }
@@ -78,9 +74,6 @@ export class SearchBox extends InputField {
         }
         this.Focus();
     }
-
-    // Keep focus in the input when the clear button is pressed.
-    _Hold(event) { event.preventDefault(); }
 
     _Input(event) {
         super._Input(event);

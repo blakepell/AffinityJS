@@ -108,8 +108,6 @@ export const ComponentStyles = `
 .afx .afx-search-icon svg { width: 1em; height: 1em; }
 .afx .afx-search-icon + .afx-input { padding-inline-start: .5em; }
 .afx .afx-search .afx-box:focus-within .afx-search-icon { color: var(--afx-accent); }
-.afx .afx-search-clear { margin-inline-end: .3125em; }
-.afx .afx-search-clear svg { width: .625em; height: .625em; }
 
 /* Gravatar: a fixed-size avatar, square or round, with an initial while there is no image. */
 .afx-gravatar { display: inline-grid; flex: none; place-items: center; overflow: hidden; border-radius: var(--afx-radius); background: var(--afx-surface-subtle); color: var(--afx-muted); font-weight: 600; line-height: 1; vertical-align: middle; }
@@ -166,6 +164,7 @@ export const ComponentStyles = `
 .afx .afx-combo-button:disabled { background: transparent; color: var(--afx-muted); opacity: .6; cursor: not-allowed; }
 .afx .afx-combo-button svg { width: 1em; height: 1em; transition: transform .15s; }
 .afx .afx-combo-clear svg { width: .625em; height: .625em; }
+.afx .afx-input-clear { margin-inline-end: .3125em; }
 .afx .afx-open .afx-combo-toggle svg { transform: rotate(180deg); }
 
 .afx .afx-popup-sized { inset-inline-end: auto; max-width: calc(100vw - 2em); }
