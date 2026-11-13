@@ -61,7 +61,7 @@ test('bindings, source tabs, copy and keyboard tab navigation work', async ({ pa
     const source = await page.request.get('/examples/gallery/binding.js');
     // The Windows clipboard stores CRLF line endings.
     const copied = await page.evaluate(() => navigator.clipboard.readText());
-    expect(copied.replace(/\r\n/g, '\n')).toBe(await source.text());
+    expect(copied.replace(/\r\n/g, '\n')).toBe((await source.text()).replace(/\r\n/g, '\n'));
 });
 
 test('edit/run/reset changes the running code, keeps drafts, and shows syntax errors', async ({ page }) => {
@@ -183,13 +183,14 @@ test('the example filter is a search box: it filters, clears with Escape and the
     const all = await page.locator('#example-nav a').count();
     await box.fill('masked');
     await expect(page.locator('#example-nav a')).toHaveCount(1);
-    await expect(page.locator('.afx-search-clear')).toBeVisible();
+    const clear = page.locator('#search-host').getByRole('button', { name: 'Clear', exact: true });
+    await expect(clear).toBeVisible();
     await box.press('Escape');
     await expect(box).toHaveValue('');
     await expect(page.locator('#example-nav a')).toHaveCount(all);
     await box.fill('zzzz-nothing');
     await expect(page.locator('#no-results')).toBeVisible();
-    await page.locator('.afx-search-clear').click();
+    await clear.click();
     await expect(box).toBeFocused();
     await expect(page.locator('#no-results')).toBeHidden();
     await page.screenshot({ path: 'artifacts/studio-search.png', clip: { x: 0, y: 40, width: 360, height: 220 } });

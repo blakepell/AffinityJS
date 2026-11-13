@@ -362,6 +362,7 @@ Importing `affinity.js` registers these form controls and display components. Th
 | `<text-box>` | `TextBox` | String |
 | `<number-box>` | `NumberBox` | Number, or `null` when empty |
 | `<currency-box>` | `CurrencyBox` | Number of US dollars, or `null` when empty |
+| `<date-picker>` | `DatePicker` | Date-only ISO string (`YYYY-MM-DD`), or `null` when empty or invalid |
 | `<masked-text-box>` | `MaskedTextBox` | String of the characters entered, or the formatted text |
 | `<search-box>` | `SearchBox` | String typed so far |
 | `<multi-select>` | `MultiSelect` | Array of item objects, or of their IDs |
@@ -392,7 +393,7 @@ Each control puts its label above the box on the left and a small status above i
 | `is-enabled` | `false` disables the control. |
 | `placeholder` | Text shown while the control is empty. |
 | `is-read-only`, `prefix`, `suffix` | Text, number, currency and masked text boxes. A prefix or suffix is short text inside the box, such as `suffix="kg"`. |
-| `show-clear` | Text, number, currency, masked text and search boxes show a clear button when editable and non-empty. Set to `false` to hide it. |
+| `show-clear` | Text, number, currency, masked text, search boxes and date pickers show a clear button when editable and non-empty. Set to `false` to hide it. |
 
 The entry boxes' clear button uses the multi-column combo box style and keeps focus in the input. `Clear()` also clears the value from code: text and masked text become `''`, and number and currency become `null`. Clearing raises `ValueChanged`; leaving the field or pressing Enter commits the edit as usual.
 
@@ -435,6 +436,23 @@ Characters that cannot be part of the number are dropped as they are typed or pa
 ```
 
 A number box preset for US dollars: a `$` prefix, two decimal places, and no negative amounts unless `allow-negative` is set. Without focus it shows `1,234.50`; while editing it shows `1234.50`. Every number box input applies. The value is a JavaScript number rounded to cents. With a `name`, the form receives the plain text `1234.50`, which model-binds to a C# `decimal`; do money arithmetic on the server in `decimal`.
+
+### Date picker
+
+```html
+<date-picker label="Date of birth" name="BirthDate" is-required
+    min="1900-01-01" max="2026-12-31" x-model="BirthDate"></date-picker>
+```
+
+Initialize `BirthDate` to an ISO date such as `'1990-06-15'`, or `null`. The input displays `MM/DD/YYYY` and accepts that format or an ISO date. A `name` posts the ISO value; dates use local calendar arithmetic without UTC conversion. Invalid or partial text stays visible for correction while the bound value is `null`. Impossible dates and dates outside the inclusive `min` / `max` limits produce validation messages; out-of-range dates are not selectable in the calendar.
+
+The label, red required asterisk, hint, error and validation methods follow the other form controls. `show-clear` defaults to `true`: the X appears to the left of the far-right calendar button. `is-read-only` allows reading and copying but prevents editing; `is-enabled="false"` disables the input and omits its named value from form submission. Both prevent opening the calendar.
+
+Click the heading to switch from days to months, then years. Previous / next animate the current calendar page, respecting reduced-motion preferences. Today selects today's date when allowed. Alt + Arrow Down opens from the input. In the calendar, arrow keys move by day or row, Home / End move to the start / end of a week (or period list), and Page Up / Down browse pages. Enter or Space selects the focused button. Escape closes and returns focus to the input; Tab and clicking outside dismiss the popup when leaving the control.
+
+`ValueChanged` raises `{ Value }` as text changes or a date is selected; `x-model` listens to it. `ValueCommitted` raises `{ Value }` when a changed edit is committed on blur / Enter, or a calendar selection is made. `Open()`, `Close(focus = false)`, `Focus()`, `Clear()` and `Commit()` are also available through `App.GetInstance(element)`.
+
+The Components → Date picker example demonstrates required, bounded, optional, read-only and disabled dates, parent updates, events and form submission.
 
 ### Search box
 
@@ -619,10 +637,10 @@ This is how web component libraries treat native events, and it removes the need
 
 ### Validation
 
-Built-in checks cover `is-required`, text length, number range, and a partly filled mask. A message appears below the control after the user leaves it, not while they are still typing. `error` shows a caller's message immediately and takes precedence.
+Built-in checks cover `is-required`, text length, number range, valid dates and date limits, and a partly filled mask. A message appears below the control after the user leaves it, not while they are still typing. `error` shows a caller's message immediately and takes precedence.
 
 ```javascript
-const boxes = [...form.querySelectorAll('text-box, number-box, currency-box, masked-text-box, multi-select, multi-column-combo-box')].map(App.GetInstance);
+const boxes = [...form.querySelectorAll('text-box, number-box, currency-box, date-picker, masked-text-box, multi-select, multi-column-combo-box')].map(App.GetInstance);
 const valid = boxes.map(box => box.Validate()).every(Boolean);   // show all messages, then decide
 ```
 

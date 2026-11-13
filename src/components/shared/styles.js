@@ -183,6 +183,28 @@ export const ComponentStyles = `
 .afx .afx-grid-selected .afx-grid-cell:first-child { font-weight: 600; }
 .afx .afx-grid-foot { padding: .375em .75em; border-top: 1px solid var(--afx-border); background: var(--afx-surface-subtle); color: var(--afx-muted); font-size: .8125em; line-height: 1.5; }
 
+/* Date picker: Tailwind palette, compact calendar and a trailing calendar button. */
+.afx .afx-calendar { inset-inline-end: auto; width: 19em; max-width: calc(100vw - 1em); font-size: .9375em; }
+.afx .afx-calendar-head { display: flex; align-items: center; gap: .25em; padding: .625em; }
+.afx .afx-calendar-title, .afx .afx-calendar-nav, .afx .afx-calendar-cell { margin: 0; border: 0; border-radius: calc(var(--afx-radius) - 2px); background: transparent; box-shadow: none; color: var(--afx-text); font: inherit; cursor: pointer; }
+.afx .afx-calendar-title { flex: 1; padding: .5em; font-weight: 600; text-align: left; }
+.afx .afx-calendar-nav { display: grid; place-items: center; width: 2em; height: 2em; padding: 0; font-size: 1.25em; line-height: 1; }
+.afx .afx-calendar-title:hover, .afx .afx-calendar-nav:hover, .afx .afx-calendar-cell:hover { background: var(--afx-surface-subtle); }
+.afx .afx-calendar-title:disabled, .afx .afx-calendar-nav:disabled, .afx .afx-calendar-cell:disabled { background: transparent; color: var(--afx-muted); opacity: .4; cursor: default; }
+.afx .afx-calendar-title:disabled { opacity: 1; color: var(--afx-text); }
+.afx .afx-calendar-body { padding: 0 .625em .625em; }
+.afx .afx-calendar-weekdays, .afx .afx-calendar-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .125em; }
+.afx .afx-calendar-weekdays { padding-bottom: .375em; color: var(--afx-muted); font-size: .8125em; text-align: center; line-height: 2; }
+.afx .afx-calendar-cell { min-width: 0; height: 2.25em; padding: 0; line-height: 1.5; font-variant-numeric: tabular-nums; }
+.afx .afx-calendar-other { color: var(--afx-muted); }
+.afx .afx-calendar-today { box-shadow: inset 0 0 0 1px var(--afx-accent); color: var(--afx-accent); font-weight: 600; }
+.afx .afx-calendar-selected, .afx .afx-calendar-selected:hover { background: var(--afx-accent); color: var(--afx-surface); font-weight: 600; }
+.afx .afx-calendar-periods { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .375em; }
+.afx .afx-calendar-periods .afx-calendar-cell { height: 4.5em; }
+.afx .afx-calendar-foot { display: flex; justify-content: center; padding: .5em; border-top: 1px solid var(--afx-border); }
+.afx .afx-calendar-title:focus-visible, .afx .afx-calendar-nav:focus-visible, .afx .afx-calendar-cell:focus-visible, .afx .afx-date-toggle:focus-visible { outline: 2px solid var(--afx-accent); outline-offset: -2px; }
+.afx .afx-calendar-live { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
 @keyframes afx-pop { from { opacity: 0; transform: translateY(-4px); } }
 @media (prefers-reduced-motion: reduce) {
     .afx .afx-box, .afx .afx-caret, .afx .afx-combo-button svg { transition: none; }

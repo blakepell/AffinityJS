@@ -1,0 +1,22 @@
+<section id="app" x-cloak>
+    <form novalidate @submit.prevent="Submit($event.target)">
+        <date-picker label="Date of birth" name="BirthDate" is-required min="1900-01-01" max="{{Today}}"
+            hint="Type MM/DD/YYYY or choose a date. Click the calendar heading to jump to a month or year."
+            x-model="BirthDate" @value-committed="Committed($args)"></date-picker>
+        <div class="columns">
+            <date-picker label="Appointment" name="Appointment" min="2026-11-01" max="2026-12-31"
+                hint="Choose a date in November or December 2026." x-model="Appointment"></date-picker>
+            <date-picker label="Optional date" name="OptionalDate" x-model="OptionalDate"></date-picker>
+        </div>
+        <div class="columns">
+            <date-picker label="Read-only date" value="2026-11-12" is-read-only></date-picker>
+            <date-picker label="Disabled date" value="2026-11-12" is-enabled="false"></date-picker>
+        </div>
+        <div class="toolbar">
+            <button type="submit">Submit form</button>
+            <button type="button" @click="Reset()">Reset from parent</button>
+        </div>
+    </form>
+    <p role="status">{{Status}}</p>
+    <pre>{{JSON.stringify({ BirthDate, Appointment, OptionalDate }, null, 2)}}</pre>
+</section>

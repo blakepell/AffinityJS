@@ -12,3 +12,6 @@ html[data-theme=dark] pre{background:#0b101c;border-color:#ffffff1a;color:#d1d5d
 html[data-theme=dark] [role=alert]{color:#ff8a8e;border-color:#ff6467}html[data-theme=dark] .preview-failure{background:#2a0f14;border-color:#7a2630;color:#ffb3b8}
 
 .people{display:grid;grid-template-columns:repeat(auto-fill,minmax(15rem,1fr));gap:20px 16px;align-items:start;justify-items:start;margin:0 0 18px;padding:0}
+
+/* Keep date fields spaced like the other gallery form controls. */
+date-picker { display: block; margin: 0 0 18px; }
