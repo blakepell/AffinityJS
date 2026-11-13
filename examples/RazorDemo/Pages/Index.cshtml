@@ -15,7 +15,7 @@
     {
         <p id="server-result" role="status">Server received: @Model.SavedName</p>
     }
-    <main id="app" class="grid" data-initial-state="@JsonSerializer.Serialize(Model.InitialState)">
+    <main id="app" x-cloak class="grid" data-initial-state="@JsonSerializer.Serialize(Model.InitialState)">
         <section class="card">
             <h2>State supplied by the page model</h2>
             <form method="post" asp-page-handler="Save">

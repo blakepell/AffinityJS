@@ -149,6 +149,7 @@ export class App {
         compileChildren(element, this, Object.create(null), state.bindings);
         state.dirty = true;
         this.Flush();
+        element.removeAttribute('x-cloak');
         this.OnLoaded.Raise(this, { Element: element });
         return this;
     }
@@ -228,6 +229,7 @@ function compile(node, app, locals, bindings) {
     bindShow(node, app, locals, bindings);
     compileChildren(node, app, locals, bindings);
     if (node.hasAttribute('x-model')) bindModel(node, node.getAttribute('x-model'), app, locals, bindings);
+    if (node.hasAttribute('x-cloak')) bindings.Add(() => node.removeAttribute('x-cloak'), { Phase: 'cloak', Element: node });
 }
 
 function bindShow(node, app, locals, bindings) {

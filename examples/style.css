@@ -1,3 +1,5 @@
+[x-cloak] { display: none !important; }
+
 :root { color-scheme: light; font-family: system-ui, sans-serif; color: #22332e; background: #f4f6f3; line-height: 1.5; }
 * { box-sizing: border-box; }
 body { max-width: 1120px; margin: 0 auto; padding: 2rem 1.25rem 5rem; }

@@ -1,4 +1,4 @@
-<section id="app">
+<section id="app" x-cloak>
     <multi-select label="Choose your team" items="{{People}}" x-model="Selected"
         @selection-changed="Changed($args)"></multi-select>
     <multi-select label="Reviewers (bound to IDs)" items="{{People}}" bind="value" filterable

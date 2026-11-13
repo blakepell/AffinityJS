@@ -9,6 +9,25 @@ test.beforeEach(async ({ page }) => {
 });
 test.afterEach(async ({ page }) => { expect(page.runtimeErrors).toEqual([]); });
 
+test('preview stays cloaked while its application module loads', async ({ page }) => {
+    let release;
+    const pending = new Promise(resolve => { release = resolve; });
+    await page.route('**/src/affinity.js', async route => {
+        await pending;
+        await route.continue();
+    });
+    try {
+        await page.locator('#reset').click();
+        const preview = page.frameLocator('#preview');
+        await expect(preview.locator('#app')).toHaveAttribute('x-cloak', '');
+        await expect(preview.locator('#app')).toBeHidden();
+        release();
+        await expect(preview.locator('#app')).not.toHaveAttribute('x-cloak');
+        await expect(preview.locator('#app')).toBeVisible();
+        await expect(preview.locator('h2')).toContainText('Hello');
+    } finally { release(); }
+});
+
 async function choose(page, id) {
     await page.goto('/#example/' + id);
     await expect(page.locator('#feedback')).toContainText('Preview ready');

@@ -31,6 +31,42 @@ function register(Type) {
 
 afterEach(() => { cleanups.splice(0).reverse().forEach(cleanup => cleanup()); });
 
+test('cloaks reveal bound roots, nested components and later structural content', () => {
+    let loaded;
+    class Child extends Component { Template = '<b x-cloak>{{Label}}</b>'; Label = 'Ready'; }
+    const tag = register(Child);
+    class Demo extends App {
+        Name = 'Ada'; Show = false; Items = [];
+        Template = `<p x-cloak>{{Name}}</p><${tag} x-cloak></${tag}><i x-if="Show" x-cloak>{{Name}}</i><span x-for="item of Items" x-cloak>{{item}}</span><template><em x-cloak>Inert</em></template>`;
+        constructor() {
+            super();
+            this.OnLoaded.Subscribe(() => {
+                loaded = {
+                    cloaked: this.Element.hasAttribute('x-cloak') || !!this.Element.querySelector('[x-cloak]'),
+                    text: this.Element.querySelector('p').textContent,
+                    child: this.Element.querySelector('b').textContent
+                };
+            });
+        }
+    }
+    const window = new Window();
+    globalThis.document = window.document;
+    const root = document.createElement('main');
+    root.setAttribute('x-cloak', '');
+    document.body.append(root);
+    const app = new Demo();
+    cleanups.push(() => { app.Dispose(); window.close(); });
+    app.Mount(root);
+    assert.deepEqual(loaded, { cloaked: false, text: 'Ada', child: 'Ready' });
+    assert.ok(root.querySelector('template').content.querySelector('[x-cloak]'));
+    app.Show = true;
+    app.Items = ['One', 'Two'];
+    app.Flush();
+    assert.equal(root.querySelector('[x-cloak]'), null);
+    assert.equal(root.querySelector('i').textContent, 'Ada');
+    assert.deepEqual([...root.querySelectorAll('span')].map(node => node.textContent), ['One', 'Two']);
+});
+
 test('inline event assignments update declared fields and reject scope locals', async () => {
     class Demo extends App { Count = 0; Items = [1]; }
     const { app, query, errors } = mount('<button id="increment" @click="Count++">{{Count}}</button><button id="local" x-for="item of Items" @click="item = 4">Local</button>', Demo);

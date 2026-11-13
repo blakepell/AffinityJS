@@ -51,6 +51,18 @@ Open **http://127.0.0.1:5180**. This demo serves the same source modules directl
 
 `Mount()` accepts an element or selector and returns the instance. It binds the element's contents. Keep unrelated server-rendered content outside that element. Multiple apps may coexist on different elements.
 
+To prevent unfinished controls and `{{expressions}}` from flashing while JavaScript loads, add `x-cloak` to the app root (or individual bound elements) and include this CSS in the page's head, before the markup:
+
+```html
+<style>[x-cloak] { display: none !important; }</style>
+<section id="app" x-cloak>
+    <text-box x-model="Name"></text-box>
+    <p>Hello, {{Name}}!</p>
+</section>
+```
+
+Affinity removes `x-cloak` after the initial bindings and child components have updated, before `OnLoaded` fires. Cloaked elements in `x-if` and `x-for` templates are revealed when rendered. The CSS must load before JavaScript; adding it from a module would be too late to prevent the first flash. Cloaked content stays hidden if JavaScript cannot mount the app.
+
 ## Fields and updates
 
 ```javascript
@@ -96,6 +108,7 @@ The implementation reevaluates bindings on an owning app's update and only chang
 | `x-if` | Create the subtree when true; dispose it when false | `<div x-if="IsEnabled">...</div>` |
 | `x-else` | Alternative subtree for the preceding sibling's `x-if` | `<p x-else>Disabled</p>` |
 | `x-show` | Toggle CSS display while retaining the subtree and its state | `<div x-show="IsOpen">...</div>` |
+| `x-cloak` | Hide unfinished markup until initial binding; requires the CSS rule above | `<section id="app" x-cloak>...</section>` |
 | `x-for` | Repeat an element for each array item; introduce loop variables | `<p x-for="(person, index) of People">...</p>` |
 | `x-key` | Identify a repeated row across updates, without assigning data | `<p x-for="person of People" x-key="person.Id">...</p>` |
 | Component input | Set an inferred or declared public property | `<text-box max-length="100"></text-box>` |
