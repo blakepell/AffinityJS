@@ -350,3 +350,22 @@ test('nested components resolve handlers in their immediate owner', () => {
     assert.equal(child.Count, 3); assert.equal(app.Count, 99); assert.equal(query('p').textContent, '3');
     assert.equal(errors.length, 0);
 });
+
+test('slotted markup is compiled in the caller scope, repeats per loop item, and falls back when empty', async () => {
+    class Card extends Component {
+        Title = '';
+        Template = '<h3>{{Title}}</h3><div class="extra"><slot>none</slot></div>';
+    }
+    App.RegisterComponent('slot-card-' + ++sequence, Card);
+    const tag = 'slot-card-' + sequence;
+    class Demo extends App { People = [{ Id: 1, Name: 'Ada', Note: 'first' }, { Id: 2, Name: 'Bob', Note: '' }]; }
+    const { app, root } = mount(`<${tag} x-for="person of People" x-key="person.Id" title="{{person.Name}}"> <em x-if="person.Note">{{person.Note}}</em> </${tag}><${tag} title="plain"></${tag}>`, Demo);
+    await settle();
+    const extras = [...root.querySelectorAll('.extra')];
+    assert.equal(extras[0].querySelector('em').textContent, 'first');
+    assert.equal(extras[1].querySelector('em'), null);
+    assert.equal(extras[2].textContent, 'none');
+    app.People = [{ Id: 1, Name: 'Ada', Note: 'changed' }, { Id: 2, Name: 'Bob', Note: 'now' }];
+    await settle();
+    assert.deepEqual([...root.querySelectorAll('.extra em')].map(e => e.textContent), ['changed', 'now']);
+});

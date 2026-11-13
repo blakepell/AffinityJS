@@ -287,6 +287,25 @@ Defaults only apply to undefined fields. `DefaultFactory` is called per instance
 
 Input bindings update from the parent. They do not implicitly write back. Objects and arrays are passed by reference; replace values and raise events when parent notification is needed. Component templates resolve against the component; input expressions and caller event handlers resolve against the parent, including its loop scope. Components can contain registered child components.
 
+### Slots
+
+A component whose `Template` contains a `<slot></slot>` shows the markup its caller wrote between the component's tags at that spot. The slotted markup is compiled in the **caller's** scope: it can read the caller's fields and loop variables, use `x-if` and `x-for`, and bind events, as if it had been written in the caller's own template. With no markup supplied, the slot's own children are shown (nothing, if it has none). There is one default slot, and it can appear more than once in a template.
+
+```javascript
+class InfoCard extends Component {
+    Title = '';
+    Template = `<h3>{{Title}}</h3><div class="extra"><slot>No details.</slot></div>`;
+}
+```
+
+```html
+<info-card title="{{person.Name}}" x-for="person of People" x-key="person.Id">
+    <a href="mailto:{{person.Email}}">{{person.Email}}</a>
+</info-card>
+```
+
+Slots only apply to components that have a `Template`; a component that compiles its existing contents keeps them as its own.
+
 ### Custom events and component form binding
 
 ```javascript
@@ -323,7 +342,7 @@ this.ValueChanged.Raise(this, { Value: this.Value });
 
 ## Built-in components
 
-Importing `affinity.js` registers six form controls. They are ordinary components built on the public API, in `src/components/`, one folder each.
+Importing `affinity.js` registers these form controls and display components. They are ordinary components built on the public API, in `src/components/`, one folder each.
 
 | Tag | Class | Value |
 | --- | --- | --- |
@@ -334,6 +353,7 @@ Importing `affinity.js` registers six form controls. They are ordinary component
 | `<search-box>` | `SearchBox` | String typed so far |
 | `<multi-select>` | `MultiSelect` | Array of item objects, or of their IDs |
 | `<multi-column-combo-box>` | `MultiColumnComboBox` | One item object or its ID, or `null` when empty |
+| `<gravatar-image>` | `Gravatar` | None (display only) |
 
 ```html
 <text-box label="Title" max-length="100" x-model="Title"></text-box>
@@ -406,6 +426,14 @@ A number box preset for US dollars: a `$` prefix, two decimal places, and no neg
 ```
 
 A magnifier, a watermark while empty, and a clear button once there is text. `Value` follows every keystroke. `Searched` (`$args.Value`) is raised after the user pauses (`debounce` milliseconds, 0 for immediately), on Enter, and when the box is cleared. Escape clears a non-empty box (and raises `Cleared`); on an empty box it is left for the page. The clear button keeps focus in the input. `show-clear="false"` hides the button; `Clear()`, `Search()` and `Focus()` are available from code.
+
+### Gravatar
+
+```html
+<gravatar-image email="{{User.Email}}" size="64" fallback="identicon"></gravatar-image>
+```
+
+Shows the [Gravatar](https://gravatar.com) picture for an email address. The address is trimmed, lower-cased and hashed (SHA-256) in the browser, so only the hash is sent to gravatar.com. `size` is the width and height in CSS pixels (the image is requested at twice that for high-density screens). `fallback` is what Gravatar draws for an address with no picture (`mp`, `identicon`, `monsterid`, `retro`, `robohash`, `blank`) or `404` to show the address's initial instead. `rating` is `g`, `pg`, `r` or `x`; `rounded="false"` gives a square; `alt` overrides the accessible name. Markup between the tags (a link or a line of text) is [slotted](#slots) under the email, in the email's colour. `show-details` (off by default) shows `name` and the email beside the avatar, for a card or list; `details-position` is `right` (default) or `below`. `Loaded` and `Failed` are raised with `{ Url }`. Hashing uses Web Crypto, which needs https or localhost; elsewhere the initial is shown. `gravatarHash(email)` is exported for your own use.
 
 ### Masked text box
 

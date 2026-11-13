@@ -707,3 +707,42 @@ test('search-box waits for Debounce before searching', async () => {
     await new Promise(resolve => setTimeout(resolve, 60));
     assert.deepEqual(app.Searches, ['ab']);
 });
+
+test('gravatar-image hashes the trimmed, lower-cased address and tracks changes', async () => {
+    class Demo extends App { Email = ' Test@Example.COM '; Size = 40; }
+    const { app, root, query } = mount('<gravatar-image email="{{Email}}" size="{{Size}}" fallback="retro"></gravatar-image>', Demo);
+    await settle(); await new Promise(resolve => setTimeout(resolve, 20)); await settle();
+    const img = query('img');
+    assert.ok(img, 'image rendered once hashed');
+    const src = new URL(img.getAttribute('src'));
+    assert.equal(src.pathname, '/avatar/973dfe463ec85785f5f95af5ba3906eedb2d931c24e69824a89ea65dba4e813b');
+    assert.equal(src.searchParams.get('s'), '80');
+    assert.equal(src.searchParams.get('d'), 'retro');
+    app.Email = '';
+    await new Promise(resolve => setTimeout(resolve, 20)); await settle();
+    assert.equal(query('img'), null);
+    assert.equal(query('.afx-gravatar-initial').textContent.trim(), '?');
+});
+
+test('gravatar-image shows name and email only when ShowDetails is on, right or below', async () => {
+    class Demo extends App { On = false; Where = 'right'; }
+    const { app, query } = mount('<gravatar-image email="a@b.co" name="Ada" show-details="{{On}}" details-position="{{Where}}"></gravatar-image>', Demo);
+    await settle();
+    assert.equal(query('.afx-gravatar-details'), null);
+    app.On = true; await settle();
+    assert.equal(query('.afx-gravatar-name').textContent, 'Ada');
+    assert.equal(query('.afx-gravatar-email').textContent, 'a@b.co');
+    assert.equal(query('.afx-gravatar-below'), null);
+    app.Where = 'below'; await settle();
+    assert.ok(query('.afx-gravatar-below'));
+});
+
+test('gravatar-image slots caller markup under the email, empty by default', async () => {
+    const { query } = mount('<gravatar-image email="a@b.co" show-details><a href="#x">ads\ada</a></gravatar-image>');
+    await settle();
+    assert.equal(query('.afx-gravatar-extra a').textContent, 'ads\ada');
+    assert.equal(query('.afx-gravatar-extra a').getAttribute('href'), '#x');
+    const plain = mount('<gravatar-image email="a@b.co" show-details></gravatar-image>');
+    await settle();
+    assert.equal(plain.query('.afx-gravatar-extra').childNodes.length, 0);
+});

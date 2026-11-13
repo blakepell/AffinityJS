@@ -82,6 +82,19 @@ export const ComponentStyles = `
 .afx .afx-search-clear { margin-inline-end: .3125em; }
 .afx .afx-search-clear svg { width: .625em; height: .625em; }
 
+/* Gravatar: a fixed-size avatar, square or round, with an initial while there is no image. */
+.afx-gravatar { display: inline-grid; flex: none; place-items: center; overflow: hidden; border-radius: var(--afx-radius); background: var(--afx-surface-subtle); color: var(--afx-muted); font-weight: 600; line-height: 1; vertical-align: middle; }
+.afx-gravatar-wrap { display: inline-flex; align-items: center; gap: .75em; max-width: 100%; }
+.afx-gravatar-below { flex-direction: column; align-items: flex-start; text-align: start; gap: .5em; }
+.afx-gravatar-details { display: flex; flex-direction: column; min-width: 0; line-height: 1.35; }
+.afx-gravatar-name { overflow: hidden; text-overflow: ellipsis; color: var(--afx-text); font-weight: 600; }
+.afx-gravatar-email { overflow: hidden; text-overflow: ellipsis; color: var(--afx-muted); font-size: .875em; }
+.afx-gravatar-extra { overflow: hidden; text-overflow: ellipsis; color: var(--afx-muted); font-size: .875em; }
+.afx-gravatar-extra:empty { display: none; }
+.afx-gravatar-extra a { color: inherit; }
+.afx-gravatar-round { border-radius: 50%; }
+.afx-gravatar img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
 /* Multi-select: chips and a toggle inside the box, checkboxes in the popup. */
 .afx .afx-select { position: relative; flex-wrap: wrap; gap: .25em; padding: .25em 2.125em .25em .3125em; cursor: pointer; }
 .afx .afx-disabled .afx-select { cursor: not-allowed; }

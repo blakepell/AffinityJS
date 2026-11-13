@@ -5,6 +5,8 @@ export { Event } from './events.js';
 const instances = new WeakMap();
 const registry = new Map();
 const owners = new WeakMap();
+// Markup a caller put between a component's tags, waiting for the component's <slot>.
+const slots = new WeakMap();
 const booleanAttributes = new Set(['disabled', 'checked', 'selected', 'multiple', 'required', 'readonly', 'hidden', 'autofocus', 'open']);
 const propertyNames = { readonly: 'readOnly', autofocus: 'autofocus' };
 
@@ -212,6 +214,7 @@ function compile(node, app, locals, bindings) {
     if (node.hasAttribute('x-for')) return compileFor(node, app, locals, bindings);
     if (node.hasAttribute('x-if')) return compileIf(node, app, locals, bindings);
     if (node.hasAttribute('x-else')) throw new SyntaxError('x-else must immediately follow x-if.');
+    if (node.localName === 'slot') return compileSlot(node, app, locals, bindings);
     const componentType = registry.get(node.localName);
     if (componentType) return compileComponent(node, componentType, app, locals, bindings);
     for (const attribute of [...node.attributes]) {
@@ -436,6 +439,32 @@ function moveRecord(record, previous) {
     }
 }
 
+/**
+ * A component's <slot> receives the markup its caller wrote between the component's tags.
+ * That markup is compiled in the caller's scope (its fields and loop variables), not the
+ * component's. With nothing supplied, the slot's own children are shown instead.
+ */
+function compileSlot(node, app, locals, bindings) {
+    const content = slots.get(app);
+    const nodes = content ? [...content.Fragment.cloneNode(true).childNodes] : [...node.childNodes];
+    node.replaceWith(...nodes);
+    const owner = content?.Owner ?? app;
+    const scope = content ? content.Locals : locals;
+    for (const child of nodes) guard(owner, () => compile(child, owner, scope, bindings), { Phase: 'compile', Element: child });
+}
+
+// Take the markup between a component's tags, ignoring surrounding whitespace.
+function takeSlotContent(node) {
+    const nodes = [...node.childNodes];
+    const blank = child => child.nodeType === 3 && !child.data.trim();
+    while (nodes.length && blank(nodes[0])) nodes.shift();
+    while (nodes.length && blank(nodes.at(-1))) nodes.pop();
+    if (!nodes.length) return null;
+    const fragment = node.ownerDocument.createDocumentFragment();
+    fragment.append(...nodes);
+    return fragment;
+}
+
 function compileComponent(node, type, app, locals, parent) {
     const component = new type();
     instances.get(component).parent = app;
@@ -472,6 +501,8 @@ function compileComponent(node, type, app, locals, parent) {
         }
     }
     bindShow(node, app, locals, child);
+    const fragment = component.Template != null ? takeSlotContent(node) : null;
+    if (fragment) slots.set(component, { Fragment: fragment, Owner: app, Locals: locals });
     component.Mount(node, initial);
     parent.Add(() => { child.Update(); component.Invalidate(); component.Flush(); }, { Phase: 'component', Element: node });
 }

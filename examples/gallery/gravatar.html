@@ -1,0 +1,25 @@
+<section id="app">
+    <div class="people">
+        <gravatar-image x-for="person of People" x-key="person.Email" email="{{person.Email}}" name="{{person.Name}}"
+            show-details="{{ShowDetails}}" details-position="{{Position}}" size="{{Size}}" fallback="{{Fallback}}" rounded="{{Rounded}}">
+            <span x-if="person.Account" title="Active Directory account">{{person.Account}}</span>
+            <span x-if="person.Disabled" style="display: inline-block; padding: 1px 9px; border-radius: 999px; background: #dc2626; color: #fff; font-size: .8em; font-weight: 600;">Disabled</span>
+        </gravatar-image>
+    </div>
+    <text-box label="Add a person" type="email" placeholder="you@example.com" hint="Type an email address and press Enter."
+        error="{{AddError}}" x-model="Custom" @keydown.enter="Add()"></text-box>
+    <label>Size <input type="range" min="32" max="160" step="8" x-model="Size"> {{Size}}px</label>
+    <div class="columns">
+        <label>No-picture style
+            <select x-model="Fallback">
+                <option>identicon</option><option>mp</option><option>monsterid</option>
+                <option>retro</option><option>robohash</option><option>404</option>
+            </select>
+        </label>
+        <label>Details
+            <select x-model="Position"><option>right</option><option>below</option></select>
+        </label>
+    </div>
+    <label><input type="checkbox" x-model="ShowDetails"> Show name &amp; email</label>
+    <label><input type="checkbox" x-model="Rounded"> Round</label>
+</section>
