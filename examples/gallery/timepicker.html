@@ -1,0 +1,44 @@
+<section id="app" x-cloak>
+    <form novalidate @submit.prevent="Submit($event.target)">
+        <div class="columns">
+            <time-picker label="Every 30 minutes" name="HalfHour" x-model="HalfHour" allow-custom="false"
+                hint="The default interval gives 48 presets, midnight through 11:30 PM. Presets only here."></time-picker>
+            <time-picker label="Every 15 minutes" name="QuarterHour" interval="15" x-model="QuarterHour" allow-custom="false"
+                hint="96 presets. Set interval to 15 for quarter-hour appointments."></time-picker>
+        </div>
+        <div class="columns">
+            <time-picker label="Any time, with suggestions" name="Flexible" x-model="Flexible"
+                hint="AllowCustom defaults to true. Try 9:17 AM or 23:59; suggestions remain every 30 minutes."></time-picker>
+            <time-picker label="Custom presets" name="Special" times="{{PresetTimes}}" allow-custom="false" x-model="Special"
+                hint="Times replaces the generated list with 08:10, 09:40, 13:05 and 16:50."></time-picker>
+        </div>
+        <h3>Try the properties</h3>
+        <div class="columns">
+            <label>Preset interval
+                <select x-model="Interval"><option value="30">30 minutes</option><option value="15">15 minutes</option><option value="60">60 minutes</option><option value="10">10 minutes</option></select>
+            </label>
+            <label>Display format
+                <select x-model="Format"><option value="12h">12-hour (AM / PM)</option><option value="24h">24-hour</option></select>
+            </label>
+        </div>
+        <div class="actions">
+            <label><input type="checkbox" x-model="AllowCustom"> Allow custom times</label>
+            <label><input type="checkbox" x-model="BusinessHours"> Limit to 09:00–17:00</label>
+            <label><input type="checkbox" x-model="ShowClear"> Show clear</label>
+            <label><input type="checkbox" x-model="IsRequired"> Required</label>
+            <label><input type="checkbox" x-model="IsReadOnly"> Read only</label>
+            <label><input type="checkbox" x-model="IsEnabled"> Enabled</label>
+        </div>
+        <time-picker label="Playground time" name="Appointment" interval="{{+Interval}}" format="{{Format}}"
+            allow-custom="{{AllowCustom}}" min="{{BusinessHours ? '09:00' : null}}" max="{{BusinessHours ? '17:00' : null}}"
+            show-clear="{{ShowClear}}" is-required="{{IsRequired}}" is-read-only="{{IsReadOnly}}" is-enabled="{{IsEnabled}}"
+            hint="Arrow keys browse, Home/End jump, Enter selects, and Escape or Tab closes. Values always use HH:mm."
+            x-model="Appointment" @value-committed="Committed($args)"></time-picker>
+        <div class="toolbar">
+            <button type="submit">Submit form</button>
+            <button type="button" @click="Reset()">Reset from parent</button>
+        </div>
+    </form>
+    <p role="status">{{Status}}</p>
+    <pre>{{JSON.stringify({ HalfHour, QuarterHour, Flexible, Special, Appointment }, null, 2)}}</pre>
+</section>

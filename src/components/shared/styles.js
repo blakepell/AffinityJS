@@ -205,6 +205,12 @@ export const ComponentStyles = `
 .afx .afx-calendar-title:focus-visible, .afx .afx-calendar-nav:focus-visible, .afx .afx-calendar-cell:focus-visible, .afx .afx-date-toggle:focus-visible { outline: 2px solid var(--afx-accent); outline-offset: -2px; }
 .afx .afx-calendar-live { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
+/* Time picker uses the same field chrome and popup motion as the date picker. */
+.afx .afx-time-options { max-height: 15em; font-variant-numeric: tabular-nums; }
+.afx .afx-time-active { outline: 2px solid var(--afx-accent); outline-offset: -2px; background: var(--afx-surface-subtle); }
+.afx .afx-time-selected, .afx .afx-time-selected:hover { background: var(--afx-accent); color: var(--afx-surface); font-weight: 600; }
+.afx .afx-time-toggle:focus-visible { outline: 2px solid var(--afx-accent); outline-offset: -2px; }
+
 @keyframes afx-pop { from { opacity: 0; transform: translateY(-4px); } }
 @media (prefers-reduced-motion: reduce) {
     .afx .afx-box, .afx .afx-caret, .afx .afx-combo-button svg { transition: none; }

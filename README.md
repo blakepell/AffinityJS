@@ -363,6 +363,7 @@ Importing `affinity.js` registers these form controls and display components. Th
 | `<number-box>` | `NumberBox` | Number, or `null` when empty |
 | `<currency-box>` | `CurrencyBox` | Number of US dollars, or `null` when empty |
 | `<date-picker>` | `DatePicker` | Date-only ISO string (`YYYY-MM-DD`), or `null` when empty or invalid |
+| `<time-picker>` | `TimePicker` | Time-only string (`HH:mm`), or `null` when empty or invalid |
 | `<masked-text-box>` | `MaskedTextBox` | String of the characters entered, or the formatted text |
 | `<search-box>` | `SearchBox` | String typed so far |
 | `<multi-select>` | `MultiSelect` | Array of item objects, or of their IDs |
@@ -453,6 +454,34 @@ Click the heading to switch from days to months, then years. Previous / next ani
 `ValueChanged` raises `{ Value }` as text changes or a date is selected; `x-model` listens to it. `ValueCommitted` raises `{ Value }` when a changed edit is committed on blur / Enter, or a calendar selection is made. `Open()`, `Close(focus = false)`, `Focus()`, `Clear()` and `Commit()` are also available through `App.GetInstance(element)`.
 
 The Components → Date picker example demonstrates required, bounded, optional, read-only and disabled dates, parent updates, events and form submission.
+
+### Time picker
+
+```html
+<time-picker label="Start time" name="Start" x-model="Start"></time-picker>
+<time-picker label="Appointment" interval="15" allow-custom="false"
+    min="09:00" max="17:00" format="24h" x-model="Appointment"></time-picker>
+<time-picker label="Flexible time" allow-custom x-model="Flexible"></time-picker>
+<time-picker label="Special slots" times="{{Slots}}" allow-custom="false" x-model="Special"></time-picker>
+```
+
+Initialize bound values to a time such as `'09:30'`, or `null`. `Value` and named form values always use 24-hour `HH:mm` strings without dates or timezone conversion. Typed input accepts `9:30 AM`, `9:30 PM`, or `21:30`. Partial or invalid text stays visible for correction while the bound value is `null`.
+
+| Property | Default | Behavior |
+| --- | --- | --- |
+| `Interval` / `interval` | `30` | Minutes between presets: 48 half-hour choices across a full day; `15` gives 96. Whole numbers 1–1440 are supported; invalid intervals fall back to 30. |
+| `AllowCustom` / `allow-custom` | `true` | Accept any valid minute within the bounds, including times between presets. `false` validates typed and bound values against the dropdown choices. |
+| `Times` / `times` | `null` | Optional array of `HH:mm` presets, e.g. `Slots = ['08:10', '09:40', '13:05']`. Replaces interval generation; sorted, deduplicated and filtered to valid times within the bounds. An empty array gives no presets. |
+| `Min`, `Max` / `min`, `max` | Full day | Inclusive `HH:mm` limits. Generated presets start at `Min`. Same-day ranges only; `Min > Max` gives no available times. |
+| `Format` / `format` | `'12h'` | Use `'24h'` for 24-hour display. Both input formats remain accepted. |
+| `Placeholder` / `placeholder` | Automatic | Defaults to `h:mm AM/PM` or `HH:mm` based on display format. |
+| `ShowClear` / `show-clear` | `true` | Shows the X before the clock button when populated. |
+
+Shared field properties include `Label`, `Hint`, `Name`, `Error`, `IsRequired`, `IsReadOnly`, and `IsEnabled`. Read-only and disabled controls prevent editing and opening; disabled named values are omitted from form posts. `Validate()` shows errors and returns validity. Changing preset settings preserves the current value and validates it under the new settings; it does not round custom times.
+
+The popup shares the date picker's theme, opening animation and reduced-motion support. Arrow Down or Alt + Arrow Down opens it; arrows browse presets, Home / End jump to the first / last, Page Up / Down move eight entries, and Enter selects. Focus stays in the input with an active-descendant listbox. Escape, Tab, or clicking outside closes it.
+
+`ValueChanged` raises `{ Value }` on edits and selections for `x-model`. `ValueCommitted` raises `{ Value }` when changed text is committed on blur / Enter / opening, or a preset is selected. Methods include `Open()`, `Close(focus = false)`, `Focus()`, `Clear()`, `Commit()`, and `Select(value)` while open. The Components → Time picker demo includes a live property playground, parent resets, events, and form submission.
 
 ### Search box
 
