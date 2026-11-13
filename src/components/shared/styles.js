@@ -211,8 +211,55 @@ export const ComponentStyles = `
 .afx .afx-time-selected, .afx .afx-time-selected:hover { background: var(--afx-accent); color: var(--afx-surface); font-weight: 600; }
 .afx .afx-time-toggle:focus-visible { outline: 2px solid var(--afx-accent); outline-offset: -2px; }
 
+/* Data table: a filter box, a bordered striped table, and a pager under it. */
+.afx .afx-table { display: flex; flex-direction: column; gap: .75em; min-width: 0; }
+.afx .afx-table-tools { display: flex; align-items: center; gap: .75em; }
+.afx .afx-table-filter { flex: 1 1 auto; max-width: 24em; margin: 0; }
+.afx .afx-table-scroll { overflow-x: auto; border: 1px solid var(--afx-border); border-radius: calc(var(--afx-radius) + 2px); background: var(--afx-surface); }
+.afx .afx-table-grid { width: 100%; margin: 0; border: 0; border-collapse: collapse; border-spacing: 0; color: var(--afx-text); font: inherit; font-size: .9375em; line-height: 1.4; text-align: start; }
+.afx .afx-table-caption { caption-side: top; padding: .625em .875em; border-bottom: 1px solid var(--afx-border); color: var(--afx-text); font-weight: 600; text-align: start; }
+.afx .afx-table-grid th { padding: 0; border: 0; background: var(--afx-surface-subtle); font-weight: 600; text-align: start; white-space: nowrap; }
+.afx .afx-table-grid td { padding: .5em .875em; border: 0; border-top: 1px solid color-mix(in srgb, var(--afx-border) 60%, transparent); text-align: start; vertical-align: top; overflow-wrap: break-word; }
+.afx .afx-table-sort { display: flex; align-items: center; gap: .375em; width: 100%; margin: 0; padding: .75em 1.09375em; border: 0; border-radius: 0; background: transparent; box-shadow: none; color: var(--afx-muted); font: inherit; font-size: .8em; font-weight: 600; letter-spacing: .04em; line-height: 1.4; text-align: start; text-transform: uppercase; cursor: pointer; }
+.afx .afx-table-sort:hover { background: transparent; color: var(--afx-text); }
+.afx .afx-table-sort:focus-visible, .afx .afx-table-toggle:focus-visible { outline: 2px solid var(--afx-accent); outline-offset: -2px; }
+.afx .afx-table-sort svg { flex: none; width: .875em; height: .875em; opacity: 0; transition: transform .15s, opacity .15s; }
+.afx .afx-table-sort:hover svg { opacity: .45; }
+.afx .afx-table-grid th[aria-sort] .afx-table-sort { color: var(--afx-text); }
+.afx .afx-table-grid th[aria-sort] svg { color: var(--afx-accent); opacity: 1; }
+.afx .afx-table-grid th[aria-sort=descending] svg { transform: rotate(180deg); }
+.afx .afx-table-grid tbody:nth-of-type(even) .afx-table-row { background: color-mix(in srgb, var(--afx-surface-subtle) 55%, var(--afx-surface)); }
+.afx .afx-table-clickable .afx-table-row { cursor: pointer; }
+.afx .afx-table-hover .afx-table-grid tbody .afx-table-row:hover { background: color-mix(in srgb, var(--afx-accent) 11%, var(--afx-surface)); }
+.afx .afx-table-grid .afx-table-expander { width: 1%; padding: .25em 0 .25em .5em; vertical-align: middle; }
+.afx .afx-table-toggle { display: inline-grid; place-items: center; width: 1.75em; height: 1.75em; margin: 0; padding: 0; border: 0; border-radius: calc(var(--afx-radius) - 2px); background: transparent; box-shadow: none; color: var(--afx-muted); font: inherit; line-height: 1; cursor: pointer; }
+.afx .afx-table-toggle:hover { background: var(--afx-surface-subtle); color: var(--afx-text); }
+.afx .afx-table-toggle svg { width: 1em; height: 1em; transition: transform .15s; }
+.afx .afx-table-toggle[aria-expanded=true] svg { transform: rotate(90deg); }
+.afx .afx-table-grid .afx-table-detail td { padding: .75em .875em 1em 2.75em; border-top: 0; box-shadow: inset 3px 0 0 var(--afx-accent); }
+.afx .afx-table-status { color: var(--afx-muted); font-size: .9375em; }
+.afx .afx-table-failed { color: var(--afx-danger); }
+.afx .afx-table-pairs { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: .25em 1.25em; margin: 0; padding: 0; }
+.afx .afx-table-pairs > div { display: contents; }
+.afx .afx-table-pairs dt { margin: 0; color: var(--afx-muted); font-size: .875em; font-weight: 600; }
+.afx .afx-table-pairs dd { margin: 0; overflow-wrap: anywhere; }
+.afx .afx-table-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+.afx .afx-table-empty { display: flex; align-items: flex-start; gap: .75em; padding: 1em 1.125em; border: 1px solid color-mix(in srgb, var(--afx-warning) 35%, var(--afx-border)); border-inline-start: 4px solid var(--afx-warning); border-radius: var(--afx-radius); background: color-mix(in srgb, var(--afx-warning) 8%, var(--afx-surface)); color: var(--afx-text); font-size: .9375em; line-height: 1.5; }
+.afx .afx-table-empty svg { flex: none; width: 1.375em; height: 1.375em; margin-top: .0625em; color: var(--afx-warning); }
+.afx .afx-table-empty-title { font-weight: 600; }
+.afx .afx-table-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5em 1em; }
+.afx .afx-table-summary { color: var(--afx-muted); font-size: .875em; font-variant-numeric: tabular-nums; }
+.afx .afx-table-pager { display: flex; flex-wrap: wrap; gap: .25em; }
+.afx .afx-table-page { display: inline-grid; place-items: center; min-width: 2.25em; height: 2.25em; margin: 0; padding: 0 .5em; border: 1px solid var(--afx-border); border-radius: var(--afx-radius); background: var(--afx-surface); box-shadow: none; color: var(--afx-text); font: inherit; font-size: .875em; font-variant-numeric: tabular-nums; line-height: 1; cursor: pointer; }
+.afx .afx-table-page:hover { border-color: var(--afx-border-strong); background: var(--afx-surface-subtle); }
+.afx .afx-table-page:focus-visible { outline: 2px solid var(--afx-accent); outline-offset: 1px; }
+.afx .afx-table-page:disabled { border-color: var(--afx-border); background: var(--afx-surface); color: var(--afx-muted); opacity: .5; cursor: default; }
+.afx .afx-table-page[aria-current], .afx .afx-table-page[aria-current]:hover { border-color: var(--afx-accent); background: var(--afx-accent); color: var(--afx-surface); font-weight: 600; }
+.afx .afx-table-page svg { width: 1em; height: 1em; }
+
 @keyframes afx-pop { from { opacity: 0; transform: translateY(-4px); } }
 @media (prefers-reduced-motion: reduce) {
+    .afx .afx-table-sort svg, .afx .afx-table-toggle svg { transition: none; }
     .afx .afx-box, .afx .afx-caret, .afx .afx-combo-button svg { transition: none; }
     .afx .afx-popup { animation: none; }
 }

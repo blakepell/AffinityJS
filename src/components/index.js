@@ -11,11 +11,12 @@ import { SearchBox } from './search-box/search-box.js';
 import { MultiSelect } from './multi-select/multi-select.js';
 import { MultiColumnComboBox } from './multi-column-combo-box/multi-column-combo-box.js';
 import { Gravatar, gravatarHash } from './gravatar/gravatar.js';
+import { DataTable } from './data-table/data-table.js';
 
 export { Field, Messages, fieldTemplate } from './shared/field.js';
 export { InputField, inputTemplate, inputAttributes } from './shared/input-field.js';
 export { ComponentStyles } from './shared/styles.js';
-export { TextBox, NumberBox, CurrencyBox, DatePicker, TimePicker, MaskedTextBox, Masks, SearchBox, MultiSelect, MultiColumnComboBox, Gravatar, gravatarHash };
+export { TextBox, NumberBox, CurrencyBox, DatePicker, TimePicker, MaskedTextBox, Masks, SearchBox, MultiSelect, MultiColumnComboBox, Gravatar, gravatarHash, DataTable };
 
 App.RegisterComponent('text-box', TextBox);
 App.RegisterComponent('number-box', NumberBox);
@@ -28,3 +29,4 @@ App.RegisterComponent('multi-select', MultiSelect);
 App.RegisterComponent('multi-column-combo-box', MultiColumnComboBox);
 App.RegisterComponent('gravatar-image', Gravatar);
 App.RegisterComponent('pill-control', Pill);
+App.RegisterComponent('data-table', DataTable);

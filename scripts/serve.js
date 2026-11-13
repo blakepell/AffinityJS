@@ -19,11 +19,36 @@ async function searchPeople(text, response) {
     response.end(JSON.stringify(matches.slice(0, 25)));
 }
 
+// The endpoint behind the data table example: GET /api/players?Name=text answers
+// details about one player that are not in the table itself.
+async function playerDetails(name, response) {
+    const lines = (await readFile(path.join(root, 'examples/player-data.csv'), 'utf8')).split(/\r?\n/).filter(line => line.trim()).slice(1);
+    const players = lines.map(line => { const [Name, Level, Class, Group] = line.split(','); return { Name, Level: Number(Level), Class, Group }; });
+    const player = players.find(candidate => candidate.Name === name);
+    await new Promise(resolve => setTimeout(resolve, 250));
+    if (!player) {
+        response.writeHead(404, { 'Content-Type': 'application/json; charset=utf-8' });
+        response.end(JSON.stringify({ Message: 'Unknown player' }));
+        return;
+    }
+    const group = players.filter(candidate => candidate.Group === player.Group);
+    const details = {
+        'Group members': group.length,
+        'Rank in group': group.filter(candidate => candidate.Level > player.Level).length + 1,
+        [`Other ${player.Class} players`]: players.filter(candidate => candidate.Class === player.Class).length - 1,
+        'Levels to cap': 51 - player.Level,
+        'Looked up': new Date().toLocaleTimeString()
+    };
+    response.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+    response.end(JSON.stringify(details));
+}
+
 createServer(async (request, response) => {
     try {
         const url = new URL(request.url, 'http://localhost');
         const pathname = decodeURIComponent(url.pathname);
         if (pathname === '/api/people') return await searchPeople(url.searchParams.get('q') ?? '', response);
+        if (pathname === '/api/players') return await playerDetails(url.searchParams.get('Name') ?? '', response);
         let filename = path.resolve(root, '.' + (pathname === '/' ? '/examples/index.html' : pathname));
         const relative = path.relative(root, filename);
         if (relative.startsWith('..') || path.isAbsolute(relative) || relative.split(path.sep).some(part => part.startsWith('.')) || relative.includes('node_modules')) {

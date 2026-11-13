@@ -368,6 +368,7 @@ Importing `affinity.js` registers these form controls and display components. Th
 | `<search-box>` | `SearchBox` | String typed so far |
 | `<multi-select>` | `MultiSelect` | Array of item objects, or of their IDs |
 | `<multi-column-combo-box>` | `MultiColumnComboBox` | One item object or its ID, or `null` when empty |
+| `<data-table>` | `DataTable` | None (displays an array) |
 | `<pill-control>` | `Pill` | None (display only) |
 | `<gravatar-image>` | `Gravatar` | None (display only) |
 
@@ -643,6 +644,62 @@ public JsonResult OnGetPeople(string q) => new(
     _people.Where(person => person.Name.Contains(q ?? "", StringComparison.OrdinalIgnoreCase)).Take(25),
     new JsonSerializerOptions { PropertyNamingPolicy = null });   // keep PascalCase property names
 ```
+
+### Data table
+
+```html
+<data-table items="{{Players}}" columns="{{Columns}}" headers="{{Headers}}" page-size="10" row-hover
+    details-url="/api/players" details-key="Name" row-processor="{{ProcessRow}}"
+    @on-row-click="Selected($args.Item)" @on-column-sort="Sorted($args.Column, $args.Direction)"></data-table>
+```
+
+```javascript
+Players = [{ Name: 'Brindel', Level: 51, Class: 'Shaman', Group: 'Bloodlust' }, /* … */];
+Columns = ['Name', 'Level', 'Class', 'Group'];          // the properties to show, in order
+Headers = ['Character', 'Level', 'Class', 'Group'];     // the heading for each
+
+ProcessRow(row, index) { if (row.Level === 51) row.Level = '51 ★'; }
+```
+
+A table over an array of objects with a filter box above it and a pager below. Only the rows of the current page are in the document, so the size of the array does not affect rendering. Buttons that act on the data, such as Add or Refresh, belong to the page around the table.
+
+| Input | Default | Meaning |
+| --- | --- | --- |
+| `items` | `[]` | The array of objects to show. |
+| `columns` | `[]` | The property names shown, in order. Empty shows every property of the first item. |
+| `headers` | `[]` | The heading for each column, by position. A missing heading shows the property name. |
+| `page-size` | `10` | Rows per page. |
+| `details-url` | none | A URL asked for a row's details the first time the row is expanded. Rows only expand when this is set. |
+| `details-key` | none | The row property sent to `details-url`: `GET {details-url}?{details-key}={value}`. |
+| `row-hover` | `false` | Highlight the row under the pointer. |
+| `hide-no-results` | `false` | Leave the space empty instead of showing the “No results” callout. |
+| `row-processor` | none | A function `(row, index)` that may change a row before it is displayed. |
+| `caption` | none | A caption above the table, announced by assistive technology. |
+| `show-filter` | `true` | Show the filter box. |
+| `filter-placeholder` | `Filter…` | The text in the empty filter box. |
+| `debounce` | `250` | Milliseconds typing must pause before the rows are filtered. |
+
+**Filtering.** The filter is a [search box](#search-box). It keeps the rows that contain the text in any displayed column, without regard to case. The searchable text of each row is built once per array, so a keystroke costs one string search per row, and nothing is filtered until typing pauses. Escape or the clear button shows every row again.
+
+**Sorting.** Clicking a heading sorts by that column; clicking it again reverses the order. Numbers sort by value, other values as text with digits in numeric order, and empty values last. Filtering and sorting return to page 1 and never change `items`.
+
+**Details.** With `details-url`, a row gets an expander and a click anywhere on it opens the details. The first time, the control requests the URL and shows `Loading…`; the answer is kept, so reopening the row does not ask again. A JSON object is listed as names and values; any other answer is shown as text. Changing page, filter or sort collapses the open rows.
+
+**Row processor.** `row-processor` receives a shallow copy of each row as its page is displayed, so it can reformat or add values without altering `items`. It may change the copy, return a replacement object, or return a promise; an asynchronous processor's changes appear when it finishes. It runs once per row per page view, not on every update: call `Refresh()` if what it depends on changes. Filtering and sorting use the original values.
+
+| Event | Arguments | Raised |
+| --- | --- | --- |
+| `OnRowClick` | `{ Row, Item, Index }` | A row is clicked. |
+| `OnCellClick` | `{ Row, Item, Index, Column, Value }` | A cell is clicked, before `OnRowClick`. |
+| `OnRowExpanded` | `{ Row, Item, Index, Detail }` | A row is expanded and its details have arrived. |
+| `OnFilterChanged` | `{ Filter, Items, Count }` | The filter text was applied. `Items` are the matching items. |
+| `OnColumnSort` | `{ Column, Direction }` | A heading was clicked. `Direction` is `asc` or `desc`. |
+
+`Item` is the object from `items`; `Row` is the displayed copy after `row-processor`; `Index` is the row's position in the filtered, sorted list. In markup the events are `@on-row-click`, `@on-cell-click`, `@on-row-expanded`, `@on-filter-changed` and `@on-column-sort`.
+
+Replace `items` with a new array to show new data: the table returns to page 1 and forgets loaded details. After changing the array in place, call `Refresh()`. The component instance also offers `Page`, `PageCount`, `TotalCount`, `Filter`, `SortColumn`, `SortDirection`, `GoToPage(page)`, `Sort(column, direction)`, `SetFilter(text)` and `CollapseAll()`. Cells and details are rendered as text; they cannot contain caller markup. A failed details request shows a message in the row; handle it with `@on-error` on the table (`$args.Phase` is `details`), otherwise it is logged to the console.
+
+The filter and sort events are notifications: the table has already filtered or sorted its own view when they are raised. A handler does not need to change `items`, and replacing `items` in one returns the table to page 1.
 
 ### Events on built-in components
 

@@ -25,7 +25,19 @@ export const Messages = {
     LoadFailed: 'The list could not be loaded.',
     TypeMore: length => `Type ${length} or more characters.`,
     Items: count => count === 1 ? '1 item' : `${count} items`,
-    ItemsOf: (shown, total) => `First ${shown} of ${total} items. Type to narrow the list.`
+    ItemsOf: (shown, total) => `First ${shown} of ${total} items. Type to narrow the list.`,
+    NoResults: 'No results',
+    NoResultsHint: 'There is nothing to show. Refine your filter or start a new search.',
+    Range: (first, last, total) => `${first}–${last} of ${total}`,
+    FilteredFrom: total => `(filtered from ${total})`,
+    Pagination: 'Pages',
+    FirstPage: 'First page',
+    PreviousPage: 'Previous page',
+    NextPage: 'Next page',
+    LastPage: 'Last page',
+    PageNumber: page => `Page ${page}`,
+    ShowDetails: 'Show details',
+    DetailFailed: 'The details could not be loaded.'
 };
 
 export const message = (entry, ...values) => typeof entry === 'function' ? entry(...values) : entry;

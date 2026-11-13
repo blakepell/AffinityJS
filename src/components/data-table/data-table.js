@@ -1,0 +1,427 @@
+import { App, Component, Event } from '../../core.js';
+import { Messages, message } from '../shared/field.js';
+import { installStyles } from '../shared/styles.js';
+import { SearchBox } from '../search-box/search-box.js';
+
+// The filter is a <search-box>; registering the same class twice is harmless.
+App.RegisterComponent('search-box', SearchBox);
+
+const isObject = value => value !== null && typeof value === 'object';
+const text = value => value == null ? '' : isObject(value) ? JSON.stringify(value) : String(value);
+const count = value => value.toLocaleString();
+const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
+
+/** Empty values sort last; numbers by value; everything else as text, with "10" after "9". */
+function compare(left, right) {
+    const leftEmpty = left == null || left === '';
+    const rightEmpty = right == null || right === '';
+    if (leftEmpty || rightEmpty) return leftEmpty === rightEmpty ? 0 : leftEmpty ? 1 : -1;
+    if (typeof left === 'number' && typeof right === 'number') return left - right;
+    return collator.compare(text(left), text(right));
+}
+
+/**
+ * A paged table over an array of objects, with a filter box, sortable headings and
+ * rows that expand to show details fetched on demand.
+ *
+ *     <data-table items="{{Players}}" columns="{{Columns}}" headers="{{Headers}}" page-size="10"
+ *         details-url="/api/players" details-key="Name" row-hover
+ *         @on-row-click="Selected($args.Item)"></data-table>
+ *
+ * - `Columns` are the property names to show, in order; `Headers` are their headings.
+ *   Without `Columns` every property of the first item is shown.
+ * - Typing in the filter keeps the rows containing the text in any column. Clicking a
+ *   heading sorts by it; clicking again reverses the order. Both return to page 1.
+ * - With `DetailsUrl`, clicking a row expands it and requests
+ *   `GET {DetailsUrl}?{DetailsKey}={row[DetailsKey]}` the first time. The answer is shown
+ *   under the row and passed to `OnRowExpanded`.
+ * - `RowProcessor(row, index)` receives a copy of each row about to be displayed and may
+ *   change it, return a replacement, or return a promise. The source items are untouched.
+ *
+ * Only the rows of the current page exist in the document. Replace `Items` with a new
+ * array to show new data, or call `Refresh()` after changing it in place.
+ */
+export class DataTable extends Component {
+    static Inputs = {
+        Items: { Type: Array }, Columns: { Type: Array }, Headers: { Type: Array },
+        PageSize: { Type: Number, Validate: value => Number.isInteger(value) && value > 0 },
+        Debounce: { Type: Number, Validate: value => Number.isInteger(value) && value >= 0 },
+        RowProcessor: { Type: Function }
+    };
+
+    Items = [];
+    /** The property names shown, in order. Empty means every property of the first item. */
+    Columns = [];
+    /** The heading for each column, by position. A missing heading shows the property name. */
+    Headers = [];
+    PageSize = 10;
+    /** An accessible caption for the table, shown above it. */
+    Caption = '';
+    /** A URL that answers the details of one row, requested the first time the row is expanded. */
+    DetailsUrl = '';
+    /** The row property sent to `DetailsUrl` as a query string parameter of the same name. */
+    DetailsKey = '';
+    /** Highlight the row under the pointer. */
+    RowHover = false;
+    /** Leave the space empty instead of showing the "No results" callout. */
+    HideNoResults = false;
+    ShowFilter = true;
+    /** The text in the empty filter box. */
+    FilterPlaceholder = '';
+    /** Milliseconds typing must pause before the rows are filtered. */
+    Debounce = 250;
+    /** A function `(row, index)` that may change the copy of a row about to be displayed. */
+    RowProcessor = null;
+
+    /** Raised with `{ Row, Item, Index }` when a row is clicked. */
+    OnRowClick = new Event();
+    /** Raised with `{ Row, Item, Index, Detail }` when a row is expanded and its details are available. */
+    OnRowExpanded = new Event();
+    /** Raised with `{ Row, Item, Index, Column, Value }` when a cell is clicked, before `OnRowClick`. */
+    OnCellClick = new Event();
+    /** Raised with `{ Filter, Items, Count }` after the filter text is applied. */
+    OnFilterChanged = new Event();
+    /** Raised with `{ Column, Direction }` ('asc' or 'desc') after a heading is clicked. */
+    OnColumnSort = new Event();
+
+    #page = 1;
+    #needle = '';
+    #filter = '';
+    #sortColumn = null;
+    #sortDirection = 'asc';
+    #expanded = new Set();
+    #details = new Map();
+    #attempt = null;
+    // Each stage of the view is kept until what it was computed from changes.
+    #source = null;
+    #signature = '';
+    #index = null;
+    #matches = null;
+    #sorted = null;
+    #rows = null;
+
+    Template = `
+    <div class="afx-table {{TableClass}}">
+        <div class="afx-table-tools" x-if="ShowFilter">
+            <search-box class="afx-table-filter" watermark="{{FilterPlaceholder || Messages.Filter}}" debounce="{{Debounce}}"
+                @searched="_Filter($args.Value)"></search-box>
+        </div>
+        <div class="afx-table-scroll" x-if="TotalCount > 0">
+            <table class="afx-table-grid">
+                <caption class="afx-table-caption" x-if="Caption">{{Caption}}</caption>
+                <thead>
+                    <tr>
+                        <th class="afx-table-expander" x-if="IsExpandable"></th>
+                        <th scope="col" x-for="column of Head" x-key="column.Key" aria-sort="{{column.Sort}}">
+                            <button type="button" class="afx-table-sort" @click="Sort(column.Field)">
+                                <span>{{column.Title}}</span>
+                                <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 10V2.5M2.75 5.5L6 2.25 9.25 5.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                            </button>
+                        </th>
+                    </tr>
+                </thead>
+                <tbody x-for="row of Rows" x-key="row.Key" class="{{row.IsExpanded ? 'afx-table-expanded' : ''}}">
+                    <tr class="afx-table-row" @click="_RowClick(row)">
+                        <td class="afx-table-expander" x-if="IsExpandable">
+                            <button type="button" class="afx-table-toggle" aria-expanded="{{row.IsExpanded}}" aria-label="{{Messages.ShowDetails}}">
+                                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                            </button>
+                        </td>
+                        <td x-for="cell of row.Cells" x-key="cell.Key" @click="_CellClick(row, cell)">{{cell.Text}}</td>
+                    </tr>
+                    <tr class="afx-table-detail" x-if="row.IsExpanded">
+                        <td colspan="{{ColumnSpan}}">
+                            <div class="afx-table-status" x-if="row.Detail.IsLoading" role="status">{{Messages.Loading}}</div>
+                            <div class="afx-table-status afx-table-failed" x-if="row.Detail.Error" role="alert">{{row.Detail.Error}}</div>
+                            <dl class="afx-table-pairs" x-if="row.Detail.Pairs.length">
+                                <div x-for="pair of row.Detail.Pairs" x-key="pair.Key"><dt>{{pair.Name}}</dt><dd>{{pair.Text}}</dd></div>
+                            </dl>
+                            <div class="afx-table-text" x-if="row.Detail.Text">{{row.Detail.Text}}</div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="afx-table-empty" x-if="TotalCount === 0 && !HideNoResults" role="status">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 4.75v3.75M8 11v.25" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            <div>
+                <div class="afx-table-empty-title">{{Messages.NoResults}}</div>
+                <div>{{Messages.NoResultsHint}}</div>
+            </div>
+        </div>
+        <div class="afx-table-foot" x-if="TotalCount > 0">
+            <span class="afx-table-summary" role="status">{{Summary}}</span>
+            <nav class="afx-table-pager" aria-label="{{Messages.Pagination}}">
+                <button type="button" class="afx-table-page" aria-label="{{Messages.FirstPage}}" disabled="{{Page <= 1}}" @click="GoToPage(1)">
+                    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 4L4 8l4 4M12.5 4l-4 4 4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+                <button type="button" class="afx-table-page" aria-label="{{Messages.PreviousPage}}" disabled="{{Page <= 1}}" @click="GoToPage(Page - 1)">
+                    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 4L6 8l4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+                <button type="button" class="afx-table-page" x-for="entry of Pages" x-key="entry.Number" aria-label="{{entry.Label}}"
+                    aria-current="{{entry.Current}}" @click="GoToPage(entry.Number)">{{entry.Text}}</button>
+                <button type="button" class="afx-table-page" aria-label="{{Messages.NextPage}}" disabled="{{Page >= PageCount}}" @click="GoToPage(Page + 1)">
+                    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+                <button type="button" class="afx-table-page" aria-label="{{Messages.LastPage}}" disabled="{{Page >= PageCount}}" @click="GoToPage(PageCount)">
+                    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 4l4 4-4 4M3.5 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+            </nav>
+        </div>
+    </div>`;
+
+    constructor() {
+        super();
+        this.OnLoaded.Subscribe(() => {
+            installStyles(this.Element.ownerDocument);
+            this.Element.classList.add('afx');
+        });
+    }
+
+    get Messages() { return Messages; }
+    /** Rows expand when there is somewhere to ask for their details. */
+    get IsExpandable() { return !!this.DetailsUrl; }
+    get TableClass() { return (this.RowHover ? 'afx-table-hover' : '') + (this.IsExpandable ? ' afx-table-clickable' : ''); }
+    get ColumnSpan() { return this.#fields().length + 1; }
+
+    /** The current page, from 1. */
+    get Page() { return this.#view().Page; }
+    get PageCount() { return this.#view().PageCount; }
+    /** The number of rows after filtering, across every page. */
+    get TotalCount() { return this.#view().Total; }
+    /** The filter text in effect. */
+    get Filter() { return this.#filter; }
+    get SortColumn() { return this.#sortColumn; }
+    get SortDirection() { return this.#sortDirection; }
+
+    /** The headings on display. */
+    get Head() {
+        const headers = this.Headers ?? [];
+        return this.#fields().map((field, index) => ({
+            Key: index, Field: field, Title: text(headers[index] ?? field),
+            Sort: field === this.#sortColumn ? (this.#sortDirection === 'asc' ? 'ascending' : 'descending') : null
+        }));
+    }
+
+    /** The rows of the current page, each with one cell per column. */
+    get Rows() {
+        const view = this.#view();
+        const fields = this.#fields();
+        return view.Entries.map((entry, position) => {
+            const expanded = this.#expanded.has(entry.Item);
+            return {
+                Key: position, Index: view.First + position, Item: entry.Item, Row: entry.Row, IsExpanded: expanded,
+                Cells: fields.map((field, index) => ({ Key: index, Column: field, Value: entry.Row?.[field], Text: text(entry.Row?.[field]) })),
+                Detail: expanded ? this.#detail(entry.Item) : null
+            };
+        });
+    }
+
+    /** Up to seven page numbers around the current page. */
+    get Pages() {
+        const { Page: page, PageCount: pages } = this.#view();
+        const first = Math.max(1, Math.min(page - 3, pages - 6));
+        const numbers = [];
+        for (let number = first; number <= Math.min(pages, first + 6); number++) {
+            numbers.push({ Number: number, Text: count(number), Label: message(Messages.PageNumber, count(number)), Current: number === page ? 'page' : null });
+        }
+        return numbers;
+    }
+
+    /** "11–20 of 214", and how many rows the filter was applied to. */
+    get Summary() {
+        const view = this.#view();
+        if (!view.Total) return '';
+        const range = message(Messages.Range, count(view.First + 1), count(view.First + view.Entries.length), count(view.Total));
+        return view.Total === view.Unfiltered ? range : range + ' ' + message(Messages.FilteredFrom, count(view.Unfiltered));
+    }
+
+    GoToPage(page) {
+        const { PageCount: pages } = this.#view();
+        this.#page = Math.max(1, Math.min(Math.trunc(Number(page)) || 1, pages));
+        this.Invalidate();
+    }
+
+    /** Sort by a column. Without a direction, the same column again reverses the order. */
+    Sort(column, direction) {
+        const next = direction === 'asc' || direction === 'desc' ? direction
+            : column === this.#sortColumn && this.#sortDirection === 'asc' ? 'desc' : 'asc';
+        this.#sortColumn = column;
+        this.#sortDirection = next;
+        this.#page = 1;
+        this.Invalidate();
+        this.OnColumnSort.Raise(this, { Column: column, Direction: next });
+    }
+
+    /** Filter from code, as if the text had been typed into the filter box. */
+    SetFilter(value) {
+        const filter = String(value ?? '');
+        const box = this.Element?.querySelector('search-box');
+        if (box) App.GetInstance(box)?.SetValue(filter);
+        this._Filter(filter);
+    }
+
+    /** Collapse every expanded row. */
+    CollapseAll() {
+        this.#expanded.clear();
+        this.Invalidate();
+    }
+
+    /** Recompute the rows after `Items` was changed in place, and forget loaded details. */
+    Refresh() {
+        this.#source = null;
+        this.Invalidate();
+    }
+
+    #fields() {
+        const columns = this.Columns ?? [];
+        if (columns.length) return columns;
+        const first = (this.Items ?? [])[0];
+        return isObject(first) ? Object.keys(first) : [];
+    }
+
+    /**
+     * The rows on display and the counts around them. Everything else reads this one
+     * place, so a server-paged source only has to supply the same `{ Entries, Total }`
+     * for the current filter, sort and page instead of deriving them from `Items`.
+     */
+    #view() {
+        const items = this.Items ?? [];
+        const fields = this.#fields();
+        const signature = fields.join('\u0001');
+        if (items !== this.#source) {
+            // New data: back to the first page, with nothing expanded or remembered.
+            this.#source = items;
+            this.#page = 1;
+            this.#details.clear();
+            this.#index = this.#matches = null;
+        }
+        if (signature !== this.#signature) {
+            this.#signature = signature;
+            this.#index = this.#matches = null;
+        }
+
+        // Filter: one includes() per row against text that is lower-cased once.
+        const needle = this.#needle;
+        if (!this.#matches || this.#matches.Needle !== needle) {
+            let list = items;
+            if (needle) {
+                const index = this.#index ??= items.map(item => fields.map(field => text(item?.[field])).join('\n').toLowerCase());
+                list = items.filter((item, position) => index[position].includes(needle));
+            }
+            this.#matches = { Needle: needle, List: list };
+            this.#sorted = null;
+        }
+
+        const column = this.#sortColumn;
+        const direction = this.#sortDirection;
+        if (!this.#sorted || this.#sorted.Column !== column || this.#sorted.Direction !== direction) {
+            let list = this.#matches.List;
+            if (column != null) {
+                const sign = direction === 'desc' ? -1 : 1;
+                list = [...list].sort((left, right) => sign * compare(left?.[column], right?.[column]));
+            }
+            this.#sorted = { Column: column, Direction: direction, List: list };
+            this.#rows = null;
+        }
+
+        const list = this.#sorted.List;
+        const size = this.PageSize > 0 ? this.PageSize : 10;
+        const pages = Math.max(1, Math.ceil(list.length / size));
+        const page = this.#page = Math.max(1, Math.min(this.#page, pages));
+        if (!this.#rows || this.#rows.Page !== page || this.#rows.Size !== size) {
+            // A different set of rows: collapse, and run the row processor once per row.
+            this.#expanded.clear();
+            const first = (page - 1) * size;
+            this.#rows = { Page: page, Size: size, First: first, Entries: list.slice(first, first + size).map((item, position) => this.#process(item, first + position)) };
+        }
+        return { Entries: this.#rows.Entries, First: this.#rows.First, Total: list.length, Unfiltered: items.length, Page: page, PageCount: pages };
+    }
+
+    /** Copy a row for display and let `RowProcessor` change the copy. */
+    #process(item, index) {
+        const entry = { Item: item, Row: isObject(item) ? { ...item } : item };
+        const processor = this.RowProcessor;
+        if (typeof processor !== 'function') return entry;
+        const result = processor(entry.Row, index);
+        if (typeof result?.then === 'function') {
+            result.then(value => {
+                if (isObject(value)) entry.Row = value;
+                this.Invalidate();
+            }, error => this.#report(error, 'row-processor'));
+        } else if (isObject(result)) entry.Row = result;
+        return entry;
+    }
+
+    /** What the expanded row shows: a wait message, an error, or the details. */
+    #detail(item) {
+        const state = this.#details.get(item);
+        const detail = state?.Detail;
+        const plain = isObject(detail) && !Array.isArray(detail);
+        return {
+            IsLoading: !state || state.Status === 'loading',
+            Error: state?.Status === 'failed' ? message(Messages.DetailFailed) : '',
+            Pairs: plain ? Object.entries(detail).map(([name, value], index) => ({ Key: index, Name: name, Text: text(value) })) : [],
+            Text: plain || detail == null ? '' : isObject(detail) ? JSON.stringify(detail, null, 2) : String(detail)
+        };
+    }
+
+    async #expand(row) {
+        const item = row.Item;
+        const attempt = this.#attempt = {};
+        this.#expanded.add(item);
+        this.Invalidate();
+        let state = this.#details.get(item);
+        if (!state || state.Status === 'failed') {
+            state = { Status: 'loading', Detail: null };
+            this.#details.set(item, state);
+            state.Loading = this.#load(item).then(
+                detail => { state.Status = 'ready'; state.Detail = detail; },
+                error => { state.Status = 'failed'; this.#report(error, 'details'); });
+        }
+        state.Attempt = attempt;
+        await state.Loading;
+        this.Invalidate();
+        // The answer may arrive after the row was collapsed or the page was left.
+        // or after it was collapsed and expanded again, which is announced by the later attempt.
+        if (state.Status !== 'ready' || state.Attempt !== attempt || this.#details.get(item) !== state || !this.#expanded.has(item)) return;
+        this.OnRowExpanded.Raise(this, { Row: row.Row, Item: item, Index: row.Index, Detail: state.Detail });
+    }
+
+    async #load(item) {
+        const url = new URL(this.DetailsUrl, this.Element.ownerDocument.baseURI);
+        if (this.DetailsKey) url.searchParams.set(this.DetailsKey, text(item?.[this.DetailsKey]));
+        const response = await fetch(url, { headers: { Accept: 'application/json' } });
+        if (!response.ok) throw new Error(`${url.pathname} responded with ${response.status}.`);
+        return (response.headers.get('content-type') ?? '').includes('json') ? response.json() : response.text();
+    }
+
+    #report(error, phase) {
+        if (this.OnError.Count) this.OnError.Raise(this, { Error: error, Phase: phase });
+        else console.error('[AffinityJS]', error);
+    }
+
+    _Filter(value) {
+        const filter = String(value ?? '');
+        const needle = filter.trim().toLowerCase();
+        this.#filter = filter;
+        if (needle === this.#needle) return;
+        this.#needle = needle;
+        this.#page = 1;
+        this.Invalidate();
+        const matches = this.#view();
+        this.OnFilterChanged.Raise(this, { Filter: filter, Items: this.#matches.List, Count: matches.Total });
+    }
+
+    _RowClick(row) {
+        if (this.IsExpandable) {
+            if (this.#expanded.has(row.Item)) { this.#expanded.delete(row.Item); this.Invalidate(); }
+            else this.#expand(row);
+        }
+        this.OnRowClick.Raise(this, { Row: row.Row, Item: row.Item, Index: row.Index });
+    }
+
+    _CellClick(row, cell) {
+        this.OnCellClick.Raise(this, { Row: row.Row, Item: row.Item, Index: row.Index, Column: cell.Column, Value: cell.Value });
+    }
+}

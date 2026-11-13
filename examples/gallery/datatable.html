@@ -1,0 +1,33 @@
+<style>
+    .table-options { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; margin: 0 0 18px; }
+    .table-options label { display: flex; align-items: center; gap: 8px; margin: 0; }
+    .table-options select { width: auto; margin: 0; padding: 5px 9px; }
+</style>
+<section id="app" x-cloak>
+    <div class="table-options">
+        <label>Rows per page
+            <select x-model="PageSize"><option>5</option><option>10</option><option>25</option><option>50</option></select>
+        </label>
+        <label><input type="checkbox" x-model="RowHover"> Highlight the row under the pointer</label>
+        <label><input type="checkbox" x-model="HideNoResults"> Hide the “No results” callout</label>
+    </div>
+
+    <data-table caption="Players" items="{{Players}}" columns="{{Columns}}" headers="{{Headers}}"
+        page-size="{{PageSize}}" row-hover="{{RowHover}}" hide-no-results="{{HideNoResults}}"
+        details-url="/api/players" details-key="Name" row-processor="{{ProcessRow}}"
+        filter-placeholder="Filter by name, level, class or group…"
+        @on-row-click="Log('Row click', $args.Item.Name)"
+        @on-cell-click="Log('Cell click', $args.Column + ' = ' + $args.Value)"
+        @on-row-expanded="Log('Row expanded', $args.Item.Name + ' has ' + Object.keys($args.Detail).length + ' details')"
+        @on-filter-changed="Log('Filter changed', JSON.stringify($args.Filter) + ' matches ' + $args.Count + ' rows')"
+        @on-column-sort="Log('Column sort', $args.Column + ' ' + $args.Direction)"></data-table>
+
+    <div class="actions">
+        <button @click="Reload()">Replace the array</button>
+        <button @click="Empty()">Empty the array</button>
+    </div>
+    <div class="result">
+        <span class="caption">EVENTS, NEWEST FIRST</span>
+        <pre>{{Events.join('\n') || 'Click a row, a heading, or type in the filter.'}}</pre>
+    </div>
+</section>
