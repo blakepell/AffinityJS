@@ -1,0 +1,31 @@
+<section id="app" x-cloak>
+    <div class="actions">
+        <button @click="Info()">Info</button>
+        <button @click="Success()">Success</button>
+        <button @click="Warning()">Warning</button>
+        <button @click="Error()">Error</button>
+    </div>
+    <div class="columns">
+        <text-box label="Message" x-model="Message"></text-box>
+        <text-box label="Title" hint="Leave blank for a message-only toast." x-model="Title"></text-box>
+    </div>
+    <div class="columns">
+        <number-box label="Duration (ms)" min="0" hint="0 stays open until closed." x-model="Duration"></number-box>
+        <label>Severity
+            <select x-model="Severity"><option>success</option><option>info</option><option>warning</option><option>error</option></select>
+        </label>
+        <label>Corner
+            <select x-model="Position"><option>top-right</option><option>top-left</option><option>bottom-right</option><option>bottom-left</option></select>
+        </label>
+    </div>
+    <div class="actions">
+        <button @click="Show()">Show toast</button>
+        <button @click="Corners()">One in every corner</button>
+        <button @click="DismissLast()">Dismiss last</button>
+        <button @click="DismissAll()">Dismiss all</button>
+    </div>
+    <div class="result">
+        <span class="caption">OPEN TOASTS</span>
+        <p><strong>{{Active}}</strong> open. Last closed: {{LastReason || 'none yet'}}</p>
+    </div>
+</section>

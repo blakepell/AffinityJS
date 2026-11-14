@@ -509,6 +509,43 @@ A magnifier, a watermark while empty, and a clear button once there is text. `Va
 
 Shows the [Gravatar](https://gravatar.com) picture for an email address. The address is trimmed, lower-cased and hashed (SHA-256) in the browser, so only the hash is sent to gravatar.com. `size` is the width and height in CSS pixels (the image is requested at twice that for high-density screens). `fallback` is what Gravatar draws for an address with no picture (`mp`, `identicon`, `monsterid`, `retro`, `robohash`, `blank`) or `404` to show the address's initial instead. `rating` is `g`, `pg`, `r` or `x`; `rounded="false"` gives a square; `alt` overrides the accessible name. Markup between the tags (a link or a line of text) is [slotted](#slots) under the email, in the email's colour. `show-details` (off by default) shows `name` and the email beside the avatar, for a card or list; `details-position` is `right` (default) or `below`. `Loaded` and `Failed` are raised with `{ Url }`. Hashing uses Web Crypto, which needs https or localhost; elsewhere the initial is shown. `gravatarHash(email)` is exported for your own use.
 
+### Toast notifications
+
+Toasts are not a tag: call them from any script. `toast` is exported from `affinity.js` (and is `Affinity.toast` in the classic script build).
+
+```javascript
+import { toast } from './src/affinity.js';
+
+toast.info('This is a test');                              // stays until its close button is pressed
+toast.error('Object reference not set.', 'NullException'); // message first, title second
+toast.success('Your changes were saved.', 'Saved', 4000);  // closes itself after 4000 ms
+toast.warning('Reconnecting…', null, 0, 'bottom-left');    // skip the title with null
+
+toast.show(message, title, severity, duration, position);  // the general form
+```
+
+| Argument | Default | Meaning |
+| --- | --- | --- |
+| `message` | required | String. Shown as text, never parsed as HTML; line breaks are kept. |
+| `title` | none | String shown in bold above the message. `null`, `undefined` or blank leaves the title row out. |
+| `severity` | `info` | `toast.show` only: `success`, `info`, `warning` or `error`. The four shortcut methods set it for you. |
+| `duration` | `0` | `0` (or omitted) stays open until closed and has a close button. A positive number of milliseconds closes the toast after that long; timed toasts have no close button. |
+| `position` | `toast.defaultPosition` | `top-right`, `top-left`, `bottom-right` or `bottom-left`. Set `toast.defaultPosition` to change the default for every call. |
+
+Toasts in the same corner stack with an 8px gap, the newest nearest the corner, and close the gap when one leaves. They slide up and fade in over 180 ms and fade out over 150 ms (no motion when the user prefers reduced motion). The cards use the same dark palette on light and dark pages: green, blue, yellow and red accents with a matching icon. Information and success toasts are announced politely to screen readers, warnings and errors assertively; a toast never takes focus.
+
+Each call returns a handle:
+
+```javascript
+const notice = toast.error('The connection was lost.', 'Offline');
+notice.dismiss();                    // safe to call more than once
+const reason = await notice.closed;  // 'timeout', 'closed-by-user' or 'programmatic'
+```
+
+The handle also carries `message`, `title`, `severity`, `duration`, `position` and the card `element`. `toast.dismissAll()` closes every toast, and `toast.activeCount` counts the open ones, including any still fading out. `toast.Shown` is raised with `{ Toast }` for each new toast and `toast.AllDismissed` when the last one has gone. `toast.dispose()` removes everything at once, settles every handle and clears those subscriptions; the next call starts afresh.
+
+Invalid arguments throw before anything is shown: a `TypeError` for a message or title that is not a string, a `RangeError` for an unknown severity or corner or a negative or non-numeric duration. Toasts are pinned to the corners of the browser window, not of any container: where the browser supports popovers they sit in its top layer, above every `z-index` and unaffected by a `transform` or `filter` on `<html>` or `<body>`. While a modal `<dialog>` is open, toasts move into it so they stay visible and clickable. A page running inside a same-origin `<iframe>` gets the frame's corners by default; set `toast.document = window.top.document` to use the whole window's (the studio example does this). Restyle with `--afx-toast-z`, `--afx-toast-offset`, `--afx-toast-gap`, `--afx-toast-min-width`, `--afx-toast-max-width`, `--afx-toast-radius`, `--afx-toast-shadow`, and `--afx-toast-<severity>-accent` / `--afx-toast-<severity>-background`.
+
 ### Masked text box
 
 ```html

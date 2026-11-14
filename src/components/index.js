@@ -12,6 +12,7 @@ import { MultiSelect } from './multi-select/multi-select.js';
 import { MultiColumnComboBox } from './multi-column-combo-box/multi-column-combo-box.js';
 import { Gravatar, gravatarHash } from './gravatar/gravatar.js';
 import { DataTable } from './data-table/data-table.js';
+export { toast } from './toast/toast.js';
 
 export { Field, Messages, fieldTemplate } from './shared/field.js';
 export { InputField, inputTemplate, inputAttributes } from './shared/input-field.js';
