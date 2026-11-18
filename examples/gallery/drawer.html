@@ -1,0 +1,73 @@
+<section id="app" x-cloak>
+    <div class="actions">
+        <button @click="OpenBasic('end')">Open drawer</button>
+        <button @click="OpenBasic('start')">From the start</button>
+        <button @click="OpenBasic('top')">From the top</button>
+        <button @click="OpenBasic('bottom')">From the bottom</button>
+        <button @click="OpenBasic('end')">From the end</button>
+    </div>
+    <div class="actions">
+        <button @click="Wide = true">Custom size</button>
+        <button @click="Dismissable = true">Light dismiss</button>
+        <button @click="Bare = true">Without header</button>
+        <button @click="Actions = true">Header actions</button>
+        <button @click="Long = true">Scrolling content</button>
+        <button @click="Form = true">Protect unsaved work</button>
+        <button @click="Outer = true">Nested drawers</button>
+        <button data-drawer="open by-attribute">By attribute</button>
+    </div>
+    <div class="result">
+        <span class="caption">EVENTS</span>
+        <p>Open: <strong>{{AnyOpen ? 'yes' : 'no'}}</strong>. Last event: {{LastEvent || 'none yet'}}</p>
+    </div>
+
+    <drawer-panel label="Drawer" placement="{{Placement}}" x-model="Basic" @showing="Log('Showing')" @shown="Log('Shown')" @hiding="Log('Hiding ' + $args.Reason)" @hidden="Log('Hidden')">
+        <p>Press Escape, the X, or a button marked <code>data-drawer="close"</code>. Click the dimmed page and the drawer pulses instead, because light dismiss is off.</p>
+        <button slot="footer" data-drawer="close">Close</button>
+        <button slot="footer" data-drawer="close" autofocus>Understood</button>
+    </drawer-panel>
+
+    <drawer-panel label="Custom size" style="--afx-drawer-size: 50vw" x-model="Wide">
+        <p>The drawer is half the width of the window, set with <code>--afx-drawer-size</code>. It shrinks to fit a narrow screen.</p>
+    </drawer-panel>
+
+    <drawer-panel label="Light dismiss" light-dismiss x-model="Dismissable">
+        <p>Click anywhere outside the drawer to close it.</p>
+    </drawer-panel>
+
+    <drawer-panel label="Without a header" without-header x-model="Bare">
+        <p>There is no header and no close button. <code>label</code> still names the drawer for screen readers.</p>
+        <button data-drawer="close">Close</button>
+    </drawer-panel>
+
+    <drawer-panel label="Header actions" x-model="Actions">
+        <button slot="header-actions" @click="Starred = !Starred" aria-label="Star">{{Starred ? '★' : '☆'}}</button>
+        <h3 slot="label">A <em>custom</em> title</h3>
+        <p>Buttons beside the close button come from the <code>header-actions</code> slot, and the title can be markup.</p>
+    </drawer-panel>
+
+    <drawer-panel label="Scrolling content" x-model="Long">
+        <p x-for="n of Paragraphs">{{n}}. Only the body scrolls, so the header and footer stay put while a long form or list scrolls between them.</p>
+        <button slot="footer" data-drawer="close">Done</button>
+    </drawer-panel>
+
+    <drawer-panel label="Edit profile" x-model="Form" @hiding="Guard($args)">
+        <text-box label="Display name" x-model="Name" autofocus></text-box>
+        <p class="hint">Change the name, then try to close: the drawer pulses and asks you first.</p>
+        <button slot="footer" @click="Discard()">Discard</button>
+        <button slot="footer" @click="Save()">Save</button>
+    </drawer-panel>
+
+    <drawer-panel label="Outer drawer" x-model="Outer">
+        <p>Escape closes only the drawer on top.</p>
+        <button @click="Inner = true">Open inner drawer</button>
+        <drawer-panel label="Inner drawer" x-model="Inner">
+            <p>Press Escape: only this drawer closes.</p>
+        </drawer-panel>
+    </drawer-panel>
+
+    <drawer-panel id="by-attribute" label="Opened by attribute">
+        <p>A button with <code>data-drawer="open by-attribute"</code> opened this drawer. No script needed.</p>
+        <button slot="footer" data-drawer="close">Close</button>
+    </drawer-panel>
+</section>

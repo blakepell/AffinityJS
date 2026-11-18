@@ -302,7 +302,7 @@ Input bindings update from the parent. They do not implicitly write back. Object
 
 ### Slots
 
-A component whose `Template` contains a `<slot></slot>` shows the markup its caller wrote between the component's tags at that spot. The slotted markup is compiled in the **caller's** scope: it can read the caller's fields and loop variables, use `x-if` and `x-for`, and bind events, as if it had been written in the caller's own template. With no markup supplied, the slot's own children are shown (nothing, if it has none). There is one default slot, and it can appear more than once in a template.
+A component whose `Template` contains a `<slot></slot>` shows the markup its caller wrote between the component's tags at that spot. The slotted markup is compiled in the **caller's** scope: it can read the caller's fields and loop variables, use `x-if` and `x-for`, and bind events, as if it had been written in the caller's own template. With no markup supplied, the slot's own children are shown (nothing, if it has none). There is one default slot, and it can appear more than once in a template. A component can also have named slots: `<slot name="footer"></slot>` in the template receives the caller's elements marked `slot="footer"`, and an unnamed `<slot>` receives everything else. A named slot that the caller does not fill shows its own children, or nothing.
 
 ```javascript
 class InfoCard extends Component {
@@ -371,6 +371,7 @@ Importing `affinity.js` registers these form controls and display components. Th
 | `<data-table>` | `DataTable` | None (displays an array) |
 | `<pill-control>` | `Pill` | None (display only) |
 | `<badge-label>` | `BadgeLabel` | None (display only) |
+| `<drawer-panel>` | `Drawer` | Boolean, whether it is open |
 | `<gravatar-image>` | `Gravatar` | None (display only) |
 
 ```html
@@ -555,6 +556,50 @@ const reason = await notice.closed;  // 'timeout', 'closed-by-user' or 'programm
 The handle also carries `message`, `title`, `severity`, `duration`, `position` and the card `element`. `toast.dismissAll()` closes every toast, and `toast.activeCount` counts the open ones, including any still fading out. `toast.Shown` is raised with `{ Toast }` for each new toast and `toast.AllDismissed` when the last one has gone. `toast.dispose()` removes everything at once, settles every handle and clears those subscriptions; the next call starts afresh.
 
 Invalid arguments throw before anything is shown: a `TypeError` for a message or title that is not a string, a `RangeError` for an unknown severity or corner or a negative or non-numeric duration. Toasts are pinned to the corners of the browser window, not of any container: where the browser supports popovers they sit in its top layer, above every `z-index` and unaffected by a `transform` or `filter` on `<html>` or `<body>`. While a modal `<dialog>` is open, toasts move into it so they stay visible and clickable. A page running inside a same-origin `<iframe>` gets the frame's corners by default; set `toast.document = window.top.document` to use the whole window's (the studio example does this). Restyle with `--afx-toast-z`, `--afx-toast-offset`, `--afx-toast-gap`, `--afx-toast-min-width`, `--afx-toast-max-width`, `--afx-toast-radius`, `--afx-toast-shadow`, and `--afx-toast-<severity>-accent` / `--afx-toast-<severity>-background`.
+
+### Drawer
+
+`<drawer-panel>` is a panel that slides in over the page from one edge of the window. The page behind it is dimmed, stops scrolling and cannot take focus. Use it for menus, filters and secondary content. It is a port of the `<wa-drawer>` component from [Web Awesome](https://github.com/shoelace-style/webawesome) (MIT), with the same behaviour and animations in AffinityJS's own styling.
+
+```html
+<button @click="Filters = true">Filters</button>
+
+<drawer-panel label="Filters" x-model="Filters">
+    <p>Anything goes in the body, including other components.</p>
+    <button slot="footer" data-drawer="close">Close</button>
+    <button slot="footer" @click="Apply()" autofocus>Apply</button>
+</drawer-panel>
+```
+
+`x-model` binds a Boolean field to whether the drawer is open. It writes back however the drawer closes: its close button, Escape, a click outside, or `Hide()`. A plain `open="{{Filters}}"` is one-way, because the drawer re-reads the field on every update and cannot write it; use it only for a drawer the user cannot close. A literal `open` attribute opens the drawer when it is mounted, with no animation.
+
+| Attribute | Default | Meaning |
+| --- | --- | --- |
+| `label` | none | The title in the header, and the drawer's accessible name. Always give one. |
+| `placement` | `end` | The edge it slides in from: `end`, `start`, `top` or `bottom`. `start` and `end` follow the page's direction, so they swap on a right-to-left page. |
+| `without-header` | off | Remove the header and its close button. `label` then names the drawer for screen readers only. |
+| `light-dismiss` | off | Close when the dimmed page is clicked. Without it the drawer pulses to show the click was noticed. |
+| `close-label` | `Close` | The close button's accessible name, for other languages. |
+
+**Slots.** The default slot is the body, which is the part that scrolls. Mark elements with `slot="label"` (a title made of markup, replacing `label`), `slot="header-actions"` (buttons beside the close button) or `slot="footer"` (a footer, hidden when nothing is slotted in). Slotted markup runs in your page's scope like any other slot. An element with `autofocus` takes focus when the drawer opens, and so does the input inside a component with it, such as `<text-box autofocus>`; otherwise focus goes to the drawer itself. When it closes, focus returns to the element that had it.
+
+**Buttons without script.** Any element inside the drawer with `data-drawer="close"` closes it. Any element on the page with `data-drawer="open some-id"` opens the `<drawer-panel id="some-id">`.
+
+**Events and methods.**
+
+| Member | Meaning |
+| --- | --- |
+| `Showing` | `{ Cancel }`, before it opens. Set `$args.Cancel = true` to stop it. |
+| `Shown` | After it has opened and the animation has finished. |
+| `Hiding` | `{ Source, Reason, Cancel }`, when it is asked to close. `Source` is the element that asked (the drawer element itself for Escape, a click outside and `Hide()`); `Reason` is `close-button`, `close-attribute`, `escape`, `light-dismiss` or `programmatic`. Set `$args.Cancel = true` to keep it open; it pulses. |
+| `Hidden` | After it has closed and the animation has finished. |
+| `Show()`, `Hide()`, `Toggle()` | Open or close it. Each returns a promise that resolves `true` when the drawer finished opening or closing, and `false` if it was already in that state or a handler cancelled it. `Value` and `IsOpen` tell whether it is open. |
+
+A handler cancels by setting `Cancel` before it returns, so an `async` handler cannot cancel. Only use `Hiding` to stop data loss (an unsaved form): the user expects Escape and the close button to work. A cancelled close puts an `x-model` field back to `true`.
+
+**Behaviour.** Escape closes only the drawer opened most recently, so stacked drawers close one at a time; a date picker or other popup that is open inside the drawer takes the Escape first. The page stops scrolling while any drawer is open, and the scrollbar's width stays reserved so the page does not shift. The drawer slides and fades in over 250 ms and out again, with the backdrop fading alongside, and does not move at all when the user prefers reduced motion. A drawer that is disposed while open releases the page.
+
+**Styling.** Set these on the tag, a container or `:root`: `--afx-drawer-size` (the width of a `start` or `end` drawer and the height of a `top` or `bottom` one, `25rem`; it shrinks to fit a small screen), `--afx-drawer-spacing` (`1.25rem`), `--afx-drawer-backdrop` (the dimming colour), `--afx-drawer-backdrop-filter` (for example `blur(4px)`), `--afx-drawer-show-duration` and `--afx-drawer-hide-duration` (`.25s`). The surface, text, border, shadow and radius use the shared `--afx-*` variables. The drawer is a native modal `<dialog class="afx-drawer">` with `.afx-drawer-header`, `-title`, `-actions`, `-close`, `-body` and `-footer` inside it.
 
 ### Masked text box
 

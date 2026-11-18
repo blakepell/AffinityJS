@@ -405,3 +405,33 @@ test('slotted markup is compiled in the caller scope, repeats per loop item, and
     await settle();
     assert.deepEqual([...root.querySelectorAll('.extra em')].map(e => e.textContent), ['changed', 'now']);
 });
+
+test('named slots receive elements marked slot="name", the rest go to the default slot, and empty ones stay empty', async () => {
+    class Panel extends Component {
+        Template = '<header><slot name="head">no head</slot></header><main><slot>no body</slot></main><footer><slot name="foot"></slot></footer>';
+    }
+    const tag = register(Panel);
+    class Demo extends App { Title = 'Hello'; Show = true; }
+    const { root, app, errors } = mount(`<${tag} id="full"><h1 slot="head">{{Title}}</h1> <p>body {{Title}}</p> <button slot="foot" x-if="Show" @click="Title = 'Clicked'">go</button></${tag}><${tag} id="bare"></${tag}><${tag} id="headonly"><i slot="head">only</i></${tag}>`, Demo);
+    await settle();
+    const full = root.querySelector('#full');
+    assert.equal(full.querySelector('header').textContent, 'Hello');
+    assert.equal(full.querySelector('main').textContent.trim(), 'body Hello');
+    assert.equal(full.querySelector('main h1'), null);
+    assert.equal(full.querySelector('footer button').textContent, 'go');
+    // Slotted markup keeps working in the caller's scope.
+    full.querySelector('footer button').click();
+    await settle();
+    assert.equal(full.querySelector('header').textContent, 'Clicked');
+    app.Show = false;
+    await settle();
+    assert.equal(full.querySelector('footer button'), null);
+    const bare = root.querySelector('#bare');
+    assert.equal(bare.querySelector('header').textContent, 'no head');
+    assert.equal(bare.querySelector('main').textContent, 'no body');
+    assert.equal(bare.querySelector('footer').childNodes.length, 0);
+    const headOnly = root.querySelector('#headonly');
+    assert.equal(headOnly.querySelector('header').textContent, 'only');
+    assert.equal(headOnly.querySelector('main').textContent, 'no body');
+    assert.equal(errors.length, 0);
+});

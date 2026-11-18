@@ -447,24 +447,39 @@ function moveRecord(record, previous) {
  * component's. With nothing supplied, the slot's own children are shown instead.
  */
 function compileSlot(node, app, locals, bindings) {
-    const content = slots.get(app);
-    const nodes = content ? [...content.Fragment.cloneNode(true).childNodes] : [...node.childNodes];
+    const supplied = slots.get(app);
+    // <slot> takes the unnamed markup; <slot name="x"> takes the caller's elements marked slot="x".
+    const fragment = supplied?.Fragments.get(node.getAttribute('name') || '');
+    const content = fragment ? supplied : null;
+    const nodes = content ? [...fragment.cloneNode(true).childNodes] : [...node.childNodes];
     node.replaceWith(...nodes);
     const owner = content?.Owner ?? app;
     const scope = content ? content.Locals : locals;
     for (const child of nodes) guard(owner, () => compile(child, owner, scope, bindings), { Phase: 'compile', Element: child });
 }
 
-// Take the markup between a component's tags, ignoring surrounding whitespace.
+// Take the markup between a component's tags, ignoring surrounding whitespace. Elements marked
+// slot="name" are set aside for the component's <slot name="name">; everything else is the
+// default slot. Returns a map of slot name ('' for the default) to fragment, or null when the
+// caller supplied nothing.
 function takeSlotContent(node) {
-    const nodes = [...node.childNodes];
     const blank = child => child.nodeType === 3 && !child.data.trim();
-    while (nodes.length && blank(nodes[0])) nodes.shift();
-    while (nodes.length && blank(nodes.at(-1))) nodes.pop();
-    if (!nodes.length) return null;
-    const fragment = node.ownerDocument.createDocumentFragment();
-    fragment.append(...nodes);
-    return fragment;
+    const groups = new Map();
+    for (const child of [...node.childNodes]) {
+        const name = child.nodeType === 1 ? child.getAttribute('slot') || '' : '';
+        if (!groups.has(name)) groups.set(name, []);
+        groups.get(name).push(child);
+    }
+    const fragments = new Map();
+    for (const [name, nodes] of groups) {
+        while (nodes.length && blank(nodes[0])) nodes.shift();
+        while (nodes.length && blank(nodes.at(-1))) nodes.pop();
+        if (!nodes.length) continue;
+        const fragment = node.ownerDocument.createDocumentFragment();
+        fragment.append(...nodes);
+        fragments.set(name, fragment);
+    }
+    return fragments.size ? fragments : null;
 }
 
 function compileComponent(node, type, app, locals, parent) {
@@ -503,8 +518,8 @@ function compileComponent(node, type, app, locals, parent) {
         }
     }
     bindShow(node, app, locals, child);
-    const fragment = component.Template != null ? takeSlotContent(node) : null;
-    if (fragment) slots.set(component, { Fragment: fragment, Owner: app, Locals: locals });
+    const fragments = component.Template != null ? takeSlotContent(node) : null;
+    if (fragments) slots.set(component, { Fragments: fragments, Owner: app, Locals: locals });
     component.Mount(node, initial);
     parent.Add(() => { child.Update(); component.Invalidate(); component.Flush(); }, { Phase: 'component', Element: node });
 }

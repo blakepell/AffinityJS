@@ -321,6 +321,65 @@ export const ComponentStyles = `
     .afx-toast-host .afx-toast-close:focus-visible { outline-color: Highlight; }
 }
 
+/* Drawer: a modal <dialog> pinned to one edge of the window. Placement sets which edge. */
+.afx-drawer { box-sizing: border-box; margin: 0; padding: 0; border: 0; max-width: 100%; max-height: 100%; overflow: hidden; color: var(--afx-text); background: var(--afx-surface); box-shadow: var(--afx-shadow); font: inherit; text-align: start; }
+.afx-drawer *, .afx-drawer *::before, .afx-drawer *::after { box-sizing: border-box; }
+.afx-drawer:not([open]) { display: none; }
+.afx-drawer[open] { display: flex; flex-direction: column; }
+.afx-drawer:focus { outline: 0; }
+.afx-drawer::backdrop { background: var(--afx-drawer-backdrop, rgb(15 23 42 / .45)); backdrop-filter: var(--afx-drawer-backdrop-filter, none); }
+.afx-drawer[data-placement=top] { inset: 0 0 auto 0; width: 100%; height: var(--afx-drawer-size, 25rem); }
+.afx-drawer[data-placement=bottom] { inset: auto 0 0 0; width: 100%; height: var(--afx-drawer-size, 25rem); }
+.afx-drawer[data-placement=start] { inset-block: 0; inset-inline: 0 auto; width: var(--afx-drawer-size, 25rem); height: 100%; }
+.afx-drawer[data-placement=end] { inset-block: 0; inset-inline: auto 0; width: var(--afx-drawer-size, 25rem); height: 100%; }
+
+.afx-drawer-header { display: flex; flex: none; align-items: flex-start; gap: .75em; padding: 1em var(--afx-drawer-spacing, 1.25rem); border-bottom: 1px solid var(--afx-border); }
+.afx-drawer-title { flex: 1 1 auto; min-width: 0; min-height: 1.5em; margin: 0; align-self: center; font: inherit; font-size: 1.125em; font-weight: 600; line-height: 1.4; overflow-wrap: anywhere; }
+.afx-drawer-title > * { margin: 0; font: inherit; }
+.afx-drawer-actions { display: flex; flex: none; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: .25em; margin-inline-end: -.375em; }
+.afx-drawer-close { display: inline-grid; flex: none; place-items: center; width: 2em; height: 2em; margin: 0; padding: 0; border: 0; border-radius: calc(var(--afx-radius) - 2px); background: transparent; box-shadow: none; color: var(--afx-muted); font: inherit; line-height: 1; cursor: pointer; }
+.afx-drawer-close:hover { background: var(--afx-surface-subtle); color: var(--afx-text); }
+.afx-drawer-close:focus-visible { outline: 2px solid var(--afx-accent); outline-offset: 1px; }
+.afx-drawer-close svg { width: 1.125em; height: 1.125em; }
+.afx-drawer-body { flex: 1 1 auto; min-height: 0; padding: var(--afx-drawer-spacing, 1.25rem); overflow: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+.afx-drawer-body:focus { outline: 0; }
+.afx-drawer-footer { display: flex; flex: none; flex-wrap: wrap; justify-content: flex-end; gap: .5em; padding: .875em var(--afx-drawer-spacing, 1.25rem); border-top: 1px solid var(--afx-border); }
+.afx-drawer-footer:empty { display: none; }
+
+/* The page behind a modal drawer does not scroll. The scrollbar's width stays reserved so nothing shifts. */
+@supports (scrollbar-gutter: stable) {
+    .afx-scroll-lock { scrollbar-gutter: var(--afx-scroll-lock-gutter, stable) !important; }
+    .afx-scroll-lock body { overflow: hidden !important; }
+}
+@supports not (scrollbar-gutter: stable) {
+    .afx-scroll-lock body { padding-right: var(--afx-scroll-lock-size, 0) !important; overflow: hidden !important; }
+}
+
+/* Slide and fade in from the chosen edge, and back out again; the backdrop fades with it. */
+.afx-drawer-show::backdrop { animation: afx-drawer-fade var(--afx-drawer-show-duration, .25s) ease; }
+.afx-drawer-hide::backdrop { animation: afx-drawer-fade var(--afx-drawer-hide-duration, .25s) ease reverse forwards; }
+.afx-drawer-show[data-placement=top] { animation: afx-drawer-from-top var(--afx-drawer-show-duration, .25s) ease; }
+.afx-drawer-hide[data-placement=top] { animation: afx-drawer-from-top var(--afx-drawer-hide-duration, .25s) ease reverse forwards; }
+.afx-drawer-show[data-placement=bottom] { animation: afx-drawer-from-bottom var(--afx-drawer-show-duration, .25s) ease; }
+.afx-drawer-hide[data-placement=bottom] { animation: afx-drawer-from-bottom var(--afx-drawer-hide-duration, .25s) ease reverse forwards; }
+.afx-drawer-show[data-placement=end], .afx-drawer-show[data-placement=start]:dir(rtl) { animation: afx-drawer-from-end var(--afx-drawer-show-duration, .25s) ease; }
+.afx-drawer-hide[data-placement=end], .afx-drawer-hide[data-placement=start]:dir(rtl) { animation: afx-drawer-from-end var(--afx-drawer-hide-duration, .25s) ease reverse forwards; }
+.afx-drawer-show[data-placement=start], .afx-drawer-show[data-placement=end]:dir(rtl) { animation: afx-drawer-from-start var(--afx-drawer-show-duration, .25s) ease; }
+.afx-drawer-hide[data-placement=start], .afx-drawer-hide[data-placement=end]:dir(rtl) { animation: afx-drawer-from-start var(--afx-drawer-hide-duration, .25s) ease reverse forwards; }
+.afx-drawer-pulse { animation: afx-drawer-pulse .25s ease; }
+@keyframes afx-drawer-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes afx-drawer-pulse { 50% { scale: 1.01; } }
+@keyframes afx-drawer-from-top { from { opacity: 0; translate: 0 -100%; } to { opacity: 1; translate: 0 0; } }
+@keyframes afx-drawer-from-bottom { from { opacity: 0; translate: 0 100%; } to { opacity: 1; translate: 0 0; } }
+@keyframes afx-drawer-from-end { from { opacity: 0; translate: 100% 0; } to { opacity: 1; translate: 0 0; } }
+@keyframes afx-drawer-from-start { from { opacity: 0; translate: -100% 0; } to { opacity: 1; translate: 0 0; } }
+@media (prefers-reduced-motion: reduce) {
+    .afx-drawer-show, .afx-drawer-hide, .afx-drawer-pulse, .afx-drawer-show::backdrop, .afx-drawer-hide::backdrop { animation: none !important; }
+}
+@media (forced-colors: active) {
+    .afx-drawer { border: 1px solid CanvasText; }
+}
+
 @keyframes afx-pop { from { opacity: 0; transform: translateY(-4px); } }
 @media (prefers-reduced-motion: reduce) {
     .afx .afx-table-sort svg, .afx .afx-table-toggle svg { transition: none; }
