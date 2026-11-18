@@ -1,0 +1,7 @@
+/* Shared corner rounding for the site and its embedded examples. */
+:root {
+    --site-radius-sm: 4px;
+    --site-radius: 6px;
+    --afx-radius: var(--site-radius-sm);
+    --afx-toast-radius: var(--site-radius);
+}
