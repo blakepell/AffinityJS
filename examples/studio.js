@@ -137,6 +137,9 @@ function runPreview() {
         ' parent.postMessage({ type: "affinity-preview-ready", sequence: ' + sequence + ' }, parentOrigin);',
         ' const report = () => parent.postMessage({ type: "affinity-preview-height", sequence: ' + sequence + ', height: Math.ceil(document.body.getBoundingClientRect().bottom + scrollY + parseFloat(getComputedStyle(document.body).marginBottom)) }, parentOrigin);',
         ' new ResizeObserver(report).observe(document.body); report();',
+        ' // A modal drawer can only cover its own frame, so ask the studio to stretch the frame over the whole window while the page is locked.',
+        ' const overlay = () => { const open = document.documentElement.classList.contains("afx-scroll-lock"); document.documentElement.toggleAttribute("data-overlay", open); parent.postMessage({ type: "affinity-preview-overlay", sequence: ' + sequence + ', open }, parentOrigin); };',
+        ' new MutationObserver(overlay).observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });',
         '} catch(error) { fail(error); parent.postMessage({ type: "affinity-preview-error", sequence: ' + sequence + ', message: error.message }, parentOrigin); }'
     ].join('\n');
     const frame = document.createElement('iframe');
@@ -257,6 +260,7 @@ $('#copy').addEventListener('click', async () => {
 window.addEventListener('message', event => {
     if (event.source !== $('#preview').contentWindow || event.origin !== location.origin || event.data?.sequence !== previewSequence) return;
     if (event.data.type === 'affinity-preview-height') $('#preview').style.height = Math.max(200, event.data.height) + 'px';
+    if (event.data.type === 'affinity-preview-overlay') $('#preview').classList.toggle('preview-overlay', event.data.open === true);
     if (event.data.type === 'affinity-preview-ready') feedback('Preview ready · Changes stay in this browser tab.');
     if (event.data.type === 'affinity-preview-error') feedback('Preview error: ' + event.data.message, true);
 });

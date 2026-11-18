@@ -333,17 +333,17 @@ export const ComponentStyles = `
 .afx-drawer[data-placement=start] { inset-block: 0; inset-inline: 0 auto; width: var(--afx-drawer-size, 25rem); height: 100%; }
 .afx-drawer[data-placement=end] { inset-block: 0; inset-inline: auto 0; width: var(--afx-drawer-size, 25rem); height: 100%; }
 
-.afx-drawer-header { display: flex; flex: none; align-items: flex-start; gap: .75em; padding: 1em var(--afx-drawer-spacing, 1.25rem); border-bottom: 1px solid var(--afx-border); }
+.afx-drawer-header { display: flex; flex: none; align-items: flex-start; gap: .75em; padding: 1em var(--afx-drawer-spacing, 1.5rem); border-bottom: 1px solid var(--afx-border); }
 .afx-drawer-title { flex: 1 1 auto; min-width: 0; min-height: 1.5em; margin: 0; align-self: center; font: inherit; font-size: 1.125em; font-weight: 600; line-height: 1.4; overflow-wrap: anywhere; }
 .afx-drawer-title > * { margin: 0; font: inherit; }
-.afx-drawer-actions { display: flex; flex: none; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: .25em; margin-inline-end: -.375em; }
+.afx-drawer-actions { display: flex; flex: none; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: .25em; margin-inline-end: -.25em; }
 .afx-drawer-close { display: inline-grid; flex: none; place-items: center; width: 2em; height: 2em; margin: 0; padding: 0; border: 0; border-radius: calc(var(--afx-radius) - 2px); background: transparent; box-shadow: none; color: var(--afx-muted); font: inherit; line-height: 1; cursor: pointer; }
 .afx-drawer-close:hover { background: var(--afx-surface-subtle); color: var(--afx-text); }
 .afx-drawer-close:focus-visible { outline: 2px solid var(--afx-accent); outline-offset: 1px; }
 .afx-drawer-close svg { width: 1.125em; height: 1.125em; }
-.afx-drawer-body { flex: 1 1 auto; min-height: 0; padding: var(--afx-drawer-spacing, 1.25rem); overflow: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+.afx-drawer-body { flex: 1 1 auto; min-height: 0; padding: var(--afx-drawer-spacing, 1.5rem); overflow: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
 .afx-drawer-body:focus { outline: 0; }
-.afx-drawer-footer { display: flex; flex: none; flex-wrap: wrap; justify-content: flex-end; gap: .5em; padding: .875em var(--afx-drawer-spacing, 1.25rem); border-top: 1px solid var(--afx-border); }
+.afx-drawer-footer { display: flex; flex: none; flex-wrap: wrap; justify-content: flex-end; gap: .5em; padding: .875em var(--afx-drawer-spacing, 1.5rem); border-top: 1px solid var(--afx-border); }
 .afx-drawer-footer:empty { display: none; }
 
 /* The page behind a modal drawer does not scroll. The scrollbar's width stays reserved so nothing shifts. */

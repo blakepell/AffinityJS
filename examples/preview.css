@@ -15,3 +15,7 @@ html[data-theme=dark] [role=alert]{color:#ff8a8e;border-color:#ff6467}html[data-
 
 /* Keep date fields spaced like the other gallery form controls. */
 date-picker { display: block; margin: 0 0 18px; }
+
+/* The studio stretches the frame over the window for a modal; hide the reflowed page so only the drawer and its backdrop show. */
+html[data-overlay] body{visibility:hidden}
+html[data-overlay] dialog{visibility:visible}

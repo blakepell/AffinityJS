@@ -63,3 +63,6 @@ html[data-theme=dark] .run-button{background:#5651cc;border-color:#6d68e0;color:
 @media(max-width:1100px){.theme-toggle{margin-left:auto}.source-panel{border-left:0;border-top:1px solid var(--line)}html[data-theme=dark] .source-panel{border-top-color:#ffffff1a}}
 .search-host{margin-bottom:10px;font-size:14px}
 .search-host search-box{display:block}
+
+/* While a modal drawer is open the preview frame covers the whole window, so the drawer spans the full height of the page. */
+#preview.preview-overlay{position:fixed;inset:0;z-index:1000;width:100vw;height:100vh!important}

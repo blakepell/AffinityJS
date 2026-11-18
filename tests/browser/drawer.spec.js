@@ -187,3 +187,20 @@ test('reduced motion opens and closes without animating', async ({ page }) => {
     await page.keyboard.press('Escape');
     await expect(dialog).toBeHidden();
 });
+
+test('in the studio the drawer covers the full height of the window, and the preview returns when it closes', async ({ page }) => {
+    const frame = page.frameLocator('#preview');
+    const preview = page.locator('#preview');
+    const dialog = frame.locator('drawer-panel').first().locator('dialog');
+    const before = await preview.boundingBox();
+    await frame.getByRole('button', { name: 'Open drawer' }).click();
+    await settled(dialog);
+    const size = page.viewportSize();
+    expect(await preview.boundingBox()).toMatchObject({ x: 0, y: 0, width: size.width, height: size.height });
+    expect(await box(dialog)).toMatchObject({ top: 0, bottom: size.height });
+    await page.screenshot({ path: 'test-results/drawer-fullheight.png' });
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
+    await expect(preview).not.toHaveClass(/preview-overlay/);
+    expect((await preview.boundingBox()).height).toBe(before.height);
+});
