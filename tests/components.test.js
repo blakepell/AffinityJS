@@ -32,6 +32,45 @@ test('pill presets, escaped text and independent colour overrides update', async
     assert.equal(pill.textContent, 'Updated');
     assert.deepEqual(errors, []);
 });
+test('badge-label formats its count, hides zero and empty counts, and follows colour and position', async () => {
+    class Demo extends App { Text = '<b>Inbox</b>'; Count = 1234567.89; BadgeColor = ''; BadgePosition = 'top-right'; ShowZero = false; }
+    const { app, query, errors } = mount('<badge-label text="{{Text}}" count="{{Count}}" badge-color="{{BadgeColor}}" badge-position="{{BadgePosition}}" show-zero="{{ShowZero}}"></badge-label>', Demo);
+    const label = query('.afx-badge-label');
+    assert.equal(query('.afx-badge-label-text').textContent, '<b>Inbox</b>');
+    assert.equal(label.querySelector('b'), null);
+    assert.equal(query('.afx-badge').textContent, '1,234,567');
+    assert.equal(query('.afx-badge').style.backgroundColor, 'var(--afx-badge-background)');
+    assert.ok(label.classList.contains('afx-badge-top-right'));
+    for (const [count, text] of [[7, '7'], [999, '999'], [1000, '1,000'], [12850.6, '12,850'], [-1500, '-1,500']]) {
+        app.Count = count;
+        await settle();
+        assert.equal(query('.afx-badge').textContent, text);
+    }
+    app.BadgeColor = '#2563eb';
+    app.BadgePosition = 'right';
+    await settle();
+    assert.equal(query('.afx-badge').style.backgroundColor, '#2563eb');
+    assert.ok(label.classList.contains('afx-badge-right'));
+    assert.ok(!label.classList.contains('afx-badge-top-right'));
+    app.Count = 0;
+    await settle();
+    assert.equal(query('.afx-badge'), null);
+    app.ShowZero = true;
+    await settle();
+    assert.equal(query('.afx-badge').textContent, '0');
+    app.Count = null;
+    await settle();
+    assert.equal(query('.afx-badge'), null);
+    assert.deepEqual(errors, []);
+});
+
+test('badge-label reads plain attributes and rejects an unknown position', async () => {
+    const { query, errors } = mount('<badge-label text="Followers" count="12850"></badge-label><badge-label text="Bad" badge-position="left"></badge-label>');
+    assert.equal(query('.afx-badge').textContent, '12,850');
+    assert.ok(query('.afx-badge-label').classList.contains('afx-badge-top-right'));
+    assert.equal(errors.length, 1);
+});
+
 const settle = async () => { for (let i = 0; i < 8; i++) await Promise.resolve(); };
 
 function mount(html, Type = App, data = {}) {

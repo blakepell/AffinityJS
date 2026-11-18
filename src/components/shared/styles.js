@@ -32,6 +32,8 @@ export const ComponentStyles = `
     --afx-pill-critical-background: #be123c;
     --afx-pill-debug-foreground: #334155;
     --afx-pill-debug-background: #e2e8f0;
+    --afx-badge-background: #dc2626;
+    --afx-badge-foreground: #fff;
     --afx-popup-z: 1000;
 }
 @supports (color: light-dark(#000, #fff)) {
@@ -55,6 +57,7 @@ export const ComponentStyles = `
         --afx-pill-critical-background: light-dark(#be123c, #9f1239);
         --afx-pill-debug-foreground: light-dark(#334155, #cbd5e1);
         --afx-pill-debug-background: light-dark(#e2e8f0, #1e293b);
+        --afx-badge-background: light-dark(#dc2626, #ef4444);
         --afx-warning: light-dark(#b45309, #fbbf24);
     }
 }
@@ -67,6 +70,14 @@ export const ComponentStyles = `
 .afx-pill-critical { --afx-pill-foreground: var(--afx-pill-critical-foreground); --afx-pill-background: var(--afx-pill-critical-background); }
 .afx-pill-debug { --afx-pill-foreground: var(--afx-pill-debug-foreground); --afx-pill-background: var(--afx-pill-debug-background); }
 .afx-pill { display: inline-flex; align-items: center; max-width: 100%; padding: .2em .75em; border-radius: 999px; font-size: .8125em; font-weight: 600; line-height: 1.5; vertical-align: middle; overflow-wrap: anywhere; }
+
+/* Badge label: text with a count badge raised over its top-right corner, or centred after it. */
+.afx-badge-label { display: inline-flex; align-items: flex-start; max-width: 100%; vertical-align: baseline; }
+.afx-badge-label.afx-badge-right { align-items: center; }
+.afx-badge-label-text { min-width: 0; overflow-wrap: anywhere; }
+.afx-badge { box-sizing: border-box; flex: none; min-width: 1.6em; height: 1.6em; margin-inline-start: .15em; padding: 0 .45em; border-radius: 999px; color: var(--afx-badge-foreground); font-size: .7em; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.6em; text-align: center; white-space: nowrap; transform: translateY(-45%); }
+.afx-badge-right .afx-badge { margin-inline-start: .5em; transform: none; }
+@media (forced-colors: active) { .afx-badge { border: 1px solid CanvasText; } }
 
 .afx { display: block; min-width: 0; color: var(--afx-text); text-align: start; }
 .afx *, .afx *::before, .afx *::after { box-sizing: border-box; }

@@ -1,0 +1,35 @@
+<section id="app" x-cloak>
+    <div class="actions">
+        <badge-label text="Inbox" count="3"></badge-label>
+        <badge-label text="Updates" count="42" badge-color="#2563eb"></badge-label>
+        <badge-label text="Followers" count="12850" badge-color="#16a34a"></badge-label>
+        <badge-label text="Drafts" count="0"></badge-label>
+    </div>
+    <div class="actions">
+        <badge-label text="Inbox" count="3" badge-position="right"></badge-label>
+        <badge-label text="Updates" count="42" badge-color="#2563eb" badge-position="right"></badge-label>
+        <badge-label text="Followers" count="12850" badge-color="#16a34a" badge-position="right"></badge-label>
+        <badge-label text="Drafts" count="0" show-zero badge-color="#6b7280" badge-position="right"></badge-label>
+    </div>
+    <div class="columns">
+        <text-box label="Label text" x-model="Text"></text-box>
+        <number-box label="Count" hint="Commas over 1,000, no decimals. 0 or empty hides the badge." x-model="Count"></number-box>
+    </div>
+    <div class="columns">
+        <text-box label="Badge colour" placeholder="e.g. #2563eb" hint="Leave blank for the default red." x-model="BadgeColor"></text-box>
+        <label>Badge position
+            <select x-model="BadgePosition"><option>top-right</option><option>right</option></select>
+        </label>
+        <label class="check-option"><input type="checkbox" x-model="ShowZero"> Show a zero count</label>
+    </div>
+    <div class="result">
+        <span class="caption">LIVE BADGE LABEL</span>
+        <p><badge-label text="{{Text}}" count="{{Count}}" badge-color="{{BadgeColor}}" badge-position="{{BadgePosition}}" show-zero="{{ShowZero}}"></badge-label></p>
+    </div>
+    <div class="actions">
+        <button @click="Add(1)">+1</button>
+        <button @click="Add(250)">+250</button>
+        <button @click="Add(-1)">−1</button>
+        <button @click="Clear()">Zero</button>
+    </div>
+</section>

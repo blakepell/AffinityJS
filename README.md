@@ -370,6 +370,7 @@ Importing `affinity.js` registers these form controls and display components. Th
 | `<multi-column-combo-box>` | `MultiColumnComboBox` | One item object or its ID, or `null` when empty |
 | `<data-table>` | `DataTable` | None (displays an array) |
 | `<pill-control>` | `Pill` | None (display only) |
+| `<badge-label>` | `BadgeLabel` | None (display only) |
 | `<gravatar-image>` | `Gravatar` | None (display only) |
 
 ```html
@@ -500,6 +501,15 @@ A magnifier, a watermark while empty, and a clear button once there is text. `Va
 ```
 
 `Text` supplies the label. `Type` defaults to `Info` and accepts `Info`, `Warning`, `Error`, `Critical` and `Debug` (case insensitive). Tailwind blue, amber, red, rose and slate colours adapt to the page's light or dark colour scheme. `Foreground` and `Background` independently override the preset with CSS colours or theme variables; clear either to restore its preset. Customize `--afx-pill-info-foreground`, `--afx-pill-info-background` and equivalent variables for the other lowercase preset names. `Pill` is exported from `affinity.js`.
+
+### Badge label
+
+```html
+<badge-label text="Inbox" count="{{Unread}}"></badge-label>
+<badge-label text="Followers" count="12850" badge-color="#16a34a" badge-position="right"></badge-label>
+```
+
+`Text` is the label. `Count` is the number in the badge, formatted with commas and no decimals (`12850` shows `12,850`; fractions are dropped, not rounded). The badge is hidden while `Count` is `null` or `0`; add `show-zero` to show a zero. `BadgeColor` sets the badge background with any CSS colour or theme variable; blank uses `--afx-badge-background` (red), and the number is drawn in `--afx-badge-foreground` (white). `BadgePosition` is `top-right` (default), raised over the top-right corner of the text like a phone notification badge, or `right`, vertically centred after the text. The badge takes its own width, so it does not overlap the content beside it. `BadgeLabel` and `formatBadgeCount(number)` are exported from `affinity.js`.
 
 ### Gravatar
 
