@@ -2,9 +2,11 @@ import { App, Component, Event } from '../../core.js';
 import { Messages, message } from '../shared/field.js';
 import { installStyles } from '../shared/styles.js';
 import { SearchBox } from '../search-box/search-box.js';
+import { DropdownButton } from '../dropdown-button/dropdown-button.js';
 
-// The filter is a <search-box>; registering the same class twice is harmless.
+// The filter is a <search-box> and row actions are a <dropdown-button>; registering the same class twice is harmless.
 App.RegisterComponent('search-box', SearchBox);
+App.RegisterComponent('dropdown-button', DropdownButton);
 
 const isObject = value => value !== null && typeof value === 'object';
 const text = value => value == null ? '' : isObject(value) ? JSON.stringify(value) : String(value);
@@ -41,6 +43,9 @@ function compare(left, right) {
  *   under the row and passed to `OnRowExpanded`.
  * - `RowProcessor(row, index)` receives a copy of each row about to be displayed and may
  *   change it, return a replacement, or return a promise. The source items are untouched.
+ * - `Actions` adds a last column with a <dropdown-button> in each row, using the same entries
+ *   as its `items`. Its `Data` is the row's item, so `Url: '/players/{Id}'` links to that row.
+ *   Choosing an entry raises `OnRowAction`; it does not click the row.
  *
  * Only the rows of the current page exist in the document. Replace `Items` with a new
  * array to show new data, or call `Refresh()` after changing it in place.
@@ -50,7 +55,7 @@ export class DataTable extends Component {
         Items: { Type: Array }, Columns: { Type: Array }, Headers: { Type: Array }, IconColumns: { Type: Array },
         PageSize: { Type: Number, Validate: value => Number.isInteger(value) && value > 0 },
         Debounce: { Type: Number, Validate: value => Number.isInteger(value) && value >= 0 },
-        RowProcessor: { Type: Function }
+        RowProcessor: { Type: Function }, Actions: { Type: Array }
     };
 
     Items = [];
@@ -78,6 +83,12 @@ export class DataTable extends Component {
     Debounce = 250;
     /** A function `(row, index)` that may change the copy of a row about to be displayed. */
     RowProcessor = null;
+    /** Menu entries for a <dropdown-button> in a last column of every row. Empty shows no column. */
+    Actions = [];
+    /** The heading over the actions column. */
+    ActionsHeader = '';
+    /** The text on each row's actions button. Empty shows a "more" icon. */
+    ActionsLabel = '';
 
     /** Raised with `{ Row, Item, Index }` when a row is clicked. */
     OnRowClick = new Event();
@@ -89,6 +100,8 @@ export class DataTable extends Component {
     OnFilterChanged = new Event();
     /** Raised with `{ Column, Direction }` ('asc' or 'desc') after a heading is clicked. */
     OnColumnSort = new Event();
+    /** Raised with `{ Row, Item, Index, Action, Command, Href, Event }` when an entry of a row's actions menu is chosen. */
+    OnRowAction = new Event();
 
     #page = 1;
     #needle = '';
@@ -124,6 +137,7 @@ export class DataTable extends Component {
                                 <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 10V2.5M2.75 5.5L6 2.25 9.25 5.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
                             </button>
                         </th>
+                        <th class="afx-table-actions" x-if="HasActions"><span class="afx-table-actions-title">{{ActionsHeader}}</span></th>
                     </tr>
                 </thead>
                 <tbody x-for="row of Rows" x-key="row.Key" class="{{row.IsExpanded ? 'afx-table-expanded' : ''}}">
@@ -134,6 +148,10 @@ export class DataTable extends Component {
                             </button>
                         </td>
                         <td x-for="cell of row.Cells" x-key="cell.Key" @click="_CellClick(row, cell)"><span class="afx-table-icon" x-if="cell.Icon" style="{{cell.Icon}}" aria-hidden="true"></span>{{cell.Text}}</td>
+                        <td class="afx-table-actions" x-if="HasActions" @click="_StopRowClick($event)">
+                            <dropdown-button items="{{Actions}}" data="{{row.Item}}" label="{{ActionsLabel}}" variant="subtle" align="end"
+                                @item-click="_RowAction(row, $args)"></dropdown-button>
+                        </td>
                     </tr>
                     <tr class="afx-table-detail" x-if="row.IsExpanded">
                         <td colspan="{{ColumnSpan}}">
@@ -188,7 +206,8 @@ export class DataTable extends Component {
     /** Rows expand when there is somewhere to ask for their details. */
     get IsExpandable() { return !!this.DetailsUrl; }
     get TableClass() { return (this.RowHover ? 'afx-table-hover' : '') + (this.IsExpandable ? ' afx-table-clickable' : ''); }
-    get ColumnSpan() { return this.#fields().length + 1; }
+    get HasActions() { return (this.Actions ?? []).length > 0; }
+    get ColumnSpan() { return this.#fields().length + 1 + (this.HasActions ? 1 : 0); }
 
     /** The current page, from 1. */
     get Page() { return this.#view().Page; }
@@ -433,6 +452,13 @@ export class DataTable extends Component {
             else this.#expand(row);
         }
         this.OnRowClick.Raise(this, { Row: row.Row, Item: row.Item, Index: row.Index });
+    }
+
+    // A click in the actions cell, including inside its menu, is not a click on the row.
+    _StopRowClick(event) { event.stopPropagation(); }
+
+    _RowAction(row, args) {
+        this.OnRowAction.Raise(this, { Row: row.Row, Item: row.Item, Index: row.Index, Action: args.Item, Command: args.Command, Href: args.Href, Event: args.Event });
     }
 
     _CellClick(row, cell) {

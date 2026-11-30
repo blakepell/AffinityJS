@@ -14,12 +14,13 @@ import { Gravatar, gravatarHash } from './gravatar/gravatar.js';
 import { DataTable } from './data-table/data-table.js';
 import { BadgeLabel, formatBadgeCount } from './badge-label/badge-label.js';
 import { Drawer } from './drawer/drawer.js';
+import { DropdownButton, formatUrl } from './dropdown-button/dropdown-button.js';
 export { toast } from './toast/toast.js';
 
 export { Field, Messages, fieldTemplate } from './shared/field.js';
 export { InputField, inputTemplate, inputAttributes } from './shared/input-field.js';
 export { ComponentStyles } from './shared/styles.js';
-export { TextBox, NumberBox, CurrencyBox, DatePicker, TimePicker, MaskedTextBox, Masks, SearchBox, MultiSelect, MultiColumnComboBox, Gravatar, gravatarHash, DataTable, BadgeLabel, formatBadgeCount, Drawer };
+export { TextBox, NumberBox, CurrencyBox, DatePicker, TimePicker, MaskedTextBox, Masks, SearchBox, MultiSelect, MultiColumnComboBox, Gravatar, gravatarHash, DataTable, BadgeLabel, formatBadgeCount, Drawer, DropdownButton, formatUrl };
 
 App.RegisterComponent('text-box', TextBox);
 App.RegisterComponent('number-box', NumberBox);
@@ -35,3 +36,4 @@ App.RegisterComponent('pill-control', Pill);
 App.RegisterComponent('badge-label', BadgeLabel);
 App.RegisterComponent('data-table', DataTable);
 App.RegisterComponent('drawer-panel', Drawer);
+App.RegisterComponent('dropdown-button', DropdownButton);

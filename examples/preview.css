@@ -15,6 +15,11 @@ html[data-theme=dark] [role=alert]{color:#ff8a8e;border-color:#ff6467}html[data-
 
 .people{display:grid;grid-template-columns:repeat(auto-fill,minmax(15rem,1fr));gap:20px 16px;align-items:start;justify-items:start;margin:0 0 18px;padding:0}
 
+/* Dropdown button example: one person per row with its menu at the end. */
+.person-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 12px;border:1px solid #e4e3ed;border-radius:var(--site-radius-sm);margin:6px 0;background:white}
+html[data-theme=dark] .person-row{background:#101828;border-color:#ffffff1a}
+data-table{display:block;margin:12px 0 18px}
+
 /* Keep date fields spaced like the other gallery form controls. */
 date-picker { display: block; margin: 0 0 18px; }
 

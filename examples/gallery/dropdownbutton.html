@@ -1,0 +1,45 @@
+<section id="app" x-cloak>
+    <h3>A menu of actions</h3>
+    <div class="actions">
+        <dropdown-button label="Actions" items="{{RecordActions}}" data="{{Selected}}" @item-click="Chosen($args)"></dropdown-button>
+        <dropdown-button label="New" variant="primary" items="{{NewItems}}" @item-click="Chosen($args)"></dropdown-button>
+        <dropdown-button label="View" variant="subtle" items="{{ViewItems}}" @item-click="Chosen($args)"></dropdown-button>
+        <dropdown-button aria-label="More options" items="{{RecordActions}}" data="{{Selected}}" align="end" @item-click="Chosen($args)"></dropdown-button>
+        <dropdown-button label="Disabled" is-enabled="{{false}}" items="{{ViewItems}}"></dropdown-button>
+    </div>
+    <div class="columns">
+        <label>Record the menu acts on
+            <select x-model="SelectedId">
+                <option x-for="person of People" x-key="person.Id" value="{{person.Id}}">{{person.Name}}</option>
+            </select>
+        </label>
+        <label class="check-option"><input type="checkbox" x-model="FollowLinks"> Follow links (otherwise just show where they go)</label>
+    </div>
+    <div class="result">
+        <span class="caption">LAST CHOICE</span>
+        <p>{{LastChoice || 'Nothing chosen yet. Open a menu and pick an entry.'}}</p>
+    </div>
+
+    <h3>One list of actions, every row</h3>
+    <p class="hint">Each row's menu gets that person as its <code>data</code>. Links fill <code>{Id}</code> from it, and <code>Disabled</code> / <code>Hidden</code> decide per row: archived people cannot be emailed and show Restore instead of Archive.</p>
+    <div class="person-row" x-for="person of People" x-key="person.Id">
+        <span><strong>{{person.Name}}</strong> <small>{{person.Hometown}}, {{person.Country}}</small> <small x-if="person.Archived">· archived</small></span>
+        <dropdown-button label="Actions" items="{{RowActions}}" data="{{person}}" align="end" @item-click="Chosen($args)"></dropdown-button>
+    </div>
+
+    <h3>Markup between the tags</h3>
+    <p class="hint">Links and buttons written inside the tags become menu entries. They are compiled in the page's own scope, so they can use its loop variables and call its methods; <code>&lt;hr&gt;</code> is a separator.</p>
+    <div class="actions">
+        <dropdown-button label="Share {{Selected.Name}}">
+            <a href="mailto:?subject={{Selected.Name}}" @click="Intercept($event, 'Email ' + Selected.Name)">Email a link</a>
+            <button @click="Log('Copied link to ' + Selected.Name)">Copy link</button>
+            <hr>
+            <button @click="Log('Printed ' + Selected.Name)">Print</button>
+        </dropdown-button>
+    </div>
+
+    <h3>In a data table</h3>
+    <p class="hint">Give <code>&lt;data-table&gt;</code> an <code>actions</code> list and each row gets a menu in a last column. Choosing an entry raises <code>on-row-action</code> and does not click the row.</p>
+    <data-table items="{{People}}" columns="{{Columns}}" page-size="5" row-hover actions="{{RowActions}}"
+        @on-row-action="TableAction($args)"></data-table>
+</section>

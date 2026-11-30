@@ -270,6 +270,51 @@ export const ComponentStyles = `
 .afx .afx-table-page[aria-current], .afx .afx-table-page[aria-current]:hover { border-color: var(--afx-accent); background: var(--afx-accent); color: var(--afx-surface); font-weight: 600; }
 .afx .afx-table-page svg { width: 1em; height: 1em; }
 
+/* Data table actions: a dropdown button in a narrow last column. */
+.afx .afx-table-grid .afx-table-actions { width: 1%; padding-block: .1875em; padding-inline: .25em .5em; text-align: end; vertical-align: middle; white-space: nowrap; }
+.afx .afx-table-grid th.afx-table-actions { padding: 0; }
+.afx .afx-table-actions-title { display: block; padding: .75em 1.09375em; color: var(--afx-muted); font-size: .8em; font-weight: 600; letter-spacing: .04em; line-height: 1.4; text-transform: uppercase; }
+
+/* Dropdown button: a button with a chevron, and a menu of links and commands in the top layer. */
+.afx.afx-dropdown { display: inline-block; vertical-align: middle; }
+.afx .afx-menu-button { display: inline-flex; align-items: center; justify-content: center; gap: .5em; min-height: 2.5em; margin: 0; padding: .4375em .75em .4375em .9375em; border: 1px solid var(--afx-border); border-radius: var(--afx-radius); outline: 0; background: var(--afx-surface); box-shadow: none; color: var(--afx-text); font: inherit; font-weight: 500; line-height: 1.4; white-space: nowrap; cursor: pointer; transition: border-color .15s, background-color .15s, box-shadow .15s; appearance: none; }
+.afx .afx-menu-button:hover, .afx .afx-menu-button.afx-open { border-color: var(--afx-border-strong); background: var(--afx-surface-subtle); }
+.afx .afx-menu-button:focus-visible { border-color: var(--afx-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--afx-accent) 22%, transparent); }
+.afx .afx-menu-button:disabled { border-color: var(--afx-border); background: var(--afx-surface-subtle); color: var(--afx-muted); opacity: .7; cursor: not-allowed; }
+.afx .afx-menu-primary { border-color: var(--afx-accent); background: var(--afx-accent); color: var(--afx-surface); }
+.afx .afx-menu-primary:hover, .afx .afx-menu-primary.afx-open { border-color: color-mix(in srgb, var(--afx-accent) 85%, #000); background: color-mix(in srgb, var(--afx-accent) 85%, #000); }
+.afx .afx-menu-subtle { border-color: transparent; background: transparent; }
+.afx .afx-menu-subtle:hover, .afx .afx-menu-subtle.afx-open { border-color: transparent; background: var(--afx-surface-subtle); }
+.afx .afx-menu-icon-only { width: 2.25em; min-height: 2.25em; padding: 0; }
+.afx .afx-menu-button svg { flex: none; width: 1em; height: 1em; }
+.afx .afx-menu-chevron { margin-inline-end: -.125em; color: var(--afx-muted); transition: transform .15s; }
+.afx .afx-menu-primary .afx-menu-chevron { color: inherit; }
+.afx .afx-open .afx-menu-chevron { transform: rotate(180deg); }
+
+.afx .afx-menu { position: fixed; z-index: var(--afx-popup-z); inset: auto; box-sizing: border-box; min-width: 11em; max-width: min(24em, calc(100vw - 16px)); width: max-content; height: auto; margin: 0; padding: .3125em; overflow: auto; overscroll-behavior: contain; border: 1px solid var(--afx-border); border-radius: calc(var(--afx-radius) + 2px); background: var(--afx-surface); box-shadow: var(--afx-shadow); color: var(--afx-text); font: inherit; line-height: 1.4; text-align: start; animation: afx-pop .12s ease-out; }
+.afx .afx-menu:not(.afx-menu-open) { display: none; }
+.afx .afx-menu-up { animation-name: afx-pop-up; }
+.afx .afx-menu:focus { outline: 0; }
+.afx .afx-menu-entry { display: block; }
+.afx .afx-menu-item { display: flex; align-items: center; gap: .625em; width: 100%; min-height: 0; margin: 0; padding: .4375em .75em; border: 0; border-radius: calc(var(--afx-radius) - 2px); outline: 0; background: transparent; box-shadow: none; color: var(--afx-text); font: inherit; font-size: .9375em; font-weight: 400; line-height: 1.4; text-align: start; text-decoration: none; white-space: nowrap; cursor: pointer; user-select: none; appearance: none; }
+.afx .afx-menu-item:hover, .afx .afx-menu-item:focus { background: color-mix(in srgb, var(--afx-accent) 11%, var(--afx-surface)); color: var(--afx-text); text-decoration: none; }
+.afx .afx-menu-danger, .afx .afx-menu-danger:hover, .afx .afx-menu-danger:focus { color: var(--afx-danger); }
+.afx .afx-menu-danger:hover, .afx .afx-menu-danger:focus { background: color-mix(in srgb, var(--afx-danger) 10%, var(--afx-surface)); }
+.afx .afx-menu-item[aria-disabled=true], .afx .afx-menu-item[aria-disabled=true]:hover, .afx .afx-menu-item[aria-disabled=true]:focus { background: transparent; color: var(--afx-muted); opacity: .6; cursor: default; }
+.afx .afx-menu-item[aria-disabled=true]:focus-visible { outline: 1px dashed var(--afx-border-strong); outline-offset: -1px; }
+.afx .afx-menu-item-icon { display: block; flex: none; width: 1.125em; height: 1.125em; background: currentColor; -webkit-mask: var(--afx-icon) center / contain no-repeat; mask: var(--afx-icon) center / contain no-repeat; }
+.afx .afx-menu-item-icon:not([style*="--afx-icon"]) { background: transparent; }
+.afx .afx-menu:not(.afx-menu-iconic) .afx-menu-item-icon { display: none; }
+.afx .afx-menu-item-text { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.afx .afx-menu-separator { display: block; height: 1px; margin: .3125em -.3125em; padding: 0; border: 0; background: var(--afx-border); }
+.afx .afx-menu-header { padding: .625em .75em .25em; color: var(--afx-muted); font-size: .75em; font-weight: 600; letter-spacing: .05em; line-height: 1.4; text-transform: uppercase; user-select: none; }
+.afx .afx-menu-entry:first-child .afx-menu-header { padding-top: .375em; }
+@media (forced-colors: active) {
+    .afx .afx-menu { border-color: CanvasText; }
+    .afx .afx-menu-item:focus { outline: 2px solid Highlight; outline-offset: -2px; }
+    .afx .afx-menu-separator { background: CanvasText; }
+}
+
 /* Toasts: Mosaic's dark cards, the same on light and dark pages, stacked in a corner of the viewport. */
 :where(:root) {
     --afx-toast-z: 2147483000;
@@ -383,10 +428,12 @@ export const ComponentStyles = `
 }
 
 @keyframes afx-pop { from { opacity: 0; transform: translateY(-4px); } }
+@keyframes afx-pop-up { from { opacity: 0; transform: translateY(4px); } }
 @media (prefers-reduced-motion: reduce) {
     .afx .afx-table-sort svg, .afx .afx-table-toggle svg { transition: none; }
     .afx .afx-box, .afx .afx-caret, .afx .afx-combo-button svg { transition: none; }
-    .afx .afx-popup { animation: none; }
+    .afx .afx-popup, .afx .afx-menu { animation: none; }
+    .afx .afx-menu-button, .afx .afx-menu-chevron { transition: none; }
 }
 `;
 

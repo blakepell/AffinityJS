@@ -372,6 +372,7 @@ Importing `affinity.js` registers these form controls and display components. Th
 | `<pill-control>` | `Pill` | None (display only) |
 | `<badge-label>` | `BadgeLabel` | None (display only) |
 | `<drawer-panel>` | `Drawer` | Boolean, whether it is open |
+| `<dropdown-button>` | `DropdownButton` | None (a menu of actions) |
 | `<gravatar-image>` | `Gravatar` | None (display only) |
 
 ```html
@@ -601,6 +602,72 @@ A handler cancels by setting `Cancel` before it returns, so an `async` handler c
 
 **Styling.** Set these on the tag, a container or `:root`: `--afx-drawer-size` (the width of a `start` or `end` drawer and the height of a `top` or `bottom` one, `25rem`; it shrinks to fit a small screen), `--afx-drawer-spacing` (`1.5rem`), `--afx-drawer-backdrop` (the dimming colour), `--afx-drawer-backdrop-filter` (for example `blur(4px)`), `--afx-drawer-show-duration` and `--afx-drawer-hide-duration` (`.25s`). The surface, text, border, shadow and radius use the shared `--afx-*` variables. The drawer is a native modal `<dialog class="afx-drawer">` with `.afx-drawer-header`, `-title`, `-actions`, `-close`, `-body` and `-footer` inside it.
 
+### Dropdown button
+
+`<dropdown-button>` is a button with a chevron that opens a menu of links and commands. Separators and headings divide the menu into groups. A menu can be given an object as its `data`, such as a table row, and its links and commands are filled in from it, so one list of actions serves every row.
+
+```html
+<dropdown-button label="Actions" items="{{Actions}}" data="{{person}}"
+    @item-click="Run($args.Command, $args.Data)"></dropdown-button>
+```
+
+```javascript
+Actions = [
+    { Header: 'Record' },
+    { Text: 'View', Url: '/people/{Id}' },
+    { Text: 'Edit', Url: '/people/{Id}/edit?name={Name}', Icon: EditIcon },
+    { Text: 'Map', Url: person => mapUrl(person), Target: '_blank' },
+    '-',
+    { Text: 'Email', Command: 'email', Disabled: person => !person.Email },
+    { Text: 'Archive', Action: person => this.Archive(person), Hidden: person => person.Archived },
+    { Separator: true },
+    { Text: 'Delete', Danger: true, Action: (person, args) => this.Delete(person) }
+];
+```
+
+| Entry property | Meaning |
+| --- | --- |
+| `Text` | The entry's text. |
+| `Url` | Makes the entry a link. `{Name}` and `{Address.City}` are replaced by those properties of `data`, URL-encoded. A function `(data, item)` returns the URL itself, unencoded. |
+| `Target` | The link's target, such as `_blank` (which also sets `rel="noopener noreferrer"`). |
+| `Action` | A function `(data, args)` run when the entry is chosen, before `ItemClick`. `this` is whatever it was where you wrote it, so an arrow function in a class field reaches your app. |
+| `Command` | A name passed to `ItemClick` as `$args.Command`, for handling in a page method instead of a function on the entry. |
+| `Icon` | An image URL, such as an SVG data URL, drawn in the text colour before the text. |
+| `Danger` | Red text, for destructive actions. |
+| `Disabled`, `Hidden` | Grey the entry out, or leave it out. |
+| `Separator: true`, or the string `'-'` | A line between groups. Separators at the start or end, or next to one another after hidden entries are removed, are dropped. |
+| `Header` | A small heading over the entries after it. |
+
+`Text`, `Url`, `Disabled` and `Hidden` may each be a function of `(data, item)`. An entry with neither `Url` nor `Action` is still a command: `ItemClick` tells you which one was chosen.
+
+| Attribute | Default | Meaning |
+| --- | --- | --- |
+| `label` | none | The text on the button. Without it the button shows a vertical “more” icon, for table rows and other tight spaces, named “More actions” for screen readers. |
+| `aria-label` | none | The button's accessible name, when it should differ from `label`. |
+| `items` | `[]` | The menu entries. |
+| `data` | `null` | The object that URLs are filled from and that actions receive. |
+| `variant` | `default` | `default` (bordered), `primary` (filled with the accent colour) or `subtle` (no border until hovered). |
+| `align` | `start` | Which edge of the button the menu lines up with: `start` or `end`. |
+| `show-chevron` | `true` | Show the chevron after the label. |
+| `is-enabled` | `true` | `false` disables the button. |
+
+**Markup between the tags.** Links and buttons written inside the tags become menu entries after any `items`, and `<hr>` becomes a separator. They are compiled in your page's scope, like any other slot, so they can use loop variables and call your methods, which suits server-rendered Razor links:
+
+```html
+<dropdown-button label="Share">
+    <a href="/people/{{person.Id}}/share">Share link</a>
+    <button @click="Print(person)">Print</button>
+    <hr>
+    <button aria-disabled="true">Export (coming soon)</button>
+</dropdown-button>
+```
+
+**Events and methods.** `ItemClick` is raised with `{ Item, Data, Command, Href, Event }` for an entry from `items` (`@item-click` in markup). `Event` is the click: call `$args.Event.preventDefault()` to stop a link from navigating. `OpenChanged` is raised with `{ IsOpen }`. `Open()`, `Close(focus)`, `Toggle()`, `Focus()` and `IsOpen` work from code. `formatUrl(template, data)` is exported for filling URLs the same way elsewhere.
+
+**Behaviour.** The menu follows the WAI-ARIA menu button pattern. Enter, Space or Arrow Down opens it at the first entry and Arrow Up at the last; Arrow keys, Home and End move between entries, typing a letter jumps to the next entry that starts with it, and Escape closes it and returns focus to the button. A click outside or Tab closes it. Choosing an entry closes the menu; a disabled entry does nothing but can still be reached by the arrow keys. The menu sits in the browser's top layer where popovers are supported (and is `position: fixed` where they are not), so a scrolling table, a drawer or `overflow: hidden` does not clip it. It opens below the button, or above it when there is more room there, stays on screen, and follows the button as the page scrolls.
+
+**Styling.** The button is `.afx-menu-button` (with `.afx-menu-primary`, `.afx-menu-subtle` or `.afx-menu-icon-only`), the menu `.afx-menu`, its entries `.afx-menu-item`, separators `.afx-menu-separator` and headings `.afx-menu-header`. Colours, radius and shadow come from the shared `--afx-*` variables.
+
 ### Masked text box
 
 ```html
@@ -771,6 +838,9 @@ A table over an array of objects with a filter box above it and a pager below. O
 | `show-filter` | `true` | Show the filter box. |
 | `filter-placeholder` | `Filter…` | The text in the empty filter box. |
 | `debounce` | `250` | Milliseconds typing must pause before the rows are filtered. |
+| `actions` | `[]` | Menu entries for a [dropdown button](#dropdown-button) in a last column of every row. Each row's menu receives the row's item as its `data`. |
+| `actions-header` | none | The heading over the actions column. |
+| `actions-label` | none | The text on each row's actions button. Empty shows a “more” icon. |
 
 **Filtering.** The filter is a [search box](#search-box). It keeps the rows that contain the text in any displayed column, without regard to case. The searchable text of each row is built once per array, so a keystroke costs one string search per row, and nothing is filtered until typing pauses. Escape or the clear button shows every row again.
 
@@ -787,8 +857,9 @@ A table over an array of objects with a filter box above it and a pager below. O
 | `OnRowExpanded` | `{ Row, Item, Index, Detail }` | A row is expanded and its details have arrived. |
 | `OnFilterChanged` | `{ Filter, Items, Count }` | The filter text was applied. `Items` are the matching items. |
 | `OnColumnSort` | `{ Column, Direction }` | A heading was clicked. `Direction` is `asc` or `desc`. |
+| `OnRowAction` | `{ Row, Item, Index, Action, Command, Href, Event }` | An entry of a row's actions menu was chosen. `Action` is the entry. Clicking in the actions column does not click or expand the row. |
 
-`Item` is the object from `items`; `Row` is the displayed copy after `row-processor`; `Index` is the row's position in the filtered, sorted list. In markup the events are `@on-row-click`, `@on-cell-click`, `@on-row-expanded`, `@on-filter-changed` and `@on-column-sort`.
+`Item` is the object from `items`; `Row` is the displayed copy after `row-processor`; `Index` is the row's position in the filtered, sorted list. In markup the events are `@on-row-click`, `@on-cell-click`, `@on-row-expanded`, `@on-filter-changed`, `@on-column-sort` and `@on-row-action`.
 
 Replace `items` with a new array to show new data: the table returns to page 1 and forgets loaded details. After changing the array in place, call `Refresh()`. The component instance also offers `Page`, `PageCount`, `TotalCount`, `Filter`, `SortColumn`, `SortDirection`, `GoToPage(page)`, `Sort(column, direction)`, `SetFilter(text)` and `CollapseAll()`. Cells and details are rendered as text; they cannot contain caller markup. A failed details request shows a message in the row; handle it with `@on-error` on the table (`$args.Phase` is `details`), otherwise it is logged to the console.
 

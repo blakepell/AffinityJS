@@ -37,7 +37,9 @@ export const Messages = {
     LastPage: 'Last page',
     PageNumber: page => `Page ${page}`,
     ShowDetails: 'Show details',
-    DetailFailed: 'The details could not be loaded.'
+    DetailFailed: 'The details could not be loaded.',
+    MoreActions: 'More actions',
+    Actions: 'Actions'
 };
 
 export const message = (entry, ...values) => typeof entry === 'function' ? entry(...values) : entry;
