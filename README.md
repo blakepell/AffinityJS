@@ -825,6 +825,7 @@ A table over an array of objects with a filter box above it and a pager below. O
 | Input | Default | Meaning |
 | --- | --- | --- |
 | `items` | `[]` | The array of objects to show. |
+| `source` | none | A function `({ Page, PageSize, Sort, Direction, Filter, Signal })` that answers one page as `{ Entries, Total }`, or a promise of it. When set, the server filters, sorts and pages, and `items` is unused. |
 | `columns` | `[]` | The property names shown, in order. Empty shows every property of the first item. |
 | `headers` | `[]` | The heading for each column, by position. A missing heading shows the property name. |
 | `icon-columns` | `[]` | The columns whose values are image URLs, such as SVG data URLs, drawn as icons in the text color instead of as text. The filter does not search them. |
@@ -847,6 +848,22 @@ A table over an array of objects with a filter box above it and a pager below. O
 **Sorting.** Clicking a heading sorts by that column; clicking it again reverses the order. Numbers sort by value, other values as text with digits in numeric order, and empty values last. Filtering and sorting return to page 1 and never change `items`.
 
 **Details.** With `details-url`, a row gets an expander and a click anywhere on it opens the details. The first time, the control requests the URL and shows `Loading…`; the answer is kept, so reopening the row does not ask again. A JSON object is listed as names and values; any other answer is shown as text. Changing page, filter or sort collapses the open rows.
+
+**Paging on the server.** For more rows than belong in the browser, pass `source` instead of `items`: a function that answers one page.
+
+```html
+<data-table source="{{LoadOrders}}" columns="{{Columns}}" headers="{{Headers}}" page-size="25"></data-table>
+```
+
+```javascript
+LoadOrders = async ({ Page, PageSize, Sort, Direction, Filter, Signal }) => {
+    const query = new URLSearchParams({ page: Page, size: PageSize, sort: Sort ?? '', dir: Direction ?? '', q: Filter });
+    const response = await fetch(`/api/orders?${query}`, { signal: Signal });
+    return response.json();   // { Entries: [...one page of rows...], Total: 1234 }
+};
+```
+
+The table asks for the first page when it appears and again whenever the page, the sort or the filter changes; `Sort` and `Direction` are `null` until a heading is clicked, so the server applies its own order. Write `source` as an arrow function (or bind it) because the table calls it on its own. `Signal` aborts a request a newer one has replaced, so a slow answer never overwrites a later one. While a request is out, `Loading` is true and the table is dimmed; the first page shows `Loading…` instead of the “No results” callout. `Total` is the number of rows matching the filter, so the summary reads `1–25 of 1,234` without “filtered from”. A failed request raises `OnError` with `Phase: 'load'` and is not retried until `Refresh()`, which also asks for the current page again, for example after the server's data changed. Sorting and filtering happen entirely on the server: the `columns` the table sends are the only names it knows, so check `Sort` against the columns you allow before it reaches a query. `OnFilterChanged` reports the rows of the page on display, and its `Count` is the total before the new filter's page arrives.
 
 **Row processor.** `row-processor` receives a shallow copy of each row as its page is displayed, so it can reformat or add values without altering `items`. It may change the copy, return a replacement object, or return a promise; an asynchronous processor's changes appear when it finishes. It runs once per row per page view, not on every update: call `Refresh()` if what it depends on changes. Filtering and sorting use the original values.
 

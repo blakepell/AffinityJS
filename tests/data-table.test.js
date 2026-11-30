@@ -232,3 +232,82 @@ test('icon columns draw their image URLs as icons and are not searched', async (
     assert.equal(all('.afx-table-row').length, 1);
     assert.deepEqual(errors, []);
 });
+
+/** A fake server over people(): filters, sorts and pages, and records every request it is sent. */
+function server({ delay = 0, fail = false } = {}) {
+    const requests = [];
+    const source = async request => {
+        requests.push(request);
+        if (delay) await new Promise(resolve => setTimeout(resolve, delay));
+        if (request.Signal.aborted) throw Object.assign(new Error('aborted'), { name: 'AbortError' });
+        if (fail) throw new Error('server down');
+        let rows = people().filter(row => !request.Filter || row.Name.toLowerCase().includes(request.Filter.toLowerCase()));
+        if (request.Sort) rows.sort((a, b) => (a[request.Sort] < b[request.Sort] ? -1 : a[request.Sort] > b[request.Sort] ? 1 : 0) * (request.Direction === 'desc' ? -1 : 1));
+        const first = (request.Page - 1) * request.PageSize;
+        return { Entries: rows.slice(first, first + request.PageSize), Total: rows.length };
+    };
+    return { source, requests };
+}
+
+const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+test('with a source the table asks the server for each page, sort and filter', async () => {
+    const { source, requests } = server();
+    const { table, all, click, names, type, query, errors } = mount('source="{{Load}}"', { Load: source, People: [] });
+    await settle();
+    assert.equal(requests.length, 1, 'the first page is asked for once');
+    assert.deepEqual({ ...requests[0], Signal: undefined }, { Page: 1, PageSize: 10, Sort: null, Direction: null, Filter: '', Signal: undefined });
+    assert.equal(all('.afx-table-row').length, 10);
+    assert.equal(query('.afx-table-summary').textContent, '1–10 of 25', 'no "filtered from" for server totals');
+    assert.equal(table.PageCount, 3);
+
+    table.GoToPage(3); await settle();
+    assert.equal(requests.at(-1).Page, 3);
+    assert.deepEqual(names(), ['Person 21', 'Person 22', 'Person 23', 'Person 24', 'Person 25']);
+
+    const heading = title => all('thead th').find(th => th.textContent.trim() === title);
+    click(heading('Score').querySelector('button')); await settle();
+    click(heading('Score').querySelector('button')); await settle();
+    assert.equal(requests.at(-1).Sort, 'Score');
+    assert.equal(requests.at(-1).Direction, 'desc');
+    assert.equal(requests.at(-1).Page, 1, 'sorting returns to the first page');
+
+    type('person 1'); await settle(); await wait(5); await settle();
+    assert.equal(requests.at(-1).Filter, 'person 1');
+    assert.equal(table.TotalCount, 11);
+
+    const count = requests.length;
+    table.Refresh(); await settle();
+    assert.equal(requests.length, count + 1, 'Refresh asks again');
+    assert.deepEqual(errors, []);
+});
+
+test('a newer source request aborts the older one and only the newest answer is shown', async () => {
+    const { source, requests } = server({ delay: 20 });
+    const { table, names, query } = mount('source="{{Load}}"', { Load: source, People: [] });
+    await settle();
+    assert.equal(table.Loading, true);
+    assert.ok(query('.afx-table-waiting'), 'a wait message while the first page loads');
+    assert.equal(query('.afx-table-empty'), null, 'no "No results" while loading');
+    table.Sort('Score', 'desc'); await settle();
+    assert.equal(requests[0].Signal.aborted, true, 'the first request was aborted');
+    await wait(40); await settle();
+    assert.equal(table.Loading, false);
+    assert.equal(requests.length, 2);
+    assert.equal(names()[0], 'Person 8', 'the sorted answer (score 24), not the first one');
+});
+
+test('a failed source request is reported once and not retried until Refresh', async () => {
+    const { source, requests } = server({ fail: true });
+    const { table, query } = mount('source="{{Load}}"', { Load: source, People: [] });
+    const reported = [];
+    table.OnError.Subscribe((_, args) => reported.push(args));
+    await settle(); await settle();
+    assert.equal(reported.length, 1);
+    assert.equal(reported[0].Phase, 'load');
+    assert.equal(requests.length, 1);
+    assert.equal(table.Loading, false);
+    assert.ok(query('.afx-table-empty'));
+    table.Refresh(); await settle(); await settle();
+    assert.equal(requests.length, 2);
+});

@@ -49,15 +49,21 @@ function compare(left, right) {
  *   puts the column first instead, with the menu opening from the button's start edge.
  *   `ActionsLabel` and `ActionsVariant` set each row's button text and look.
  *
+ * - `Source` pages on a server instead: a function
+ *   `({ Page, PageSize, Sort, Direction, Filter, Signal }) => { Entries, Total }` (or a promise
+ *   of it) asked for each page as the person pages, sorts and filters. `Items` is then unused.
+ *   A newer request aborts an older one through `Signal`; `Loading` is true while one is out.
+ *
  * Only the rows of the current page exist in the document. Replace `Items` with a new
- * array to show new data, or call `Refresh()` after changing it in place.
+ * array to show new data, or call `Refresh()` after changing it in place (or to ask
+ * `Source` again).
  */
 export class DataTable extends Component {
     static Inputs = {
         Items: { Type: Array }, Columns: { Type: Array }, Headers: { Type: Array }, IconColumns: { Type: Array },
         PageSize: { Type: Number, Validate: value => Number.isInteger(value) && value > 0 },
         Debounce: { Type: Number, Validate: value => Number.isInteger(value) && value >= 0 },
-        RowProcessor: { Type: Function }, Actions: { Type: Array },
+        RowProcessor: { Type: Function }, Source: { Type: Function }, Actions: { Type: Array },
         ActionsPosition: { Type: String, Validate: value => value === 'start' || value === 'end' },
         ActionsVariant: { Type: String, Validate: value => ['default', 'primary', 'subtle'].includes(value) }
     };
@@ -87,6 +93,13 @@ export class DataTable extends Component {
     Debounce = 250;
     /** A function `(row, index)` that may change the copy of a row about to be displayed. */
     RowProcessor = null;
+    /**
+     * A function `({ Page, PageSize, Sort, Direction, Filter, Signal })` that answers one page as
+     * `{ Entries, Total }`, or a promise of it. When set, the server filters, sorts and pages, and `Items` is unused.
+     */
+    Source = null;
+    /** True while `Source` is being asked for a page. */
+    Loading = false;
     /** Menu entries for a <dropdown-button> in a last column of every row. Empty shows no column. */
     Actions = [];
     /** The heading over the actions column. */
@@ -126,9 +139,14 @@ export class DataTable extends Component {
     #matches = null;
     #sorted = null;
     #rows = null;
+    // Server paging: the last page received, the request out, a key that failed, and a counter Refresh() bumps.
+    #remote = null;
+    #request = null;
+    #failed = null;
+    #generation = 0;
 
     Template = `
-    <div class="afx-table {{TableClass}}">
+    <div class="afx-table {{TableClass}}" aria-busy="{{Loading}}">
         <div class="afx-table-tools" x-if="ShowFilter">
             <search-box class="afx-table-filter" watermark="{{FilterPlaceholder || Messages.Filter}}" debounce="{{Debounce}}"
                 @searched="_Filter($args.Value)"></search-box>
@@ -179,7 +197,8 @@ export class DataTable extends Component {
                 </tbody>
             </table>
         </div>
-        <div class="afx-table-empty" x-if="TotalCount === 0 && !HideNoResults" role="status">
+        <div class="afx-table-status afx-table-waiting" x-if="Loading && TotalCount === 0" role="status">{{Messages.Loading}}</div>
+        <div class="afx-table-empty" x-if="TotalCount === 0 && !HideNoResults && !Loading" role="status">
             <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 4.75v3.75M8 11v.25" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
             <div>
                 <div class="afx-table-empty-title">{{Messages.NoResults}}</div>
@@ -218,7 +237,9 @@ export class DataTable extends Component {
     get Messages() { return Messages; }
     /** Rows expand when there is somewhere to ask for their details. */
     get IsExpandable() { return !!this.DetailsUrl; }
-    get TableClass() { return (this.RowHover ? 'afx-table-hover' : '') + (this.IsExpandable ? ' afx-table-clickable' : ''); }
+    get TableClass() { return (this.RowHover ? 'afx-table-hover' : '') + (this.IsExpandable ? ' afx-table-clickable' : '') + (this.Loading ? ' afx-table-loading' : ''); }
+    /** Whether the rows come from `Source` rather than `Items`. */
+    get IsRemote() { return typeof this.Source === 'function'; }
     get HasActions() { return (this.Actions ?? []).length > 0; }
     get ActionsAtStart() { return this.ActionsPosition === 'start'; }
     get ColumnSpan() { return this.#fields().length + 1 + (this.HasActions ? 1 : 0); }
@@ -312,16 +333,18 @@ export class DataTable extends Component {
         this.Invalidate();
     }
 
-    /** Recompute the rows after `Items` was changed in place, and forget loaded details. */
+    /** Recompute the rows after `Items` was changed in place, and forget loaded details. With `Source`, ask for the page again. */
     Refresh() {
         this.#source = null;
+        this.#generation++;
+        this.#failed = null;
         this.Invalidate();
     }
 
     #fields() {
         const columns = this.Columns ?? [];
         if (columns.length) return columns;
-        const first = (this.Items ?? [])[0];
+        const first = this.IsRemote ? this.#remote?.Entries[0]?.Item : (this.Items ?? [])[0];
         return isObject(first) ? Object.keys(first) : [];
     }
 
@@ -331,6 +354,7 @@ export class DataTable extends Component {
      * for the current filter, sort and page instead of deriving them from `Items`.
      */
     #view() {
+        if (this.IsRemote) return this.#remoteView();
         const items = this.Items ?? [];
         const fields = this.#fields();
         const icons = this.IconColumns ?? [];
@@ -383,6 +407,56 @@ export class DataTable extends Component {
             this.#rows = { Page: page, Size: size, First: first, Entries: list.slice(first, first + size).map((item, position) => this.#process(item, first + position)) };
         }
         return { Entries: this.#rows.Entries, First: this.#rows.First, Total: list.length, Unfiltered: items.length, Page: page, PageCount: pages };
+    }
+
+    /**
+     * The view of a server-paged table: the last page received, while the page for the current
+     * page, size, sort and filter is asked for when it differs. The request starts after the
+     * render that noticed it, never during it.
+     */
+    #remoteView() {
+        const size = this.PageSize > 0 ? this.PageSize : 10;
+        const query = { Page: this.#page, PageSize: size, Sort: this.#sortColumn, Direction: this.#sortColumn == null ? null : this.#sortDirection, Filter: this.#filter.trim() };
+        const key = JSON.stringify([query, this.#generation]);
+        if (this.#remote?.Key !== key && this.#request?.Key !== key && this.#failed !== key) {
+            this.#request?.Controller.abort();
+            const request = this.#request = { Key: key, Controller: new AbortController() };
+            queueMicrotask(() => this.#fetch(request, query));
+        }
+        const remote = this.#remote;
+        const total = remote?.Total ?? 0;
+        const pages = remote?.PageCount ?? 1;
+        return { Entries: remote?.Entries ?? [], First: remote?.First ?? 0, Total: total, Unfiltered: total, Page: Math.min(this.#page, pages), PageCount: pages };
+    }
+
+    async #fetch(request, query) {
+        if (this.#request !== request) return;
+        this.Loading = true;
+        this.Invalidate();
+        try {
+            const result = await this.Source({ ...query, Signal: request.Controller.signal });
+            if (this.#request !== request) return;
+            const entries = Array.isArray(result?.Entries) ? result.Entries : [];
+            const total = Math.max(0, Number(result?.Total ?? entries.length) || 0);
+            const pages = Math.max(1, Math.ceil(total / query.PageSize));
+            const first = (query.Page - 1) * query.PageSize;
+            // A different set of rows: collapse, forget their details, and run the row processor once per row.
+            this.#expanded.clear();
+            this.#details.clear();
+            this.#remote = { Key: request.Key, Entries: entries.map((item, position) => this.#process(item, first + position)), Total: total, First: first, PageCount: pages };
+            // Rows were removed on the server since the page was chosen: go to the last page there is.
+            if (query.Page > pages) this.#page = pages;
+        } catch (error) {
+            if (this.#request !== request || request.Controller.signal.aborted) return;
+            this.#failed = request.Key;
+            this.#report(error, 'load');
+        } finally {
+            if (this.#request === request) {
+                this.#request = null;
+                this.Loading = false;
+                this.Invalidate();
+            }
+        }
     }
 
     /** Copy a row for display and let `RowProcessor` change the copy. */
@@ -457,7 +531,9 @@ export class DataTable extends Component {
         this.#page = 1;
         this.Invalidate();
         const matches = this.#view();
-        this.OnFilterChanged.Raise(this, { Filter: filter, Items: this.#matches.List, Count: matches.Total });
+        // A server-paged table has only the current page, and the new filter's count arrives with the next one.
+        const items = this.IsRemote ? (this.#remote?.Entries ?? []).map(entry => entry.Item) : this.#matches.List;
+        this.OnFilterChanged.Raise(this, { Filter: filter, Items: items, Count: matches.Total });
     }
 
     _RowClick(row) {

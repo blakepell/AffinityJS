@@ -251,6 +251,8 @@ export const ComponentStyles = `
 .afx .afx-table-toggle[aria-expanded=true] svg { transform: rotate(90deg); }
 .afx .afx-table-grid .afx-table-detail td { padding: .75em .875em 1em 2.75em; border-top: 0; box-shadow: inset 3px 0 0 var(--afx-accent); }
 .afx .afx-table-status { color: var(--afx-muted); font-size: .9375em; }
+.afx .afx-table-waiting { padding: 1em 0; text-align: center; }
+.afx .afx-table-loading .afx-table-scroll { opacity: .6; transition: opacity .15s; }
 .afx .afx-table-failed { color: var(--afx-danger); }
 .afx .afx-table-pairs { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: .25em 1.25em; margin: 0; padding: 0; }
 .afx .afx-table-pairs > div { display: contents; }
