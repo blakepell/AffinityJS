@@ -216,3 +216,19 @@ test('a failed details request shows a message and reports the error', async () 
     table.GoToPage(2); await settle();
     assert.equal(query('.afx-table-detail'), null, 'changing page collapses rows');
 });
+
+test('icon columns draw their image URLs as icons and are not searched', async () => {
+    const icon = 'data:image/svg+xml,%3Csvg%3E%3C/svg%3E';
+    const items = [{ Name: 'bell', Image: icon }, { Name: 'plus', Image: icon }, { Name: 'none', Image: '' }];
+    const { all, type, errors } = mount('icon-columns="{{Icons}}"', { People: items, Columns: ['Name', 'Image'], Headers: ['Key', 'Icon'], Icons: ['Image'] });
+    const cells = all('.afx-table-row').map(row => row.querySelectorAll('td')[1]);
+    assert.equal(cells.length, 3);
+    assert.equal(cells[0].textContent, '', 'an icon cell shows no text');
+    assert.equal(cells[0].querySelector('.afx-table-icon').getAttribute('style'), `--afx-icon: url("${icon}");`);
+    assert.equal(cells[2].querySelector('.afx-table-icon'), null, 'an empty value draws nothing');
+    type('svg'); await settle();
+    assert.equal(all('.afx-table-row').length, 0, 'the image URL is not searched');
+    type('bell'); await settle();
+    assert.equal(all('.afx-table-row').length, 1);
+    assert.deepEqual(errors, []);
+});

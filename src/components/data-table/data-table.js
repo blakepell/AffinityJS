@@ -9,6 +9,8 @@ App.RegisterComponent('search-box', SearchBox);
 const isObject = value => value !== null && typeof value === 'object';
 const text = value => value == null ? '' : isObject(value) ? JSON.stringify(value) : String(value);
 const count = value => value.toLocaleString();
+/** An image URL as a quoted CSS string, for `url(...)`. */
+const cssUrl = url => '"' + String(url).replace(/[\\"]/g, '\\$&').replace(/[\r\n]/g, ' ') + '"';
 const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
 
 /** Empty values sort last; numbers by value; everything else as text, with "10" after "9". */
@@ -30,6 +32,8 @@ function compare(left, right) {
  *
  * - `Columns` are the property names to show, in order; `Headers` are their headings.
  *   Without `Columns` every property of the first item is shown.
+ * - `IconColumns` are columns whose values are image URLs (such as SVG data URLs), drawn
+ *   as icons in the text color instead of as text. The filter does not search them.
  * - Typing in the filter keeps the rows containing the text in any column. Clicking a
  *   heading sorts by it; clicking again reverses the order. Both return to page 1.
  * - With `DetailsUrl`, clicking a row expands it and requests
@@ -43,7 +47,7 @@ function compare(left, right) {
  */
 export class DataTable extends Component {
     static Inputs = {
-        Items: { Type: Array }, Columns: { Type: Array }, Headers: { Type: Array },
+        Items: { Type: Array }, Columns: { Type: Array }, Headers: { Type: Array }, IconColumns: { Type: Array },
         PageSize: { Type: Number, Validate: value => Number.isInteger(value) && value > 0 },
         Debounce: { Type: Number, Validate: value => Number.isInteger(value) && value >= 0 },
         RowProcessor: { Type: Function }
@@ -54,6 +58,8 @@ export class DataTable extends Component {
     Columns = [];
     /** The heading for each column, by position. A missing heading shows the property name. */
     Headers = [];
+    /** The columns whose values are image URLs, drawn as icons instead of as text. */
+    IconColumns = [];
     PageSize = 10;
     /** An accessible caption for the table, shown above it. */
     Caption = '';
@@ -127,7 +133,7 @@ export class DataTable extends Component {
                                 <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>
                             </button>
                         </td>
-                        <td x-for="cell of row.Cells" x-key="cell.Key" @click="_CellClick(row, cell)">{{cell.Text}}</td>
+                        <td x-for="cell of row.Cells" x-key="cell.Key" @click="_CellClick(row, cell)"><span class="afx-table-icon" x-if="cell.Icon" style="{{cell.Icon}}" aria-hidden="true"></span>{{cell.Text}}</td>
                     </tr>
                     <tr class="afx-table-detail" x-if="row.IsExpanded">
                         <td colspan="{{ColumnSpan}}">
@@ -207,11 +213,17 @@ export class DataTable extends Component {
     get Rows() {
         const view = this.#view();
         const fields = this.#fields();
+        const icons = new Set(this.IconColumns ?? []);
         return view.Entries.map((entry, position) => {
             const expanded = this.#expanded.has(entry.Item);
             return {
                 Key: position, Index: view.First + position, Item: entry.Item, Row: entry.Row, IsExpanded: expanded,
-                Cells: fields.map((field, index) => ({ Key: index, Column: field, Value: entry.Row?.[field], Text: text(entry.Row?.[field]) })),
+                Cells: fields.map((field, index) => {
+                    const value = entry.Row?.[field];
+                    return icons.has(field)
+                        ? { Key: index, Column: field, Value: value, Text: '', Icon: value == null || value === '' ? '' : `--afx-icon: url(${cssUrl(value)});` }
+                        : { Key: index, Column: field, Value: value, Text: text(value), Icon: '' };
+                }),
                 Detail: expanded ? this.#detail(entry.Item) : null
             };
         });
@@ -288,7 +300,9 @@ export class DataTable extends Component {
     #view() {
         const items = this.Items ?? [];
         const fields = this.#fields();
-        const signature = fields.join('\u0001');
+        const icons = this.IconColumns ?? [];
+        const searched = fields.filter(field => !icons.includes(field));
+        const signature = fields.join('\u0001') + '\u0002' + searched.join('\u0001');
         if (items !== this.#source) {
             // New data: back to the first page, with nothing expanded or remembered.
             this.#source = items;
@@ -306,7 +320,7 @@ export class DataTable extends Component {
         if (!this.#matches || this.#matches.Needle !== needle) {
             let list = items;
             if (needle) {
-                const index = this.#index ??= items.map(item => fields.map(field => text(item?.[field])).join('\n').toLowerCase());
+                const index = this.#index ??= items.map(item => searched.map(field => text(item?.[field])).join('\n').toLowerCase());
                 list = items.filter((item, position) => index[position].includes(needle));
             }
             this.#matches = { Needle: needle, List: list };

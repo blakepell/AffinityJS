@@ -509,6 +509,28 @@ test('multi-column-combo-box binds to an ID, posts it with a form, and clears', 
     assert.equal(errors.length, 0);
 });
 
+test('multi-column-combo-box draws an icon column from an image URL and leaves it out of the search', async () => {
+    class Demo extends App {
+        Icons = [{ Id: 'bell', Name: 'bell', Image: 'data:image/svg+xml,%3Csvg%3E%3C/svg%3E' }, { Id: 'odd', Name: 'odd', Image: 'a"b\\c' }, { Id: 'none', Name: 'none' }];
+        Columns = [{ Field: 'Name', Title: 'Key' }, { Field: 'Image', Title: 'Icon', Type: 'icon', Width: 56 }];
+        IconName = null;
+    }
+    const { app, root, query, type, key, errors } = mount('<multi-column-combo-box items="{{Icons}}" columns="{{Columns}}" bind="value" x-model="IconName"></multi-column-combo-box>', Demo);
+    const input = query('input.afx-input');
+    query('.afx-combo-toggle').click(); await settle();
+    const icons = [...root.querySelectorAll('.afx-grid-row')].map(row => row.querySelectorAll('.afx-grid-cell')[1].querySelector('.afx-grid-icon'));
+    assert.equal(icons[0].getAttribute('style'), '--afx-icon: url("data:image/svg+xml,%3Csvg%3E%3C/svg%3E");');
+    assert.equal(icons[0].getAttribute('aria-hidden'), 'true');
+    assert.equal(icons[1].getAttribute('style'), '--afx-icon: url("a\\"b\\\\c");', 'quotes and backslashes are escaped');
+    assert.equal(icons[2], null, 'an item without an image has an empty cell');
+    assert.deepEqual(rowTexts(root)[0], ['bell', ''], 'the URL is not shown as text');
+    type(input, 'svg'); await settle();
+    assert.equal(rowTexts(root).length, 0, 'typing does not search the image URLs');
+    type(input, 'bel'); key(input, 'Enter'); await settle();
+    assert.equal(app.IconName, 'bell'); assert.equal(input.value, 'bell');
+    assert.equal(errors.length, 0);
+});
+
 test('multi-column-combo-box asks a load function after typing pauses and ignores superseded answers', async () => {
     class Demo extends App {
         Calls = []; PersonId = 7; Columns = townColumns;

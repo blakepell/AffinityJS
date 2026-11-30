@@ -685,7 +685,7 @@ Columns = [
 ];
 ```
 
-A text input whose dropdown is a grid. Typing filters the rows; one row is picked. Each column is `{ Field, Title, Width }`: `Title` defaults to the field name, a numeric `Width` is a fixed number of pixels, a string `Width` is any CSS grid track size, and a column without one shares the remaining space. When fixed widths do not fit, the grid scrolls sideways under a header that stays in place. Without `columns` the dropdown is a single unheaded column of `text-field`.
+A text input whose dropdown is a grid. Typing filters the rows; one row is picked. Each column is `{ Field, Title, Width, Type }`: `Title` defaults to the field name, a numeric `Width` is a fixed number of pixels, a string `Width` is any CSS grid track size, and a column without one shares the remaining space. `Type: 'icon'` shows the field, an image URL such as an SVG data URL, as an icon drawn in the current text color (its shape is used as a mask), and leaves the column out of the default `filter-fields`. When fixed widths do not fit, the grid scrolls sideways under a header that stays in place. Without `columns` the dropdown is a single unheaded column of `text-field`.
 
 The rows come from one of two places.
 
@@ -708,11 +708,11 @@ async SearchPeople(text, signal) {
 | Input | Default | Meaning |
 | --- | --- | --- |
 | `items` | `[]` | Objects, or plain strings and numbers. |
-| `columns` | `[]` | The grid's columns, each `{ Field, Title, Width }`. |
+| `columns` | `[]` | The grid's columns, each `{ Field, Title, Width, Type }`; `Type` is `text` (the default) or `icon`. |
 | `value-field` | `Id` | The property that identifies an item. |
 | `text-field` | `Name` | The property shown in the box for the selected item. |
 | `bind` | `object` | What the value holds: `object` for the selected item, `value` for only its `value-field`. |
-| `filter-fields` | `[]` | Fields searched in `items`. Empty means every column's field. |
+| `filter-fields` | `[]` | Fields searched in `items`. Empty means every column's field except icon columns. |
 | `source` | none | A URL that answers the rows matching the typed text. |
 | `load` | none | A function `(text, signal) => items`, or a promise of them, used instead of requesting `source`. |
 | `query-param` | `q` | The query string parameter that carries the typed text to `source`. |
@@ -760,6 +760,7 @@ A table over an array of objects with a filter box above it and a pager below. O
 | `items` | `[]` | The array of objects to show. |
 | `columns` | `[]` | The property names shown, in order. Empty shows every property of the first item. |
 | `headers` | `[]` | The heading for each column, by position. A missing heading shows the property name. |
+| `icon-columns` | `[]` | The columns whose values are image URLs, such as SVG data URLs, drawn as icons in the text color instead of as text. The filter does not search them. |
 | `page-size` | `10` | Rows per page. |
 | `details-url` | none | A URL asked for a row's details the first time the row is expanded. Rows only expand when this is set. |
 | `details-key` | none | The row property sent to `details-url`: `GET {details-url}?{details-key}={value}`. |

@@ -2,6 +2,8 @@ import { Event } from '../../core.js';
 import { Field, Messages, message, fieldTemplate } from '../shared/field.js';
 
 const isObject = item => item !== null && typeof item === 'object';
+/** An image URL as a quoted CSS string, for `url(...)`. */
+const cssUrl = url => '"' + String(url).replace(/[\\"]/g, '\\$&').replace(/[\r\n]/g, ' ') + '"';
 /** A bare number is pixels; anything else is passed to CSS as written. */
 const cssSize = size => typeof size === 'number' || /^\d+(\.\d+)?$/.test(size) ? size + 'px' : size;
 
@@ -11,8 +13,10 @@ const cssSize = size => typeof size === 'number' || /^\d+(\.\d+)?$/.test(size) ?
  *     <multi-column-combo-box label="Person" items="{{People}}" columns="{{Columns}}" x-model="Person"></multi-column-combo-box>
  *     <multi-column-combo-box label="Person" source="/api/people" columns="{{Columns}}" bind="value" x-model="PersonId"></multi-column-combo-box>
  *
- * `Columns` are `{ Field, Title, Width }`. A numeric `Width` is a fixed pixel width;
+ * `Columns` are `{ Field, Title, Width, Type }`. A numeric `Width` is a fixed pixel width;
  * a string is any CSS grid track size, such as "1.5fr"; without one the column flexes.
+ * `Type: 'icon'` shows the field, an image URL (such as an SVG data URL), as an icon drawn
+ * in the text color instead of as text; icon columns are not searched by typing.
  *
  * The rows come from one of two places:
  *
@@ -109,7 +113,7 @@ export class MultiColumnComboBox extends Field {
                     <div role="listbox" id="{{Id}}-list" aria-label="{{Label || Placeholder || Messages.ShowOptions}}" aria-busy="{{IsLoading}}">
                         <div class="afx-grid-row {{row.Class}}" role="option" id="{{Id}}-option-{{row.Index}}" aria-selected="{{row.IsSelected}}"
                             x-for="row of Rows" x-key="row.Key" @click="_Pick(row.Key)">
-                            <span class="afx-grid-cell" x-for="cell of row.Cells" x-key="cell.Key">{{cell.Text}}</span>
+                            <span class="afx-grid-cell" x-for="cell of row.Cells" x-key="cell.Key"><span class="afx-grid-icon" x-if="cell.Icon" style="{{cell.Icon}}" aria-hidden="true"></span>{{cell.Text}}</span>
                         </div>
                     </div>
                 </div>
@@ -165,7 +169,7 @@ export class MultiColumnComboBox extends Field {
         const columns = this.HasHeader ? this.Columns : [{ Field: this.TextField }];
         return columns.map((column, index) => {
             const definition = isObject(column) ? column : { Field: column };
-            return { Key: index, Field: definition.Field, Title: String(definition.Title ?? definition.Field ?? ''), Width: definition.Width };
+            return { Key: index, Field: definition.Field, Title: String(definition.Title ?? definition.Field ?? ''), Width: definition.Width, Type: definition.Type ?? 'text' };
         });
     }
 
@@ -188,7 +192,12 @@ export class MultiColumnComboBox extends Field {
             return {
                 Key: this.KeyOf(item), Index: index, Item: item, IsSelected: isSelected,
                 Class: (index === this.#active ? 'afx-grid-active' : '') + (isSelected ? ' afx-grid-selected' : ''),
-                Cells: grid.map(column => ({ Key: column.Key, Text: String((isObject(item) ? item[column.Field] : item) ?? '') }))
+                Cells: grid.map(column => {
+                    const value = (isObject(item) ? item[column.Field] : item) ?? '';
+                    return column.Type === 'icon'
+                        ? { Key: column.Key, Text: '', Icon: value === '' ? '' : `--afx-icon: url(${cssUrl(value)});` }
+                        : { Key: column.Key, Text: String(value), Icon: '' };
+                })
             };
         });
     }
@@ -271,7 +280,7 @@ export class MultiColumnComboBox extends Field {
         if (filter.length < this.MinLength) matches = [];
         else if (!remote && filter) {
             // A remote source has already done the filtering.
-            const fields = (this.FilterFields ?? []).length ? this.FilterFields : this.Grid.map(column => column.Field);
+            const fields = (this.FilterFields ?? []).length ? this.FilterFields : this.Grid.filter(column => column.Type !== 'icon').map(column => column.Field);
             matches = source.filter(item => isObject(item)
                 ? fields.some(field => String(item[field] ?? '').toLowerCase().includes(filter))
                 : String(item).toLowerCase().includes(filter));

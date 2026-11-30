@@ -184,6 +184,7 @@ export const ComponentStyles = `
 .afx .afx-grid-body { min-width: var(--afx-grid-min, 0); }
 .afx .afx-grid-head, .afx .afx-grid-row { display: grid; grid-template-columns: var(--afx-columns, minmax(0, 1fr)); }
 .afx .afx-grid-cell { min-width: 0; padding: .4375em .75em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.afx .afx-grid-icon { display: block; width: 1.25em; height: 1.25em; background: currentColor; -webkit-mask: var(--afx-icon) center / contain no-repeat; mask: var(--afx-icon) center / contain no-repeat; }
 .afx .afx-grid-head { position: sticky; z-index: 1; top: 0; border-bottom: 1px solid var(--afx-border); background: var(--afx-surface-subtle); color: var(--afx-muted); font-weight: 600; letter-spacing: .04em; text-transform: uppercase; user-select: none; }
 .afx .afx-grid-head .afx-grid-cell { padding: .625em .9375em; font-size: .8em; line-height: 1.4; }
 .afx .afx-grid-row { color: var(--afx-text); line-height: 1.4; cursor: pointer; user-select: none; }
@@ -231,6 +232,7 @@ export const ComponentStyles = `
 .afx .afx-table-caption { caption-side: top; padding: .625em .875em; border-bottom: 1px solid var(--afx-border); color: var(--afx-text); font-weight: 600; text-align: start; }
 .afx .afx-table-grid th { padding: 0; border: 0; background: var(--afx-surface-subtle); font-weight: 600; text-align: start; white-space: nowrap; }
 .afx .afx-table-grid td { padding: .5em .875em; border: 0; border-top: 1px solid color-mix(in srgb, var(--afx-border) 60%, transparent); text-align: start; vertical-align: top; overflow-wrap: break-word; }
+.afx .afx-table-icon { display: block; width: 1.25em; height: 1.25em; background: currentColor; -webkit-mask: var(--afx-icon) center / contain no-repeat; mask: var(--afx-icon) center / contain no-repeat; }
 .afx .afx-table-sort { display: flex; align-items: center; gap: .375em; width: 100%; margin: 0; padding: .75em 1.09375em; border: 0; border-radius: 0; background: transparent; box-shadow: none; color: var(--afx-muted); font: inherit; font-size: .8em; font-weight: 600; letter-spacing: .04em; line-height: 1.4; text-align: start; text-transform: uppercase; cursor: pointer; }
 .afx .afx-table-sort:hover { background: transparent; color: var(--afx-text); }
 .afx .afx-table-sort:focus-visible, .afx .afx-table-toggle:focus-visible { outline: 2px solid var(--afx-accent); outline-offset: -2px; }
