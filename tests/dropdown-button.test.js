@@ -192,3 +192,21 @@ test('a data table with actions adds a menu per row whose clicks do not click th
     assert.equal(app.Rows, 1);
     assert.equal(errors.length, 0);
 });
+
+test('a data table puts its actions column first when ActionsPosition is start', async () => {
+    class Table extends App {
+        People = [{ Id: 1, Name: 'Ada' }];
+        Actions = [{ Text: 'Edit', Command: 'edit' }];
+    }
+    const { query, all, errors } = mount(`<data-table items="{{People}}" columns="{{['Id', 'Name']}}" actions="{{Actions}}" actions-position="start"></data-table>`, Table);
+    await settle();
+    const head = all('thead th');
+    assert.ok(head[0].classList.contains('afx-table-actions'));
+    assert.equal(head.length, 3);
+    const cells = all('.afx-table-row td');
+    assert.ok(cells[0].classList.contains('afx-table-actions-start'));
+    assert.equal(cells[1].textContent.trim(), '1');
+    assert.equal(all('td.afx-table-actions').length, 1);
+    assert.ok(query('td.afx-table-actions dropdown-button'));
+    assert.equal(errors.length, 0);
+});

@@ -273,6 +273,7 @@ export const ComponentStyles = `
 /* Data table actions: a dropdown button in a narrow last column. */
 .afx .afx-table-grid .afx-table-actions { width: 1%; padding-block: .1875em; padding-inline: .25em .5em; text-align: end; vertical-align: middle; white-space: nowrap; }
 .afx .afx-table-grid th.afx-table-actions { padding: 0; }
+.afx .afx-table-grid td.afx-table-actions-start { padding-inline: .5em .25em; text-align: start; }
 .afx .afx-table-actions-title { display: block; padding: .75em 1.09375em; color: var(--afx-muted); font-size: .8em; font-weight: 600; letter-spacing: .04em; line-height: 1.4; text-transform: uppercase; }
 
 /* Dropdown button: a button with a chevron, and a menu of links and commands in the top layer. */
@@ -425,6 +426,47 @@ export const ComponentStyles = `
 }
 @media (forced-colors: active) {
     .afx-drawer { border: 1px solid CanvasText; }
+}
+
+/* Confirmation dialog (dialog.confirm) */
+.afx-dialog { box-sizing: border-box; position: fixed; inset: 0; z-index: var(--afx-popup-z); width: min(var(--afx-dialog-width, 28rem), calc(100vw - 2rem)); height: fit-content; max-width: none; max-height: calc(100dvh - 2rem); margin: auto; padding: 0; overflow: auto; border: 1px solid var(--afx-border); border-radius: calc(var(--afx-radius) * 1.5); background: var(--afx-surface); box-shadow: var(--afx-shadow); color: var(--afx-text); font: inherit; text-align: start; }
+.afx-dialog *, .afx-dialog *::before, .afx-dialog *::after { box-sizing: border-box; }
+.afx-dialog:not([open]) { display: none; }
+.afx-dialog:focus { outline: 0; }
+.afx-dialog::backdrop { background: var(--afx-dialog-backdrop, rgb(15 23 42 / .45)); backdrop-filter: var(--afx-dialog-backdrop-filter, none); }
+.afx-dialog-body { display: flex; align-items: flex-start; gap: 1em; padding: 1.5em 1.5em 1.25em; }
+.afx-dialog-icon { display: grid; flex: none; place-items: center; width: 2.5em; height: 2.5em; border-radius: 999px; background: color-mix(in srgb, var(--afx-accent) 13%, var(--afx-surface)); color: var(--afx-accent); }
+.afx-dialog-icon svg { display: block; width: 1.25em; height: 1.25em; }
+.afx-dialog-danger .afx-dialog-icon { background: color-mix(in srgb, var(--afx-danger) 13%, var(--afx-surface)); color: var(--afx-danger); }
+.afx-dialog-text { flex: 1 1 auto; min-width: 0; padding-top: .3125em; }
+.afx-dialog-title { margin: 0; color: var(--afx-text); font: inherit; font-size: 1.0625em; font-weight: 600; line-height: 1.4; overflow-wrap: anywhere; }
+.afx-dialog-message { margin: .375em 0 0; color: var(--afx-muted); font-size: .9375em; line-height: 1.5; overflow-wrap: anywhere; white-space: pre-line; }
+.afx-dialog-message:only-child { margin-top: .125em; color: var(--afx-text); font-size: 1em; }
+.afx-dialog-footer { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .5em; padding: .875em 1.5em; border-top: 1px solid var(--afx-border); background: var(--afx-surface-subtle); }
+.afx-dialog-button { display: inline-flex; align-items: center; justify-content: center; min-height: 2.375em; margin: 0; padding: .5em 1.125em; border: 1px solid var(--afx-border-strong); border-radius: var(--afx-radius); outline: 0; background: var(--afx-surface); box-shadow: none; color: var(--afx-text); font: inherit; font-size: .875em; font-weight: 600; line-height: 1.25; cursor: pointer; appearance: none; transition: background-color .12s ease, border-color .12s ease, box-shadow .12s ease; }
+.afx-dialog-button:hover { background: var(--afx-surface-subtle); }
+.afx-dialog-button:focus-visible { border-color: var(--afx-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--afx-accent) 28%, transparent); }
+.afx-dialog-confirm { border-color: var(--afx-accent); background: var(--afx-accent); color: var(--afx-surface); }
+.afx-dialog-confirm:hover { border-color: color-mix(in srgb, var(--afx-accent) 85%, #000); background: color-mix(in srgb, var(--afx-accent) 85%, #000); }
+.afx-dialog-danger .afx-dialog-confirm { border-color: var(--afx-danger); background: var(--afx-danger); }
+.afx-dialog-danger .afx-dialog-confirm:hover { border-color: color-mix(in srgb, var(--afx-danger) 85%, #000); background: color-mix(in srgb, var(--afx-danger) 85%, #000); }
+.afx-dialog-danger .afx-dialog-confirm:focus-visible { box-shadow: 0 0 0 3px color-mix(in srgb, var(--afx-danger) 30%, transparent); }
+.afx-dialog[open] { animation: afx-dialog-in .18s cubic-bezier(.2, .9, .3, 1.15); }
+.afx-dialog[open]::backdrop { animation: afx-drawer-fade .18s ease; }
+.afx-dialog.afx-dialog-closing { animation: afx-dialog-out .12s ease-in forwards; }
+.afx-dialog.afx-dialog-closing::backdrop { animation: afx-drawer-fade .12s ease-in reverse forwards; }
+@keyframes afx-dialog-in { from { opacity: 0; transform: translateY(.5rem) scale(.96); } }
+@keyframes afx-dialog-out { to { opacity: 0; transform: scale(.97); } }
+@media (max-width: 30em) {
+    .afx-dialog-footer { flex-direction: column-reverse; }
+    .afx-dialog-button { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .afx-dialog, .afx-dialog::backdrop, .afx-dialog.afx-dialog-closing, .afx-dialog.afx-dialog-closing::backdrop { animation: none !important; }
+}
+@media (forced-colors: active) {
+    .afx-dialog { border-color: CanvasText; }
+    .afx-dialog-button:focus-visible { outline: 2px solid Highlight; outline-offset: 2px; }
 }
 
 @keyframes afx-pop { from { opacity: 0; transform: translateY(-4px); } }

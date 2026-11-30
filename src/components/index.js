@@ -16,6 +16,7 @@ import { BadgeLabel, formatBadgeCount } from './badge-label/badge-label.js';
 import { Drawer } from './drawer/drawer.js';
 import { DropdownButton, formatUrl } from './dropdown-button/dropdown-button.js';
 export { toast } from './toast/toast.js';
+export { dialog } from './dialog/dialog.js';
 
 export { Field, Messages, fieldTemplate } from './shared/field.js';
 export { InputField, inputTemplate, inputAttributes } from './shared/input-field.js';

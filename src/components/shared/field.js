@@ -39,7 +39,9 @@ export const Messages = {
     ShowDetails: 'Show details',
     DetailFailed: 'The details could not be loaded.',
     MoreActions: 'More actions',
-    Actions: 'Actions'
+    Actions: 'Actions',
+    Confirm: 'OK',
+    Cancel: 'Cancel'
 };
 
 export const message = (entry, ...values) => typeof entry === 'function' ? entry(...values) : entry;
