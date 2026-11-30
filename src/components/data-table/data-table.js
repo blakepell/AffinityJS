@@ -47,6 +47,7 @@ function compare(left, right) {
  *   as its `items`. Its `Data` is the row's item, so `Url: '/players/{Id}'` links to that row.
  *   Choosing an entry raises `OnRowAction`; it does not click the row. `ActionsPosition="start"`
  *   puts the column first instead, with the menu opening from the button's start edge.
+ *   `ActionsLabel` and `ActionsVariant` set each row's button text and look.
  *
  * Only the rows of the current page exist in the document. Replace `Items` with a new
  * array to show new data, or call `Refresh()` after changing it in place.
@@ -57,7 +58,8 @@ export class DataTable extends Component {
         PageSize: { Type: Number, Validate: value => Number.isInteger(value) && value > 0 },
         Debounce: { Type: Number, Validate: value => Number.isInteger(value) && value >= 0 },
         RowProcessor: { Type: Function }, Actions: { Type: Array },
-        ActionsPosition: { Type: String, Validate: value => value === 'start' || value === 'end' }
+        ActionsPosition: { Type: String, Validate: value => value === 'start' || value === 'end' },
+        ActionsVariant: { Type: String, Validate: value => ['default', 'primary', 'subtle'].includes(value) }
     };
 
     Items = [];
@@ -93,6 +95,8 @@ export class DataTable extends Component {
     ActionsLabel = '';
     /** Where the actions column goes: 'end' (the last column) or 'start' (the first, before any expander). */
     ActionsPosition = 'end';
+    /** The look of each row's actions button: 'subtle' (no border until hovered), 'default' or 'primary'. */
+    ActionsVariant = 'subtle';
 
     /** Raised with `{ Row, Item, Index }` when a row is clicked. */
     OnRowClick = new Event();
@@ -148,7 +152,7 @@ export class DataTable extends Component {
                 <tbody x-for="row of Rows" x-key="row.Key" class="{{row.IsExpanded ? 'afx-table-expanded' : ''}}">
                     <tr class="afx-table-row" @click="_RowClick(row)">
                         <td class="afx-table-actions afx-table-actions-start" x-if="HasActions && ActionsAtStart" @click="_StopRowClick($event)">
-                            <dropdown-button items="{{Actions}}" data="{{row.Item}}" label="{{ActionsLabel}}" variant="subtle" align="start"
+                            <dropdown-button items="{{Actions}}" data="{{row.Item}}" label="{{ActionsLabel}}" variant="{{ActionsVariant}}" align="start"
                                 @item-click="_RowAction(row, $args)"></dropdown-button>
                         </td>
                         <td class="afx-table-expander" x-if="IsExpandable">
@@ -158,7 +162,7 @@ export class DataTable extends Component {
                         </td>
                         <td x-for="cell of row.Cells" x-key="cell.Key" @click="_CellClick(row, cell)"><span class="afx-table-icon" x-if="cell.Icon" style="{{cell.Icon}}" aria-hidden="true"></span>{{cell.Text}}</td>
                         <td class="afx-table-actions" x-if="HasActions && !ActionsAtStart" @click="_StopRowClick($event)">
-                            <dropdown-button items="{{Actions}}" data="{{row.Item}}" label="{{ActionsLabel}}" variant="subtle" align="end"
+                            <dropdown-button items="{{Actions}}" data="{{row.Item}}" label="{{ActionsLabel}}" variant="{{ActionsVariant}}" align="end"
                                 @item-click="_RowAction(row, $args)"></dropdown-button>
                         </td>
                     </tr>

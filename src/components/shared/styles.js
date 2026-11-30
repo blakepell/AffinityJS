@@ -274,6 +274,10 @@ export const ComponentStyles = `
 .afx .afx-table-grid .afx-table-actions { width: 1%; padding-block: .1875em; padding-inline: .25em .5em; text-align: end; vertical-align: middle; white-space: nowrap; }
 .afx .afx-table-grid th.afx-table-actions { padding: 0; }
 .afx .afx-table-grid td.afx-table-actions-start { padding-inline: .5em .25em; text-align: start; }
+.afx .afx-table-grid td.afx-table-actions { padding-block: 0; }
+/* A row's menu button is compact, so the row is no taller than its text. */
+.afx .afx-table-actions .afx-menu-button { gap: .375em; min-height: 0; padding: .1875em .4375em .1875em .625em; font-size: .8125em; line-height: 1.4; }
+.afx .afx-table-actions .afx-menu-icon-only { width: 1.75em; height: 1.75em; padding: 0; font-size: 1em; }
 .afx .afx-table-actions-title { display: block; padding: .75em 1.09375em; color: var(--afx-muted); font-size: .8em; font-weight: 600; letter-spacing: .04em; line-height: 1.4; text-transform: uppercase; }
 
 /* Dropdown button: a button with a chevron, and a menu of links and commands in the top layer. */

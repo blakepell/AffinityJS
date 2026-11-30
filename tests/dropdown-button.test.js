@@ -210,3 +210,16 @@ test('a data table puts its actions column first when ActionsPosition is start',
     assert.ok(query('td.afx-table-actions dropdown-button'));
     assert.equal(errors.length, 0);
 });
+
+test('a data table passes ActionsLabel and ActionsVariant to each row menu', async () => {
+    class Table extends App {
+        People = [{ Id: 1, Name: 'Ada' }];
+        Actions = [{ Text: 'Edit', Command: 'edit' }];
+    }
+    const { query, errors } = mount(`<data-table items="{{People}}" columns="{{['Name']}}" actions="{{Actions}}" actions-label="Actions" actions-variant="default"></data-table>`, Table);
+    await settle();
+    const button = query('td.afx-table-actions .afx-menu-button');
+    assert.ok(button.classList.contains('afx-menu-default'));
+    assert.equal(query('td.afx-table-actions .afx-menu-label').textContent, 'Actions');
+    assert.equal(errors.length, 0);
+});
