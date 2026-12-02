@@ -41,7 +41,10 @@ export const Messages = {
     MoreActions: 'More actions',
     Actions: 'Actions',
     Confirm: 'OK',
-    Cancel: 'Cancel'
+    Cancel: 'Cancel',
+    RangeStart: 'Start date',
+    RangeEnd: 'End date',
+    RangeOrder: 'The end date must be on or after the start date.'
 };
 
 export const message = (entry, ...values) => typeof entry === 'function' ? entry(...values) : entry;

@@ -21,7 +21,7 @@ html[data-theme=dark] .person-row{background:#101828;border-color:#ffffff1a}
 data-table{display:block;margin:12px 0 18px}
 
 /* Keep date fields spaced like the other gallery form controls. */
-date-picker { display: block; margin: 0 0 18px; }
+date-picker, date-range { display: block; margin: 0 0 18px; }
 
 /* The studio stretches the frame over the window for a modal; hide the reflowed page so only the drawer and its backdrop show. */
 html[data-overlay] body{visibility:hidden}

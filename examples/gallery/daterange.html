@@ -1,0 +1,23 @@
+<section id="app" x-cloak>
+    <form novalidate @submit.prevent="Submit($event.target)">
+        <date-range label="Credit date range" is-required start-name="StartDate" end-name="EndDate"
+            hint="Type MM/DD/YYYY in either box or choose from its calendar. The end date may not come before the start date."
+            x-model="Credit" @value-committed="Committed($args)"></date-range>
+        <div class="columns">
+            <date-range label="Within 2026" min="2026-01-01" max="2026-12-31" x-model="Bounded"></date-range>
+            <date-range label="Separate fields" start="{{StartDate}}" end="{{EndDate}}" separator="through"
+                @value-changed="SetRange($args)"></date-range>
+        </div>
+        <div class="columns">
+            <date-range label="Read-only range" value="{{Fixed}}" is-read-only></date-range>
+            <date-range label="Disabled range" value="{{Fixed}}" is-enabled="false"></date-range>
+        </div>
+        <div class="toolbar">
+            <button type="submit">Submit form</button>
+            <button type="button" @click="FiscalYear()">This fiscal year</button>
+            <button type="button" @click="Reset()">Reset from parent</button>
+        </div>
+    </form>
+    <p role="status">{{Status}}</p>
+    <pre>{{JSON.stringify({ Credit, Bounded, StartDate, EndDate }, null, 2)}}</pre>
+</section>

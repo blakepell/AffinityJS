@@ -213,6 +213,19 @@ export const ComponentStyles = `
 .afx .afx-calendar-selected, .afx .afx-calendar-selected:hover { background: var(--afx-accent); color: var(--afx-surface); font-weight: 600; }
 .afx .afx-calendar-periods { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .375em; }
 .afx .afx-calendar-periods .afx-calendar-cell { height: 4.5em; }
+
+/* Date range: two date pickers joined by a separator, square where the three meet. Each picker keeps its
+   label for assistive technology only, and the range shows one message for both. */
+.afx .afx-range { position: relative; display: flex; align-items: stretch; }
+/* A page's own spacing for date pickers (date-picker { margin-bottom }) must not reach the two inside a range. */
+.afx .afx-range > .afx { flex: 1 1 0; margin: 0; }
+.afx .afx-range .afx-head { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.afx .afx-range .afx-error, .afx .afx-range .afx-hint { display: none; }
+.afx .afx-range-start .afx-box { border-start-end-radius: 0; border-end-end-radius: 0; }
+.afx .afx-range-end .afx-box { border-start-start-radius: 0; border-end-start-radius: 0; }
+.afx .afx-range .afx-box:focus-within { position: relative; z-index: 1; }
+.afx .afx-range-separator { display: grid; flex: none; place-items: center; padding: 0 .875em; border-block: 1px solid var(--afx-border); background: var(--afx-surface-subtle); color: var(--afx-muted); font-size: .75em; font-weight: 600; letter-spacing: .06em; line-height: 1; text-transform: uppercase; user-select: none; transition: border-color .15s; }
+.afx .afx-invalid .afx-range-separator { border-color: var(--afx-danger); }
 .afx .afx-calendar-foot { display: flex; justify-content: center; padding: .5em; border-top: 1px solid var(--afx-border); }
 .afx .afx-calendar-title:focus-visible, .afx .afx-calendar-nav:focus-visible, .afx .afx-calendar-cell:focus-visible, .afx .afx-date-toggle:focus-visible { outline: 2px solid var(--afx-accent); outline-offset: -2px; }
 .afx .afx-calendar-live { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

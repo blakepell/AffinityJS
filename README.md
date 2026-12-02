@@ -363,6 +363,7 @@ Importing `affinity.js` registers these form controls and display components. Th
 | `<number-box>` | `NumberBox` | Number, or `null` when empty |
 | `<currency-box>` | `CurrencyBox` | Number of US dollars, or `null` when empty |
 | `<date-picker>` | `DatePicker` | Date-only ISO string (`YYYY-MM-DD`), or `null` when empty or invalid |
+| `<date-range>` | `DateRange` | `{ Start, End }`, each a date-only ISO string or `null` |
 | `<time-picker>` | `TimePicker` | Time-only string (`HH:mm`), or `null` when empty or invalid |
 | `<masked-text-box>` | `MaskedTextBox` | String of the characters entered, or the formatted text |
 | `<search-box>` | `SearchBox` | String typed so far |
@@ -458,6 +459,31 @@ Click the heading to switch from days to months, then years. Previous / next ani
 `ValueChanged` raises `{ Value }` as text changes or a date is selected; `x-model` listens to it. `ValueCommitted` raises `{ Value }` when a changed edit is committed on blur / Enter, or a calendar selection is made. `Open()`, `Close(focus = false)`, `Focus()`, `Clear()` and `Commit()` are also available through `App.GetInstance(element)`.
 
 The Components → Date picker example demonstrates required, bounded, optional, read-only and disabled dates, parent updates, events and form submission.
+
+### Date range
+
+```html
+<date-range label="Credit date range" is-required x-model="Range"></date-range>
+```
+
+A start date and an end date entered as one field, for the date range of a report or a search: two date pickers joined by a separator, with square corners where the three parts meet. Initialize `Range` to `{ Start: '2026-07-01', End: '2026-11-30' }`; either date may be `null`. Each half is a `<date-picker>`, so typing, the calendar and its keyboard work as described above.
+
+When the page keeps the two dates in separate fields, bind `start` and `end` and handle `ValueChanged`, which raises `{ Value, Start, End }`:
+
+```html
+<date-range label="Credit date range" start="{{StartDate}}" end="{{EndDate}}"
+    start-name="StartDate" end-name="EndDate" @value-changed="SetRange($args)"></date-range>
+```
+
+```js
+SetRange(args) { this.StartDate = args.Start; this.EndDate = args.End; }
+```
+
+`start-name` and `end-name` post the two ISO dates with a form. `min` and `max` are inclusive and apply to both dates, and `is-required` requires both. The end date may not come before the start date. One message is shown for the range, naming the date it is about (`Start date: This field is required.`), once focus has left both dates or `Validate()` is called. `separator` replaces the text between the dates (`to`); `start-placeholder`, `end-placeholder`, `show-clear`, `is-read-only` and `is-enabled` are passed to both pickers. The words `Start date` and `End date` and the order message are `Messages.RangeStart`, `Messages.RangeEnd` and `Messages.RangeOrder`.
+
+`ValueCommitted` raises `{ Value, Start, End }` when a changed date is committed. `Focus()` focuses the date that needs attention, `Clear()` empties both, and `StartPicker` / `EndPicker` are the two `DatePicker` instances.
+
+The Components → Date range example demonstrates a required range, limits, separate fields, read-only and disabled ranges, parent updates and form submission.
 
 ### Time picker
 
@@ -907,7 +933,7 @@ This is how web component libraries treat native events, and it removes the need
 Built-in checks cover `is-required`, text length, number range, valid dates and date limits, and a partly filled mask. A message appears below the control after the user leaves it, not while they are still typing. `error` shows a caller's message immediately and takes precedence.
 
 ```javascript
-const boxes = [...form.querySelectorAll('text-box, number-box, currency-box, date-picker, masked-text-box, multi-select, multi-column-combo-box')].map(App.GetInstance);
+const boxes = [...form.querySelectorAll('text-box, number-box, currency-box, date-picker, date-range, masked-text-box, multi-select, multi-column-combo-box')].map(App.GetInstance);
 const valid = boxes.map(box => box.Validate()).every(Boolean);   // show all messages, then decide
 ```
 
