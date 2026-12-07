@@ -17,13 +17,14 @@ import { BadgeLabel, formatBadgeCount } from './badge-label/badge-label.js';
 import { Drawer } from './drawer/drawer.js';
 import { DropdownButton, formatUrl } from './dropdown-button/dropdown-button.js';
 import { SettingsItem, SettingsRow, SettingsGroup } from './settings-item/settings-item.js';
+import { Shield } from './shield/shield.js';
 export { toast } from './toast/toast.js';
 export { dialog } from './dialog/dialog.js';
 
 export { Field, Messages, fieldTemplate } from './shared/field.js';
 export { InputField, inputTemplate, inputAttributes } from './shared/input-field.js';
 export { ComponentStyles } from './shared/styles.js';
-export { TextBox, NumberBox, CurrencyBox, DatePicker, DateRange, TimePicker, MaskedTextBox, Masks, SearchBox, MultiSelect, MultiColumnComboBox, Gravatar, gravatarHash, DataTable, BadgeLabel, formatBadgeCount, Drawer, DropdownButton, formatUrl, SettingsItem, SettingsRow, SettingsGroup };
+export { TextBox, NumberBox, CurrencyBox, DatePicker, DateRange, TimePicker, MaskedTextBox, Masks, SearchBox, MultiSelect, MultiColumnComboBox, Gravatar, gravatarHash, DataTable, BadgeLabel, formatBadgeCount, Drawer, DropdownButton, formatUrl, SettingsItem, SettingsRow, SettingsGroup, Shield };
 
 App.RegisterComponent('text-box', TextBox);
 App.RegisterComponent('number-box', NumberBox);
@@ -44,3 +45,4 @@ App.RegisterComponent('dropdown-button', DropdownButton);
 App.RegisterComponent('settings-item', SettingsItem);
 App.RegisterComponent('settings-row', SettingsRow);
 App.RegisterComponent('settings-group', SettingsGroup);
+App.RegisterComponent('shield-badge', Shield);

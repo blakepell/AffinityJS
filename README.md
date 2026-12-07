@@ -372,6 +372,7 @@ Importing `affinity.js` registers these form controls and display components. Th
 | `<data-table>` | `DataTable` | None (displays an array) |
 | `<pill-control>` | `Pill` | None (display only) |
 | `<badge-label>` | `BadgeLabel` | None (display only) |
+| `<shield-badge>` | `Shield` | None (display only) |
 | `<drawer-panel>` | `Drawer` | Boolean, whether it is open |
 | `<dropdown-button>` | `DropdownButton` | None (a menu of actions) |
 | `<settings-item>` | `SettingsItem` | Boolean, whether an expandable item is open |
@@ -540,6 +541,16 @@ A magnifier, a watermark while empty, and a clear button once there is text. `Va
 ```
 
 `Text` is the label. `Count` is the number in the badge, formatted with commas and no decimals (`12850` shows `12,850`; fractions are dropped, not rounded). The badge is hidden while `Count` is `null` or `0`; add `show-zero` to show a zero. `BadgeColor` sets the badge background with any CSS colour or theme variable; blank uses `--afx-badge-background` (red), and the number is drawn in `--afx-badge-foreground` (white). `BadgePosition` is `top-right` (default), raised over the top-right corner of the text like a phone notification badge, or `right`, vertically centred after the text. The badge takes its own width, so it does not overlap the content beside it. `BadgeLabel` and `formatBadgeCount(number)` are exported from `affinity.js`.
+
+### Shield
+
+```html
+<shield-badge label="build" value="passing" value-background="#16a34a"></shield-badge>
+<shield-badge label="version">v{{Version}}</shield-badge>
+<shield-badge label="license" value="MIT" label-background="#1f2937" value-background="#eab308" value-foreground="#111" corner-radius="8"></shield-badge>
+```
+
+A GitHub-style badge: a label on the left joined to a value on the right, ported from the Mosaic WPF `Shield`. `Label` and `Value` are text. Markup between the tags (an icon, a link, bound text) is [slotted](#slots) into the right side in place of `Value`. `LabelBackground` and `LabelForeground` colour the left side, `ValueBackground` and `ValueForeground` the right, with any CSS colour or theme variable; blank uses `--afx-shield-label-background` (`#555`), `--afx-shield-label-foreground` (white), `--afx-shield-value-background` (CornflowerBlue, `#6495ed`) and `--afx-shield-value-foreground` (white). `CornerRadius` (pixels, default `2`) rounds only the four outer corners; the join stays square. With no label, the value is shown alone and rounded all round. `Shield` is exported from `affinity.js`.
 
 ### Gravatar
 

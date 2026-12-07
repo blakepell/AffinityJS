@@ -1,0 +1,50 @@
+<section id="app" x-cloak>
+    <h3>Defaults and presets</h3>
+    <div class="actions shields">
+        <shield-badge label="Mosaic.UI.Wpf" value="1.4.2"></shield-badge>
+        <shield-badge label="build" value="passing" value-background="#16a34a"></shield-badge>
+        <shield-badge label="tests" value="3 failing" value-background="#dc2626"></shield-badge>
+        <shield-badge label="coverage" value="78%" value-background="#eab308" value-foreground="#111"></shield-badge>
+        <shield-badge label="license" value="MIT" label-background="#1f2937" value-background="#6d28d9"></shield-badge>
+        <shield-badge value="no label"></shield-badge>
+    </div>
+
+    <h3>Content in the value side</h3>
+    <div class="actions shields">
+        <shield-badge label="version">v{{Version}}</shield-badge>
+        <shield-badge label="docs" value-background="#0e7490"><a href="#" @click.prevent="Clicks++">read them ({{Clicks}})</a></shield-badge>
+        <shield-badge label="status" value-background="{{Online ? '#16a34a' : '#6b7280'}}">
+            <svg viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="4" fill="currentColor"/></svg>&nbsp;{{Online ? 'online' : 'offline'}}
+        </shield-badge>
+        <button @click="Online = !Online">Toggle status</button>
+        <button @click="Bump()">Bump version</button>
+    </div>
+
+    <h3>Corner radius</h3>
+    <div class="actions shields">
+        <shield-badge label="radius" value="0" corner-radius="0"></shield-badge>
+        <shield-badge label="radius" value="2 (default)"></shield-badge>
+        <shield-badge label="radius" value="6" corner-radius="6"></shield-badge>
+        <shield-badge label="radius" value="999" corner-radius="999"></shield-badge>
+    </div>
+
+    <div class="columns">
+        <text-box label="Label" x-model="Label"></text-box>
+        <text-box label="Value" x-model="Value"></text-box>
+        <number-box label="Corner radius" hint="Pixels. Only the outer corners round." x-model="CornerRadius"></number-box>
+    </div>
+    <div class="columns">
+        <label>Label background <input type="color" x-model="LabelBackground"></label>
+        <label>Label text <input type="color" x-model="LabelForeground"></label>
+        <label>Value background <input type="color" x-model="ValueBackground"></label>
+        <label>Value text <input type="color" x-model="ValueForeground"></label>
+    </div>
+    <div class="result">
+        <span class="caption">LIVE SHIELD</span>
+        <p><shield-badge label="{{Label}}" value="{{Value}}" label-background="{{LabelBackground}}" label-foreground="{{LabelForeground}}" value-background="{{ValueBackground}}" value-foreground="{{ValueForeground}}" corner-radius="{{CornerRadius ?? 0}}"></shield-badge></p>
+        <code>{{Markup}}</code>
+    </div>
+    <div class="actions">
+        <button @click="ResetColours()">Reset colours</button>
+    </div>
+</section>

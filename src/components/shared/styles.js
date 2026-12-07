@@ -34,6 +34,10 @@ export const ComponentStyles = `
     --afx-pill-debug-background: #e2e8f0;
     --afx-badge-background: #dc2626;
     --afx-badge-foreground: #fff;
+    --afx-shield-label-background: #555;
+    --afx-shield-label-foreground: #fff;
+    --afx-shield-value-background: #6495ed;
+    --afx-shield-value-foreground: #fff;
     --afx-popup-z: 1000;
 }
 @supports (color: light-dark(#000, #fff)) {
@@ -78,6 +82,17 @@ export const ComponentStyles = `
 .afx-badge { box-sizing: border-box; flex: none; min-width: 1.6em; height: 1.6em; margin-inline-start: .15em; padding: 0 .45em; border-radius: 999px; color: var(--afx-badge-foreground); font-size: .7em; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.6em; text-align: center; white-space: nowrap; transform: translateY(-45%); }
 .afx-badge-right .afx-badge { margin-inline-start: .5em; transform: none; }
 @media (forced-colors: active) { .afx-badge { border: 1px solid CanvasText; } }
+
+/* Shield: a grey label joined to a coloured value, rounded only on its outer corners. */
+.afx-shield { display: inline-flex; align-items: stretch; max-width: 100%; font-size: .8125em; line-height: 1.4; vertical-align: middle; white-space: nowrap; }
+.afx-shield-label, .afx-shield-value { display: inline-flex; align-items: center; min-width: 0; padding: 2px 6px; }
+.afx-shield-label { border-start-start-radius: var(--afx-shield-radius); border-end-start-radius: var(--afx-shield-radius); }
+.afx-shield-value { border-start-end-radius: var(--afx-shield-radius); border-end-end-radius: var(--afx-shield-radius); }
+.afx-shield-label:empty { display: none; }
+.afx-shield-label:empty + .afx-shield-value { border-radius: var(--afx-shield-radius); }
+.afx-shield-value img, .afx-shield-value svg { height: 1em; width: auto; }
+.afx-shield-value a { color: inherit; }
+@media (forced-colors: active) { .afx-shield { outline: 1px solid CanvasText; } }
 
 .afx { display: block; min-width: 0; color: var(--afx-text); text-align: start; }
 .afx *, .afx *::before, .afx *::after { box-sizing: border-box; }

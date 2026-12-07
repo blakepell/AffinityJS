@@ -32,6 +32,36 @@ test('pill presets, escaped text and independent colour overrides update', async
     assert.equal(pill.textContent, 'Updated');
     assert.deepEqual(errors, []);
 });
+test('shield-badge defaults its colours, escapes text, follows overrides and slots content in place of the value', async () => {
+    class Demo extends App { Label = '<b>build</b>'; Value = 'passing'; ValueBackground = ''; LabelForeground = ''; Radius = 2; Version = '1.0'; }
+    const { app, query, errors } = mount('<shield-badge label="{{Label}}" value="{{Value}}" value-background="{{ValueBackground}}" label-foreground="{{LabelForeground}}" corner-radius="{{Radius}}"></shield-badge><shield-badge id="slotted" label="version">v{{Version}}</shield-badge>', Demo);
+    const label = query('.afx-shield-label');
+    const value = query('.afx-shield-value');
+    assert.equal(label.textContent, '<b>build</b>');
+    assert.equal(label.querySelector('b'), null);
+    assert.equal(value.textContent, 'passing');
+    assert.equal(label.style.backgroundColor, 'var(--afx-shield-label-background)');
+    assert.equal(label.style.color, 'var(--afx-shield-label-foreground)');
+    assert.equal(value.style.backgroundColor, 'var(--afx-shield-value-background)');
+    assert.equal(value.style.color, 'var(--afx-shield-value-foreground)');
+    assert.equal(query('.afx-shield').style.getPropertyValue('--afx-shield-radius'), '2px');
+    app.ValueBackground = '#16a34a';
+    app.LabelForeground = 'yellow';
+    app.Radius = 8;
+    app.Value = 'failing';
+    await settle();
+    assert.equal(value.style.backgroundColor, '#16a34a');
+    assert.equal(label.style.color, 'yellow');
+    assert.equal(value.textContent, 'failing');
+    assert.equal(query('.afx-shield').style.getPropertyValue('--afx-shield-radius'), '8px');
+    const slotted = query('#slotted .afx-shield-value');
+    assert.equal(slotted.textContent.trim(), 'v1.0');
+    app.Version = '1.1';
+    await settle();
+    assert.equal(slotted.textContent.trim(), 'v1.1');
+    assert.deepEqual(errors, []);
+});
+
 test('badge-label formats its count, hides zero and empty counts, and follows colour and position', async () => {
     class Demo extends App { Text = '<b>Inbox</b>'; Count = 1234567.89; BadgeColor = ''; BadgePosition = 'top-right'; ShowZero = false; }
     const { app, query, errors } = mount('<badge-label text="{{Text}}" count="{{Count}}" badge-color="{{BadgeColor}}" badge-position="{{BadgePosition}}" show-zero="{{ShowZero}}"></badge-label>', Demo);
