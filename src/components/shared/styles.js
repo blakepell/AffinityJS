@@ -240,6 +240,11 @@ export const ComponentStyles = `
 .afx .afx-table { display: flex; flex-direction: column; gap: .75em; min-width: 0; }
 .afx .afx-table-tools { display: flex; align-items: center; gap: .75em; }
 .afx .afx-table-filter { flex: 1 1 auto; max-width: 24em; margin: 0; }
+.afx .afx-table-steps { display: flex; gap: .25em; margin-inline-start: auto; }
+.afx .afx-table-step { display: inline-grid; place-items: center; min-width: 2.25em; height: 2.25em; margin: 0; padding: 0 .5em; border: 1px solid var(--afx-border); border-radius: var(--afx-radius); background: var(--afx-surface); box-shadow: none; color: var(--afx-text); font: inherit; font-size: .875em; line-height: 1; cursor: pointer; }
+.afx .afx-table-step:hover { border-color: var(--afx-border-strong); background: var(--afx-surface-subtle); }
+.afx .afx-table-step:focus-visible { outline: 2px solid var(--afx-accent); outline-offset: 1px; }
+.afx .afx-table-step:disabled { border-color: var(--afx-border); background: var(--afx-surface); color: var(--afx-muted); opacity: .5; cursor: default; }
 .afx .afx-table-scroll { overflow-x: auto; border: 1px solid var(--afx-border); border-radius: calc(var(--afx-radius) + 2px); background: var(--afx-surface); }
 .afx .afx-table-grid { width: 100%; margin: 0; border: 0; border-collapse: collapse; border-spacing: 0; color: var(--afx-text); font: inherit; font-size: .9375em; line-height: 1.4; text-align: start; }
 .afx .afx-table-caption { caption-side: top; padding: .625em .875em; border-bottom: 1px solid var(--afx-border); color: var(--afx-text); font-weight: 600; text-align: start; }

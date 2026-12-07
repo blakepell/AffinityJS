@@ -35,6 +35,8 @@ export const Messages = {
     PreviousPage: 'Previous page',
     NextPage: 'Next page',
     LastPage: 'Last page',
+    Previous: 'Previous',
+    Next: 'Next',
     PageNumber: page => `Page ${page}`,
     ShowDetails: 'Show details',
     DetailFailed: 'The details could not be loaded.',

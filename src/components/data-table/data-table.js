@@ -147,9 +147,13 @@ export class DataTable extends Component {
 
     Template = `
     <div class="afx-table {{TableClass}}" aria-busy="{{Loading}}">
-        <div class="afx-table-tools" x-if="ShowFilter">
-            <search-box class="afx-table-filter" watermark="{{FilterPlaceholder || Messages.Filter}}" debounce="{{Debounce}}"
+        <div class="afx-table-tools" x-if="ShowFilter || TotalCount > 0">
+            <search-box class="afx-table-filter" x-if="ShowFilter" watermark="{{FilterPlaceholder || Messages.Filter}}" debounce="{{Debounce}}"
                 @searched="_Filter($args.Value)"></search-box>
+            <div class="afx-table-steps" x-if="TotalCount > 0">
+                <button type="button" class="afx-table-step" aria-label="{{Messages.Previous}}" title="{{Messages.PreviousPage}}" disabled="{{Page <= 1}}" @click="GoToPage(Page - 1)">&lt;</button>
+                <button type="button" class="afx-table-step" aria-label="{{Messages.Next}}" title="{{Messages.NextPage}}" disabled="{{Page >= PageCount}}" @click="GoToPage(Page + 1)">&gt;</button>
+            </div>
         </div>
         <div class="afx-table-scroll" x-if="TotalCount > 0">
             <table class="afx-table-grid">
