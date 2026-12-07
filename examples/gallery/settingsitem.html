@@ -1,0 +1,76 @@
+<section id="app" x-cloak>
+    <settings-group label="Appearance">
+        <settings-item label="Dark mode" description="Use a dark colour scheme across the app.">
+            <svg slot="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+            <input type="checkbox" class="switch" slot="control" x-model="Dark">
+        </settings-item>
+        <settings-item label="Text size" description="How large text is on every page.">
+            <svg slot="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18 9 6l5 12M5.8 14h6.4M15 18l3-7 3 7M15.9 16h4.2"/></svg>
+            <select slot="control" x-model="TextSize"><option>Small</option><option>Medium</option><option>Large</option></select>
+        </settings-item>
+        <settings-item label="No icon, no description">
+            <button slot="control" @click="Reset()">Reset</button>
+        </settings-item>
+        <settings-item label="Sign-in email" description="Where we send sign-in links." icon="/examples/images/email-96.png">
+            <span slot="control">{{Email}}</span>
+            <p slot="footer" x-show="ShowFooter">We never share this address. <a href="#" @click.prevent="ShowFooter = false">Hide this note</a></p>
+        </settings-item>
+    </settings-group>
+
+    <settings-group label="Notifications">
+        <settings-item label="Notifications" description="Choose which alerts you receive." x-model="NotificationsOpen" expandable @value-changed="Log('Notifications ' + ($args.Value ? 'opened' : 'closed'))">
+            <svg slot="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20a2 2 0 0 0 4 0"/></svg>
+            <span slot="control" class="summary">{{EnabledCount}} of 3 enabled</span>
+            <settings-row label="Email alerts" description="Sent to your primary address.">
+                <input type="checkbox" class="switch" slot="control" x-model="EmailAlerts">
+            </settings-row>
+            <settings-row label="Desktop banners">
+                <input type="checkbox" class="switch" slot="control" x-model="Banners">
+            </settings-row>
+            <settings-row label="Quiet hours" description="No banners between these times.">
+                <input type="checkbox" class="switch" slot="control" x-model="Quiet">
+                <time-picker label="Quiet from" x-show="Quiet" x-model="QuietFrom"></time-picker>
+            </settings-row>
+        </settings-item>
+
+        <settings-item label="Location services" description="The switch turns every app on or off; open the group to choose apps." expandable>
+            <svg slot="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
+            <input type="checkbox" class="switch" slot="control" x-model="Location">
+            <settings-row label="{{app}}" x-for="app of Apps" x-key="app">
+                <input type="checkbox" class="switch" slot="control" checked disabled="{{!Location}}">
+            </settings-row>
+        </settings-item>
+
+        <settings-item label="Calendar sync" description="Locked: Expanding cancels every attempt to open it." icon="/examples/images/date-96.png" expandable @expanding="Refuse($args)">
+            <settings-row label="Never shown"></settings-row>
+        </settings-item>
+    </settings-group>
+
+    <settings-group label="Privacy (accordion: one open at a time)" accordion>
+        <settings-item label="Camera" expandable>
+            <settings-row label="Let apps use the camera"><input type="checkbox" class="switch" slot="control" checked></settings-row>
+        </settings-item>
+        <settings-item label="Microphone" expandable>
+            <settings-row label="Let apps use the microphone"><input type="checkbox" class="switch" slot="control"></settings-row>
+            <settings-row label="Input volume"><input type="range" min="0" max="100" value="70" aria-label="Input volume"></settings-row>
+        </settings-item>
+        <settings-item label="Disabled" description="is-enabled=&quot;false&quot; dims it and stops it opening." expandable is-enabled="false">
+            <settings-row label="Never shown"></settings-row>
+        </settings-item>
+    </settings-group>
+
+    <h3>Narrow container (320px): the control moves under the label</h3>
+    <div class="narrow">
+        <settings-item label="Text size" description="How large text is on every page.">
+            <select slot="control" x-model="TextSize"><option>Small</option><option>Medium</option><option>Large</option></select>
+        </settings-item>
+    </div>
+
+    <div class="actions">
+        <button @click="NotificationsOpen = !NotificationsOpen">Toggle notifications from a field</button>
+    </div>
+    <div class="result">
+        <span class="caption">STATE</span>
+        <p>Dark: <strong>{{Dark}}</strong>. Text size: <strong>{{TextSize}}</strong>. Notifications open: <strong>{{NotificationsOpen}}</strong>. Last event: {{LastEvent || 'none yet'}}</p>
+    </div>
+</section>

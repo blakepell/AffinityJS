@@ -447,6 +447,97 @@ export const ComponentStyles = `
     .afx-drawer { border: 1px solid CanvasText; }
 }
 
+/* Settings items: a Windows 11 Settings style card with an icon, label, description and control,
+   optionally opening onto grouped rows. Every rule uses child combinators, so an item nested in
+   another item's body is never styled by its parent's state. */
+:where(:root) {
+    --afx-settings-background: var(--afx-surface);
+    --afx-settings-border: var(--afx-border);
+    --afx-settings-separator: color-mix(in srgb, var(--afx-border) 70%, transparent);
+    --afx-settings-hover-background: var(--afx-surface-subtle);
+    --afx-settings-nested-background: transparent;
+    --afx-settings-radius: var(--afx-radius);
+    --afx-settings-padding: .75em;
+    --afx-settings-gap: 4px;
+    --afx-settings-label-size: .875em;
+    --afx-settings-description-size: .8125em;
+    --afx-settings-duration: .2s;
+}
+:where(settings-item, settings-row, settings-group) { display: block; }
+:where(settings-item) + :where(settings-item) { margin-top: var(--afx-settings-gap); }
+.afx-settings-item, .afx-settings-row, .afx-settings-group { min-width: 0; color: var(--afx-text); text-align: start; }
+.afx-settings-item *, .afx-settings-row *, .afx-settings-group * { box-sizing: border-box; }
+.afx-settings-item { box-sizing: border-box; border: 1px solid var(--afx-settings-border); border-radius: var(--afx-settings-radius); background: var(--afx-settings-background); container-type: inline-size; }
+.afx-settings-row { container-type: inline-size; }
+
+/* Icon | label and description | control | chevron. Margins rather than a gap, so a missing icon or control leaves no space. */
+.afx-settings-line { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; grid-template-areas: "icon text control toggle"; align-items: center; }
+.afx-settings-header { padding: var(--afx-settings-padding); border-radius: inherit; }
+.afx-settings-icon { grid-area: icon; display: grid; place-items: center; width: var(--afx-settings-icon-size, 24px); height: var(--afx-settings-icon-size, 24px); margin-inline-end: .75em; overflow: hidden; }
+.afx-settings-icon:empty { display: none; }
+.afx-settings-icon > img, .afx-settings-icon > svg { display: block; width: 100%; height: 100%; object-fit: contain; }
+.afx-settings-text { grid-area: text; display: flex; flex-direction: column; min-width: 0; }
+.afx-settings-label { color: var(--afx-text); font-size: var(--afx-settings-label-size); font-weight: 600; line-height: 1.4; overflow-wrap: anywhere; }
+.afx-settings-description { color: var(--afx-muted); font-size: var(--afx-settings-description-size); line-height: 1.4; overflow-wrap: anywhere; }
+.afx-settings-description:empty { display: none; }
+.afx-settings-control { grid-area: control; display: flex; align-items: center; justify-content: flex-end; gap: .5em; min-width: 0; margin-inline-start: .75em; font-size: .875em; }
+.afx-settings-control:empty { display: none; }
+.afx-settings-disabled > .afx-settings-line > .afx-settings-icon, .afx-settings-disabled > .afx-settings-line > .afx-settings-text { opacity: .55; }
+
+/* Below 360px the control moves under the label. */
+@container (max-width: 360px) {
+    .afx-settings-line { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "icon text toggle" ". control ."; }
+    .afx-settings-control { justify-content: flex-start; margin-inline-start: 0; margin-top: .5em; }
+}
+
+/* Expandable: the whole header toggles, the chevron button carries the keyboard focus and the state. */
+.afx-settings-toggle { grid-area: toggle; display: inline-grid; place-items: center; width: 2em; height: 2em; margin: -.25em -.25em -.25em .5em; padding: 0; border: 0; border-radius: calc(var(--afx-radius) - 2px); outline: 0; background: transparent; box-shadow: none; color: var(--afx-muted); font: inherit; line-height: 1; cursor: inherit; appearance: none; }
+.afx-settings-toggle:hover { background: transparent; }
+.afx-settings-toggle:disabled { background: transparent; opacity: 1; cursor: inherit; }
+.afx-settings-toggle svg { width: 1em; height: 1em; transition: transform var(--afx-settings-duration) ease; }
+.afx-settings-open > .afx-settings-header > .afx-settings-toggle svg { transform: rotate(180deg); }
+.afx-settings-expandable:not(.afx-settings-disabled) > .afx-settings-header { cursor: pointer; }
+.afx-settings-expandable:not(.afx-settings-disabled) > .afx-settings-header:hover { background: var(--afx-settings-hover-background); }
+.afx-settings-header:has(> .afx-settings-toggle:focus-visible) { outline: 2px solid var(--afx-accent); outline-offset: -2px; }
+.afx-settings-open > .afx-settings-header,
+.afx-settings-item:has(> .afx-settings-footer > :not([hidden], [style*="display: none"])) > .afx-settings-header { border-end-start-radius: 0; border-end-end-radius: 0; }
+
+/* The body opens by animating its one grid row from 0fr to 1fr, so its height is never measured. */
+.afx-settings-body { display: grid; grid-template-rows: 0fr; border-top: 0 solid var(--afx-settings-separator); border-end-start-radius: inherit; border-end-end-radius: inherit; background: var(--afx-settings-nested-background); transition: grid-template-rows var(--afx-settings-duration) ease; }
+.afx-settings-open > .afx-settings-body { grid-template-rows: 1fr; border-top-width: 1px; }
+.afx-settings-item:has(> .afx-settings-footer > :not([hidden], [style*="display: none"])) > .afx-settings-body { border-end-start-radius: 0; border-end-end-radius: 0; }
+/* Clipped while closed and while opening; then visible, so a date picker's popup in a row can overflow it. */
+.afx-settings-body-inner { min-height: 0; overflow: hidden; visibility: hidden; transition: visibility 0s linear var(--afx-settings-duration); }
+.afx-settings-open > .afx-settings-body > .afx-settings-body-inner { overflow: visible; visibility: visible; transition-delay: 0s; animation: afx-settings-clip var(--afx-settings-duration); }
+@keyframes afx-settings-clip { from, to { overflow: hidden; } }
+
+/* Rows line up with the item's label: past the icon when there is one. */
+.afx-settings-body { --afx-settings-indent: calc(var(--afx-settings-padding) + var(--afx-settings-icon-size, 24px) + .75em); }
+.afx-settings-item:has(> .afx-settings-header > .afx-settings-icon:empty) > .afx-settings-body { --afx-settings-indent: var(--afx-settings-padding); }
+.afx-settings-body-inner > * + * { border-top: 1px solid var(--afx-settings-separator); }
+.afx-settings-body-inner > :not(settings-row) { margin: 0; padding: var(--afx-settings-padding) var(--afx-settings-padding) var(--afx-settings-padding) var(--afx-settings-indent); }
+.afx-settings-row { padding: var(--afx-settings-padding) var(--afx-settings-padding) var(--afx-settings-padding) var(--afx-settings-indent, var(--afx-settings-padding)); }
+.afx-settings-extra { margin-top: .5em; }
+.afx-settings-extra:empty { display: none; }
+
+/* Footer: full width under a separator, hidden when nothing visible is slotted in. */
+.afx-settings-footer { padding: var(--afx-settings-padding); border-top: 1px solid var(--afx-settings-separator); font-size: .875em; }
+.afx-settings-footer:not(:has(> :not([hidden], [style*="display: none"]))) { display: none; }
+
+/* Group: a heading over a stack of items. */
+.afx-settings-group-label { margin: 0 0 .5em; color: var(--afx-text); font-size: .875em; font-weight: 600; line-height: 1.4; }
+.afx-settings-group + .afx-settings-group, :where(settings-group) + :where(settings-group) { margin-top: 1.5em; }
+
+@media (prefers-reduced-motion: reduce) {
+    .afx-settings-body, .afx-settings-body-inner, .afx-settings-toggle svg { transition: none; }
+    .afx-settings-open > .afx-settings-body > .afx-settings-body-inner { animation: none; }
+}
+@media (forced-colors: active) {
+    .afx-settings-item { border-color: CanvasText; }
+    .afx-settings-open > .afx-settings-body, .afx-settings-body-inner > * + *, .afx-settings-footer { border-color: CanvasText; }
+    .afx-settings-header:has(> .afx-settings-toggle:focus-visible) { outline-color: Highlight; }
+}
+
 /* Confirmation dialog (dialog.confirm) */
 .afx-dialog { box-sizing: border-box; position: fixed; inset: 0; z-index: var(--afx-popup-z); width: min(var(--afx-dialog-width, 28rem), calc(100vw - 2rem)); height: fit-content; max-width: none; max-height: calc(100dvh - 2rem); margin: auto; padding: 0; overflow: auto; border: 1px solid var(--afx-border); border-radius: calc(var(--afx-radius) * 1.5); background: var(--afx-surface); box-shadow: var(--afx-shadow); color: var(--afx-text); font: inherit; text-align: start; }
 .afx-dialog *, .afx-dialog *::before, .afx-dialog *::after { box-sizing: border-box; }

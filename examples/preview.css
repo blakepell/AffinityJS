@@ -26,3 +26,16 @@ date-picker, date-range { display: block; margin: 0 0 18px; }
 /* The studio stretches the frame over the window for a modal; hide the reflowed page so only the drawer and its backdrop show. */
 html[data-overlay] body{visibility:hidden}
 html[data-overlay] dialog{visibility:visible}
+
+/* Settings item example: checkboxes drawn as switches, compact selects, and a narrow container. */
+input[type=checkbox].switch{appearance:none;position:relative;flex:none;width:40px;height:22px;margin:0;border-radius:999px;background:#c9c6d6;cursor:pointer;transition:background .15s}
+input[type=checkbox].switch::before{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:translate .15s}
+input[type=checkbox].switch:checked{background:var(--afx-accent)}
+input[type=checkbox].switch:checked::before{translate:18px 0}
+input[type=checkbox].switch:disabled{opacity:.45;cursor:default}
+html[data-theme=dark] input[type=checkbox].switch:not(:checked){background:#ffffff33}
+settings-group{margin-bottom:24px}
+.afx-settings-control select{width:auto;margin:0}
+.afx-settings-control .summary{color:#72798e}
+.afx-settings-row time-picker{max-width:14rem;margin:0}
+.narrow{width:320px;max-width:100%}

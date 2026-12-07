@@ -374,6 +374,8 @@ Importing `affinity.js` registers these form controls and display components. Th
 | `<badge-label>` | `BadgeLabel` | None (display only) |
 | `<drawer-panel>` | `Drawer` | Boolean, whether it is open |
 | `<dropdown-button>` | `DropdownButton` | None (a menu of actions) |
+| `<settings-item>` | `SettingsItem` | Boolean, whether an expandable item is open |
+| `<settings-row>`, `<settings-group>` | `SettingsRow`, `SettingsGroup` | None (layout) |
 | `<gravatar-image>` | `Gravatar` | None (display only) |
 
 ```html
@@ -693,6 +695,60 @@ Actions = [
 **Behaviour.** The menu follows the WAI-ARIA menu button pattern. Enter, Space or Arrow Down opens it at the first entry and Arrow Up at the last; Arrow keys, Home and End move between entries, typing a letter jumps to the next entry that starts with it, and Escape closes it and returns focus to the button. A click outside or Tab closes it. Choosing an entry closes the menu; a disabled entry does nothing but can still be reached by the arrow keys. The menu sits in the browser's top layer where popovers are supported (and is `position: fixed` where they are not), so a scrolling table, a drawer or `overflow: hidden` does not clip it. It opens below the button, or above it when there is more room there, stays on screen, and follows the button as the page scrolls.
 
 **Styling.** The button is `.afx-menu-button` (with `.afx-menu-primary`, `.afx-menu-subtle` or `.afx-menu-icon-only`), the menu `.afx-menu`, its entries `.afx-menu-item`, separators `.afx-menu-separator` and headings `.afx-menu-header`. Colours, radius and shadow come from the shared `--afx-*` variables.
+
+### Settings item
+
+`<settings-item>` is one row of a settings page, like the Windows 11 Settings app: an icon, a label with a description under it, and the setting's control on the right. It is a port of the `SettingsItem` control from Mosaic (WPF), and adds an expandable mode that opens onto grouped `<settings-row>` lines. `<settings-group>` stacks items under a heading.
+
+```html
+<settings-group label="Appearance">
+    <settings-item label="Dark mode" description="Use a dark colour scheme." icon="/img/moon.svg">
+        <input type="checkbox" slot="control" x-model="Dark">
+    </settings-item>
+    <settings-item label="Sign-in email" description="Where we send sign-in links.">
+        <span slot="control">{{Email}}</span>
+        <p slot="footer">We never share this address.</p>
+    </settings-item>
+</settings-group>
+
+<settings-item label="Notifications" description="Choose which alerts you receive" expandable x-model="NotificationsOpen">
+    <span slot="control">{{EnabledCount}} of 3 enabled</span>
+    <settings-row label="Email alerts" description="Sent to your primary address">
+        <input type="checkbox" slot="control" x-model="EmailAlerts">
+    </settings-row>
+    <settings-row label="Desktop banners">
+        <input type="checkbox" slot="control" x-model="Banners">
+    </settings-row>
+</settings-item>
+```
+
+| Attribute | Default | Meaning |
+| --- | --- | --- |
+| `label` | none | The bold text. `slot="label"` replaces it with markup. |
+| `description` | none | Smaller muted text under the label. Hidden when empty. `slot="description"` replaces it with markup. |
+| `icon` | none | An image URL, drawn `icon-size` pixels square. `slot="icon"` takes an inline SVG or other markup instead. With no icon, its column takes no space. |
+| `icon-size` | `24` | The icon's width and height in pixels. |
+| `expandable` | off | Adds a chevron and shows the default slot in a body that opens under the header. Without it, the default slot is not rendered. |
+| `expanded` | off | Starts an expandable item open, with no events. Use `x-model` to follow it. |
+| `is-enabled` | `true` | `false` dims the icon and text and stops the user opening or closing it. Slotted controls are yours to disable. |
+
+**Slots.** `slot="control"` is the control on the right; it moves under the label when the item is narrower than 360px. `slot="footer"` is full-width content under a separator, hidden while nothing visible is slotted in (so `x-show` or `hidden` on the footer element hides the whole section). In an expandable item the default slot holds the rows. Slotted markup runs in your page's scope.
+
+**Expanding.** `x-model` binds a Boolean field to whether the item is open (`Value`, also `Expanded`). A click anywhere on the header opens or closes it, except on the header's own control, so a master switch there keeps its click. The chevron is a real button: it takes keyboard focus (the whole header shows the focus ring), Enter and Space toggle, and it carries `aria-expanded`. The body opens with a 200 ms height animation, none when the user prefers reduced motion, and is `inert` while closed so its controls cannot take focus.
+
+| Member | Meaning |
+| --- | --- |
+| `Expanding` | `{ Value, Cancel }`, before it opens (`Value` true) or closes. Set `$args.Cancel = true` to keep it as it is; a bound field is put back. |
+| `ValueChanged` | `{ Value }`, after it opened or closed. |
+| `Toggle()`, `Expand()`, `Collapse()` | Open or close it through the same path as a click, raising both events, even when `is-enabled` is false. Each returns `false` if a handler cancelled it. |
+
+**`<settings-row>`** takes the same `label`, `description`, `icon`, `icon-size`, `is-enabled`, `slot="icon"`, `slot="label"`, `slot="description"` and `slot="control"`. Its default slot is full-width content under its label, such as a slider. It has no card of its own: inside an item's body, rows are separated by lines and indented to line up with the item's label (past its icon, when it has one). Any other element in the body gets the same padding and separator, so a custom row works too.
+
+**`<settings-group>`** has a `label` heading (an ARIA heading of level `heading-level`, `3`) that also names the group. With `accordion`, opening one of its items closes the others.
+
+**Accessibility.** A form control in a `control` slot with no `aria-label`, `aria-labelledby` or `<label>` of its own is given the label as its name and the description as its description, including controls that an `x-if` adds later. Buttons and links keep their own text. The open body is a region named by the label.
+
+**Styling.** Set these on the tag, a container or `:root`: `--afx-settings-background` (the card, `--afx-surface`), `--afx-settings-border`, `--afx-settings-separator`, `--afx-settings-hover-background` (an expandable header under the mouse), `--afx-settings-nested-background` (the open body, transparent), `--afx-settings-radius` (`--afx-radius`), `--afx-settings-padding` (`.75em`), `--afx-settings-gap` (`4px` between stacked items), `--afx-settings-label-size` (`.875em`), `--afx-settings-description-size` (`.8125em`) and `--afx-settings-duration` (`.2s`). Inside are `.afx-settings-item` with `.afx-settings-header`, `-icon`, `-label`, `-description`, `-control`, `-toggle`, `-body`, `-body-inner` and `-footer`; a row is `.afx-settings-row`.
 
 ### Masked text box
 
