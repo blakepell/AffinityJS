@@ -129,6 +129,8 @@ function runPreview() {
         'window.addEventListener("unhandledrejection", event => fail(event.reason));',
         'document.body.innerHTML = source.html;',
         'try {',
+        ' // Have the font before mounting, so the text does not reflow when it arrives.',
+        ' await document.fonts.load("14px Inter").catch(() => {});',
         ' const { App } = await import("/src/affinity.js");',
         ' const mount = App.prototype.Mount;',
         ' App.prototype.Mount = function(...args) { if (!this.OnError.Count) this.OnError.Subscribe((sender, args) => fail(args.Error)); return mount.apply(this, args); };',

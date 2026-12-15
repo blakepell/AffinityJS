@@ -10,7 +10,7 @@
  */
 export const ComponentStyles = `
 :where(:root) {
-    --afx-accent: #4f46e5;
+    --afx-accent: #0d6efd;
     --afx-text: #1f2937;
     --afx-muted: #6b7280;
     --afx-placeholder: #9ca3af;
@@ -42,7 +42,7 @@ export const ComponentStyles = `
 }
 @supports (color: light-dark(#000, #fff)) {
     :where(:root) {
-        --afx-accent: light-dark(#4f46e5, #818cf8);
+        --afx-accent: light-dark(#0d6efd, #4d94ff);
         --afx-text: light-dark(#1f2937, #e5e7eb);
         --afx-muted: light-dark(#6b7280, #9ca3af);
         --afx-placeholder: light-dark(#9ca3af, #6b7280);
@@ -258,7 +258,7 @@ export const ComponentStyles = `
 .afx .afx-table-steps { display: flex; gap: .25em; margin-inline-start: auto; }
 .afx .afx-table-step { display: inline-grid; place-items: center; min-width: 2.25em; height: 2.25em; margin: 0; padding: 0 .5em; border: 1px solid var(--afx-border); border-radius: var(--afx-radius); background: var(--afx-surface); box-shadow: none; color: var(--afx-text); font: inherit; font-size: .875em; line-height: 1; cursor: pointer; }
 .afx .afx-table-step:hover { border-color: var(--afx-border-strong); background: var(--afx-surface-subtle); }
-.afx .afx-table-step:focus-visible { outline: 2px solid var(--afx-accent); outline-offset: 1px; }
+.afx .afx-table-step:focus { border-color: var(--afx-accent); outline: 2px solid var(--afx-accent); outline-offset: 1px; }
 .afx .afx-table-step:disabled { border-color: var(--afx-border); background: var(--afx-surface); color: var(--afx-muted); opacity: .5; cursor: default; }
 .afx .afx-table-scroll { overflow-x: auto; border: 1px solid var(--afx-border); border-radius: calc(var(--afx-radius) + 2px); background: var(--afx-surface); }
 .afx .afx-table-grid { width: 100%; margin: 0; border: 0; border-collapse: collapse; border-spacing: 0; color: var(--afx-text); font: inherit; font-size: .9375em; line-height: 1.4; text-align: start; }
@@ -300,7 +300,7 @@ export const ComponentStyles = `
 .afx .afx-table-pager { display: flex; flex-wrap: wrap; gap: .25em; }
 .afx .afx-table-page { display: inline-grid; place-items: center; min-width: 2.25em; height: 2.25em; margin: 0; padding: 0 .5em; border: 1px solid var(--afx-border); border-radius: var(--afx-radius); background: var(--afx-surface); box-shadow: none; color: var(--afx-text); font: inherit; font-size: .875em; font-variant-numeric: tabular-nums; line-height: 1; cursor: pointer; }
 .afx .afx-table-page:hover { border-color: var(--afx-border-strong); background: var(--afx-surface-subtle); }
-.afx .afx-table-page:focus-visible { outline: 2px solid var(--afx-accent); outline-offset: 1px; }
+.afx .afx-table-page:focus { border-color: var(--afx-accent); outline: 2px solid var(--afx-accent); outline-offset: 1px; }
 .afx .afx-table-page:disabled { border-color: var(--afx-border); background: var(--afx-surface); color: var(--afx-muted); opacity: .5; cursor: default; }
 .afx .afx-table-page[aria-current], .afx .afx-table-page[aria-current]:hover { border-color: var(--afx-accent); background: var(--afx-accent); color: var(--afx-surface); font-weight: 600; }
 .afx .afx-table-page svg { width: 1em; height: 1em; }
@@ -319,12 +319,14 @@ export const ComponentStyles = `
 .afx.afx-dropdown { display: inline-block; vertical-align: middle; }
 .afx .afx-menu-button { display: inline-flex; align-items: center; justify-content: center; gap: .5em; min-height: 2.5em; margin: 0; padding: .4375em .75em .4375em .9375em; border: 1px solid var(--afx-border); border-radius: var(--afx-radius); outline: 0; background: var(--afx-surface); box-shadow: none; color: var(--afx-text); font: inherit; font-weight: 500; line-height: 1.4; white-space: nowrap; cursor: pointer; transition: border-color .15s, background-color .15s, box-shadow .15s; appearance: none; }
 .afx .afx-menu-button:hover, .afx .afx-menu-button.afx-open { border-color: var(--afx-border-strong); background: var(--afx-surface-subtle); }
-.afx .afx-menu-button:focus-visible { border-color: var(--afx-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--afx-accent) 22%, transparent); }
 .afx .afx-menu-button:disabled { border-color: var(--afx-border); background: var(--afx-surface-subtle); color: var(--afx-muted); opacity: .7; cursor: not-allowed; }
 .afx .afx-menu-primary { border-color: var(--afx-accent); background: var(--afx-accent); color: var(--afx-surface); }
 .afx .afx-menu-primary:hover, .afx .afx-menu-primary.afx-open { border-color: color-mix(in srgb, var(--afx-accent) 85%, #000); background: color-mix(in srgb, var(--afx-accent) 85%, #000); }
 .afx .afx-menu-subtle { border-color: transparent; background: transparent; }
 .afx .afx-menu-subtle:hover, .afx .afx-menu-subtle.afx-open { border-color: transparent; background: var(--afx-surface-subtle); }
+/* A focused button has a double border: its own, a gap, then a ring. In a table row the ring goes inside, where the scroll area cannot clip it. */
+.afx .afx-menu-button:focus { border-color: var(--afx-accent); outline: 2px solid var(--afx-accent); outline-offset: 2px; }
+.afx .afx-table-actions .afx-menu-button:focus { outline-width: 1px; outline-offset: -4px; }
 .afx .afx-menu-icon-only { width: 2.25em; min-height: 2.25em; padding: 0; }
 .afx .afx-menu-button svg { flex: none; width: 1em; height: 1em; }
 .afx .afx-menu-chevron { margin-inline-end: -.125em; color: var(--afx-muted); transition: transform .15s; }
@@ -575,12 +577,12 @@ export const ComponentStyles = `
 .afx-dialog-footer { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .5em; padding: .875em 1.5em; border-top: 1px solid var(--afx-border); background: var(--afx-surface-subtle); }
 .afx-dialog-button { display: inline-flex; align-items: center; justify-content: center; min-height: 2.375em; margin: 0; padding: .5em 1.125em; border: 1px solid var(--afx-border-strong); border-radius: var(--afx-radius); outline: 0; background: var(--afx-surface); box-shadow: none; color: var(--afx-text); font: inherit; font-size: .875em; font-weight: 600; line-height: 1.25; cursor: pointer; appearance: none; transition: background-color .12s ease, border-color .12s ease, box-shadow .12s ease; }
 .afx-dialog-button:hover { background: var(--afx-surface-subtle); }
-.afx-dialog-button:focus-visible { border-color: var(--afx-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--afx-accent) 28%, transparent); }
+.afx-dialog-button:focus { border-color: var(--afx-accent); outline: 2px solid var(--afx-accent); outline-offset: 2px; }
 .afx-dialog-confirm { border-color: var(--afx-accent); background: var(--afx-accent); color: var(--afx-surface); }
 .afx-dialog-confirm:hover { border-color: color-mix(in srgb, var(--afx-accent) 85%, #000); background: color-mix(in srgb, var(--afx-accent) 85%, #000); }
 .afx-dialog-danger .afx-dialog-confirm { border-color: var(--afx-danger); background: var(--afx-danger); }
 .afx-dialog-danger .afx-dialog-confirm:hover { border-color: color-mix(in srgb, var(--afx-danger) 85%, #000); background: color-mix(in srgb, var(--afx-danger) 85%, #000); }
-.afx-dialog-danger .afx-dialog-confirm:focus-visible { box-shadow: 0 0 0 3px color-mix(in srgb, var(--afx-danger) 30%, transparent); }
+.afx-dialog-danger .afx-dialog-confirm:focus { outline-color: var(--afx-danger); }
 .afx-dialog[open] { animation: afx-dialog-in .18s cubic-bezier(.2, .9, .3, 1.15); }
 .afx-dialog[open]::backdrop { animation: afx-drawer-fade .18s ease; }
 .afx-dialog.afx-dialog-closing { animation: afx-dialog-out .12s ease-in forwards; }

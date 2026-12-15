@@ -1,6 +1,6 @@
 import { App } from '/src/affinity.js';
 class AttributeApp extends App {
-    Color = '#5363d7';
+    Color = '#0d6efd';
     Enabled = true;
     Count = 0;
 }
