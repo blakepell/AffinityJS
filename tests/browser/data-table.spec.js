@@ -10,7 +10,7 @@ test.afterEach(async ({ page }) => { expect(page.runtimeErrors).toEqual([]); });
 
 test('data table pages, filters and sorts the player list', async ({ page }) => {
     const frame = page.frameLocator('#preview');
-    const table = frame.locator('data-table');
+    const table = frame.locator('#app data-table');
     const rows = table.locator('.afx-table-row');
     await expect(rows).toHaveCount(10);
     await expect(table.locator('.afx-table-summary')).toHaveText('1–10 of 214');
@@ -29,12 +29,12 @@ test('data table pages, filters and sorts the player list', async ({ page }) => 
     await expect(table.locator('.afx-table-summary')).toContainText('(filtered from 214)');
     await expect(table.locator('.afx-table-summary')).toContainText('1–10 of');
     for (const text of await rows.allTextContents()) expect(text).toContain('Priest');
-    await expect(frame.locator('pre')).toContainText('Filter changed: "priest"');
+    await expect(frame.locator('#app pre')).toContainText('Filter changed: "priest"');
 
     await table.getByRole('button', { name: 'Level', exact: true }).click();
     await expect(table.getByRole('columnheader', { name: 'Level' })).toHaveAttribute('aria-sort', 'ascending');
     await expect(rows.first()).toContainText('Vastarian');
-    await expect(frame.locator('pre')).toContainText('Column sort: Level asc');
+    await expect(frame.locator('#app pre')).toContainText('Column sort: Level asc');
 
     await filter.fill('zzz-nobody');
     await expect(table.getByText('No results', { exact: true })).toBeVisible();
@@ -51,7 +51,7 @@ test('data table pages, filters and sorts the player list', async ({ page }) => 
 
 test('data table loads row details from the server the first time a row is expanded', async ({ page }) => {
     const frame = page.frameLocator('#preview');
-    const table = frame.locator('data-table');
+    const table = frame.locator('#app data-table');
     let requests = 0;
     page.on('request', request => { if (request.url().includes('/api/players')) requests++; });
     const row = table.locator('tbody').filter({ hasText: "A'wei" });
@@ -60,7 +60,7 @@ test('data table loads row details from the server the first time a row is expan
     await row.locator('.afx-table-row').click();
     await expect(row.locator('.afx-table-detail')).toContainText('Group members');
     await expect(row.getByRole('button', { name: 'Show details' })).toHaveAttribute('aria-expanded', 'true');
-    await expect(frame.locator('pre')).toContainText("Row expanded: A'wei has 5 details");
+    await expect(frame.locator('#app pre')).toContainText("Row expanded: A'wei has 5 details");
     await page.screenshot({ path: 'artifacts/data-table-details.png', fullPage: true });
     await row.getByRole('button', { name: 'Show details' }).click();
     await expect(row.locator('.afx-table-detail')).toHaveCount(0);
@@ -71,13 +71,33 @@ test('data table loads row details from the server the first time a row is expan
 
 test('data table renders in the dark theme and fits a narrow viewport', async ({ page }) => {
     const frame = page.frameLocator('#preview');
-    await frame.locator('.afx-table-row').nth(1).click();
-    await expect(frame.locator('.afx-table-detail')).toContainText('Group members');
+    await frame.locator('#app .afx-table-row').nth(1).click();
+    await expect(frame.locator('#app .afx-table-detail')).toContainText('Group members');
     await frame.locator('html').evaluate(html => html.dataset.theme = 'dark');
-    await frame.locator('.afx-table-row').nth(3).hover();
+    await frame.locator('#app .afx-table-row').nth(3).hover();
     await page.locator('#preview').screenshot({ path: 'artifacts/data-table-dark.png' });
     await page.setViewportSize({ width: 390, height: 844 });
-    await expect(frame.locator('.afx-table-row')).toHaveCount(10);
+    await expect(frame.locator('#app .afx-table-row')).toHaveCount(10);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
     await page.locator('#preview').screenshot({ path: 'artifacts/data-table-narrow.png' });
+});
+
+test('data table pages, sorts and filters through a server source', async ({ page }) => {
+    const frame = page.frameLocator('#preview');
+    const table = frame.locator('#server data-table');
+    const rows = table.locator('.afx-table-row');
+    await expect(rows).toHaveCount(10);
+    await expect(table.locator('.afx-table-summary')).toHaveText('1–10 of 5,000');
+
+    await table.getByRole('button', { name: 'Next page' }).click();
+    await expect(table.locator('.afx-table-summary')).toHaveText('11–20 of 5,000');
+    await expect(frame.locator('#server pre')).toContainText('page 2');
+
+    await table.getByRole('button', { name: 'Total', exact: true }).click();
+    await expect(frame.locator('#server pre')).toContainText('Column sort: Total asc');
+    await expect(frame.locator('#server pre')).toContainText('sort Total asc');
+
+    await table.getByRole('searchbox').fill('Returned');
+    await expect(table.locator('.afx-table-summary')).toContainText('of 1,250');
+    for (const text of await rows.allTextContents()) expect(text).toContain('Returned');
 });

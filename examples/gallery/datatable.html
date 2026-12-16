@@ -31,3 +31,14 @@
         <pre>{{Events.join('\n') || 'Click a row, a heading, or type in the filter.'}}</pre>
     </div>
 </section>
+
+<section id="server" x-cloak>
+    <data-table caption="Orders, paged on the server" source="{{Load}}" columns="{{Columns}}" headers="{{Headers}}"
+        filter-placeholder="Filter by customer or status…"
+        @on-column-sort="Log('Column sort', $args.Column + ' ' + $args.Direction)"></data-table>
+
+    <div class="result">
+        <span class="caption">REQUESTS, NEWEST FIRST</span>
+        <pre>{{Requests.join('\n') || 'Page, sort or filter to ask the server for rows.'}}</pre>
+    </div>
+</section>
