@@ -373,6 +373,7 @@ Importing `affinity.js` registers these form controls and display components. Th
 | `<pill-control>` | `Pill` | None (display only) |
 | `<badge-label>` | `BadgeLabel` | None (display only) |
 | `<shield-badge>` | `Shield` | None (display only) |
+| `<tab-control>` / `<tab-item>` | `TabControl` / `TabItem` | String, the selected tab's name |
 | `<drawer-panel>` | `Drawer` | Boolean, whether it is open |
 | `<dropdown-button>` | `DropdownButton` | None (a menu of actions) |
 | `<settings-item>` | `SettingsItem` | Boolean, whether an expandable item is open |
@@ -551,6 +552,28 @@ A magnifier, a watermark while empty, and a clear button once there is text. `Va
 ```
 
 A GitHub-style badge: a label on the left joined to a value on the right, ported from the Mosaic WPF `Shield`. `Label` and `Value` are text. Markup between the tags (an icon, a link, bound text) is [slotted](#slots) into the right side in place of `Value`. `LabelBackground` and `LabelForeground` colour the left side, `ValueBackground` and `ValueForeground` the right, with any CSS colour or theme variable; blank uses `--afx-shield-label-background` (`#555`), `--afx-shield-label-foreground` (white), `--afx-shield-value-background` (CornflowerBlue, `#6495ed`) and `--afx-shield-value-foreground` (white). `CornerRadius` (pixels, default `2`) rounds only the four outer corners; the join stays square. With no label, the value is shown alone and rounded all round. `Shield` is exported from `affinity.js`.
+
+### Tab control
+
+```html
+<tab-control accent="#6d28d9" x-model="Selected" aria-label="Source files">
+    <tab-item label="HTML" name="html">...</tab-item>
+    <tab-item label="JavaScript" name="js" accent="#eab308">...</tab-item>
+    <tab-item x-for="doc of Documents" x-key="doc.Id" name="{{'doc-' + doc.Id}}" label="{{doc.Title}}">...</tab-item>
+    <span slot="end">{{Status}}</span>
+    <button slot="end" class="afx-tabs-action" @click="Copy()">Copy</button>
+</tab-control>
+```
+
+A row of tabs, styled like the studio's source tabs, with the selected tab's panel underneath. Each `<tab-item>` directly inside the control is a tab: `Label` is its text and the markup between its tags is its panel. Tabs follow the markup, so `x-for` and `x-if` add, remove and reorder them. Unselected panels are hidden, not removed, so their state is kept. Nested tab controls keep to their own tabs.
+
+`Value` is the selected tab's key: its `name`, or else its label. `x-model` binds it, and `ValueChanged` is raised with `{ Value, Tab, Index }`. When the control loads, a blank or unknown name selects the first enabled tab. After that, a name that no enabled tab has keeps the current tab and sets the bound field back. A tab can be added and selected in the same update. When the selected tab is removed or disabled, the tab that takes its place is selected. `Select(tab)` takes a `<tab-item>`, an index or a key. `Tabs`, `SelectedTab` and `SelectedIndex` describe the current tabs. `is-enabled="{{false}}"` on a tab dims it and stops it being chosen.
+
+`Accent` on the control colours the selected tab's text and underline, with any CSS colour or theme variable. When it is blank, the control uses `--afx-tabs-accent` if a page or container sets it, and otherwise `--afx-accent`. `accent` on a `<tab-item>` overrides the control's accent for that tab.
+
+Elements marked `slot="end"` sit at the right of the tab line, on the same line, and are compiled in the page's scope. Use them for status text, buttons or menus. The `afx-tabs-action` class draws a small outlined button like the studio's Copy button, and its hover colour follows the selected tab's accent. A `<dropdown-button>` in the end slot is made the same size. Wrap an `afx-tabs-action` button and an icon-only `<dropdown-button>` in `<span class="afx-tabs-split">` to make a split button whose menu part shows a chevron.
+
+`Bordered` draws the control as a card with a border, rounded corners and padded panels. Panel padding is `--afx-tabs-padding`. `AriaLabel` names the list of tabs. The control uses `role="tablist"`, `tab` and `tabpanel`. Only the selected tab is in the Tab order. The arrow keys move to and select the next or previous enabled tab, and wrap around. Home and End go to the first and last. `TabControl` and `TabItem` are exported from `affinity.js`.
 
 ### Gravatar
 

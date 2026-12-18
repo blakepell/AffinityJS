@@ -94,6 +94,52 @@ export const ComponentStyles = `
 .afx-shield-value a { color: inherit; }
 @media (forced-colors: active) { .afx-shield { outline: 1px solid CanvasText; } }
 
+/*
+ * Tab control: muted tabs on a line, the selected one in the accent colour with an accent
+ * underline, and an end slot at the right of the same line. The selectors outrank a page's bare
+ * button styles, which the tabs must not pick up.
+ */
+.afx-tabs { --afx-tabs-padding: 1em 0 0; display: block; min-width: 0; color: var(--afx-text); text-align: start; }
+.afx-tabs *, .afx-tabs *::before, .afx-tabs *::after { box-sizing: border-box; }
+.afx-tabs-bar { display: flex; align-items: stretch; justify-content: space-between; gap: .75em; min-height: 3em; border-bottom: 1px solid var(--afx-border); }
+.afx-tabs-list { display: flex; align-items: stretch; flex: 0 1 auto; min-width: 0; overflow-x: auto; scrollbar-width: thin; }
+.afx-tabs .afx-tab { --afx-tab-color: var(--afx-tab-accent, var(--afx-tabs-accent, var(--afx-accent))); flex: none; margin: 0; padding: 0 .9em; border: 0; border-bottom: 2px solid transparent; border-radius: 0; outline: 0; background: none; box-shadow: none; color: var(--afx-muted); font: inherit; font-size: .8125em; font-weight: 500; line-height: 1.5; white-space: nowrap; cursor: pointer; opacity: 1; transition: color .15s, border-color .15s; appearance: none; }
+.afx-tabs .afx-tab:hover { color: var(--afx-text); background: none; }
+.afx-tabs .afx-tab[aria-selected=true] { color: var(--afx-tab-color); border-bottom-color: var(--afx-tab-color); }
+.afx-tabs .afx-tab:focus-visible { outline: 2px solid var(--afx-tab-color); outline-offset: -4px; }
+.afx-tabs .afx-tab:disabled { color: var(--afx-muted); opacity: .45; cursor: not-allowed; }
+.afx-tabs-end { display: flex; align-items: center; flex: none; gap: .5em; margin-inline-start: auto; color: var(--afx-muted); font-size: .8125em; white-space: nowrap; }
+.afx-tabs-end:empty { display: none; }
+.afx-tabs-panels { padding: var(--afx-tabs-padding); }
+.afx-tab-panel { display: block; min-width: 0; }
+.afx-tab-panel[hidden] { display: none; }
+.afx-tab-panel:focus { outline: 0; }
+.afx-tab-panel:focus-visible { outline: 2px solid var(--afx-tabs-current); outline-offset: 2px; }
+.afx-tabs-bordered { --afx-tabs-padding: 1em; border: 1px solid var(--afx-border); border-radius: var(--afx-radius); background: var(--afx-surface); }
+.afx-tabs-bordered > .afx-tabs-bar { padding-inline: .5em .75em; }
+
+/* A small outlined button for the end slot, like the studio's Copy button. */
+.afx-tabs .afx-tabs-action { display: inline-flex; align-items: center; gap: .375em; min-height: 0; margin: 0; padding: .25em .65em; border: 1px solid var(--afx-border); border-radius: var(--afx-radius); outline: 0; background: transparent; box-shadow: none; color: var(--afx-muted); font: inherit; line-height: 1.5; white-space: nowrap; cursor: pointer; transition: color .15s, border-color .15s; appearance: none; }
+.afx-tabs .afx-tabs-action:hover { border-color: var(--afx-tabs-current); background: transparent; color: var(--afx-tabs-current); }
+.afx-tabs .afx-tabs-action:focus-visible { border-color: var(--afx-tabs-current); outline: 2px solid var(--afx-tabs-current); outline-offset: 2px; }
+.afx-tabs .afx-tabs-action:disabled { border-color: var(--afx-border); color: var(--afx-muted); opacity: .5; cursor: default; }
+.afx-tabs .afx-tabs-action svg { width: 1em; height: 1em; flex: none; }
+
+/* A dropdown-button in the end slot is made as small as an action button. */
+.afx-tabs-end .afx .afx-menu-button { gap: .375em; min-height: 0; padding: .25em .5em .25em .65em; font-size: 1em; line-height: 1.5; }
+.afx-tabs-end .afx .afx-menu-icon-only { width: auto; min-width: 2em; height: auto; padding: .25em .4em; }
+
+/* .afx-tabs-split joins an action button and a dropdown-button into one split button. */
+.afx-tabs-split { display: inline-flex; align-items: stretch; }
+.afx-tabs-split > .afx-tabs-action { border-start-end-radius: 0; border-end-end-radius: 0; }
+.afx-tabs-split > .afx { margin-inline-start: -1px; }
+.afx-tabs-split > .afx .afx-menu-button { height: 100%; border-start-start-radius: 0; border-end-start-radius: 0; }
+.afx-tabs-split > .afx-tabs-action:hover, .afx-tabs-split > .afx-tabs-action:focus-visible { position: relative; z-index: 1; }
+/* The icon-only menu of a split button shows a chevron rather than the "more" dots. */
+.afx-tabs-split .afx-menu-more { background: currentColor; -webkit-mask: var(--afx-tabs-chevron) center / contain no-repeat; mask: var(--afx-tabs-chevron) center / contain no-repeat; --afx-tabs-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 6l4 4 4-4' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+.afx-tabs-split .afx-menu-more circle { display: none; }
+@media (forced-colors: active) { .afx-tabs .afx-tab[aria-selected=true] { border-bottom-color: Highlight; color: Highlight; } }
+
 .afx { display: block; min-width: 0; color: var(--afx-text); text-align: start; }
 .afx *, .afx *::before, .afx *::after { box-sizing: border-box; }
 .afx .afx-field { display: flex; flex-direction: column; gap: .375em; min-width: 0; }

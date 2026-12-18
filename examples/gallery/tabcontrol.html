@@ -1,0 +1,59 @@
+<section id="app" x-cloak>
+    <h3>Source viewer, like the studio</h3>
+    <tab-control bordered aria-label="Source files" x-model="Source">
+        <tab-item label="HTML" name="html"><pre class="snippet">{{Snippets.html}}</pre></tab-item>
+        <tab-item label="JavaScript" name="js"><pre class="snippet">{{Snippets.js}}</pre></tab-item>
+        <span slot="end" x-if="Copied">Copied</span>
+        <button slot="end" class="afx-tabs-action" @click="Copy()">Copy</button>
+    </tab-control>
+
+    <h3>Accent on the control, overridden per tab</h3>
+    <tab-control accent="{{Accent}}" bordered="{{Bordered}}" aria-label="Build output">
+        <tab-item label="Output">Build succeeded in 2.4 s. The Output tab uses the control's accent.</tab-item>
+        <tab-item label="Warnings (3)" accent="{{WarningAccent}}">Three warnings. This tab has its own accent, set with <code>accent</code> on the tab-item.</tab-item>
+        <tab-item label="Errors" accent="#dc2626" is-enabled="{{HasErrors}}">One error: a missing semicolon on line 12.</tab-item>
+        <tab-item label="Default accent" accent="">With no accent on the control, every tab uses the theme's <code>--afx-accent</code>.</tab-item>
+    </tab-control>
+    <div class="columns">
+        <label>Control accent <input type="color" x-model="Accent"></label>
+        <label>Warnings tab accent <input type="color" x-model="WarningAccent"></label>
+    </div>
+    <div class="actions">
+        <button @click="Accent = ''">Clear control accent</button>
+        <label class="check-option"><input type="checkbox" x-model="Bordered"> Bordered</label>
+        <label class="check-option"><input type="checkbox" x-model="HasErrors"> Errors tab enabled</label>
+    </div>
+
+    <h3>Status text and a split button at the end</h3>
+    <tab-control aria-label="Query" x-model="QueryTab">
+        <tab-item label="Query" name="query"><textarea x-model="Query" aria-label="Query text"></textarea></tab-item>
+        <tab-item label="Results" name="results"><p>{{Results}}</p></tab-item>
+        <tab-item label="History" name="history"><p x-for="entry of History">{{entry}}</p><p x-if="!History.length" class="hint">Nothing run yet.</p></tab-item>
+        <span slot="end"><span class="status-dot {{Running ? 'busy' : ''}}"></span>{{Running ? 'Running…' : Status}}</span>
+        <span slot="end" class="afx-tabs-split">
+            <button class="afx-tabs-action" @click="Run('Run')" disabled="{{Running}}">Run</button>
+            <dropdown-button aria-label="More ways to run" align="end" items="{{RunItems}}" @item-click="Run($args.Item.Text)"></dropdown-button>
+        </span>
+    </tab-control>
+
+    <h3>Adding and removing tabs</h3>
+    <tab-control x-model="Document" accent="#8b5cf6" aria-label="Documents">
+        <tab-item label="Welcome" name="welcome">
+            <p>Tabs are <code>&lt;tab-item&gt;</code>s written inside the control, so an <code>x-for</code> adds and removes them. Press <strong>New tab</strong>.</p>
+        </tab-item>
+        <tab-item x-for="doc of Documents" x-key="doc.Id" name="{{'doc-' + doc.Id}}" label="{{doc.Title}}">
+            <text-box label="Title" x-model="doc.Title"></text-box>
+            <button @click="Close(doc)">Close this tab</button>
+        </tab-item>
+        <span slot="end">{{Documents.length}} open</span>
+        <button slot="end" class="afx-tabs-action" @click="Add()">+ New tab</button>
+    </tab-control>
+    <div class="result">
+        <span class="caption">BOUND VALUES</span>
+        <p>Source: <code>{{Source}}</code> · Query: <code>{{QueryTab}}</code> · Document: <code>{{Document}}</code></p>
+    </div>
+    <div class="actions">
+        <button @click="Source = Source == 'html' ? 'js' : 'html'">Switch source tab</button>
+        <button @click="Document = 'welcome'">Back to Welcome</button>
+    </div>
+</section>
