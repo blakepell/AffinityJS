@@ -38,6 +38,8 @@ export const ComponentStyles = `
     --afx-shield-label-foreground: #fff;
     --afx-shield-value-background: #6495ed;
     --afx-shield-value-foreground: #fff;
+    --afx-mega-badge-foreground: #15803d;
+    --afx-mega-badge-background: #dcfce7;
     --afx-popup-z: 1000;
 }
 @supports (color: light-dark(#000, #fff)) {
@@ -63,6 +65,8 @@ export const ComponentStyles = `
         --afx-pill-debug-background: light-dark(#e2e8f0, #1e293b);
         --afx-badge-background: light-dark(#dc2626, #ef4444);
         --afx-warning: light-dark(#b45309, #fbbf24);
+        --afx-mega-badge-foreground: light-dark(#15803d, #4ade80);
+        --afx-mega-badge-background: light-dark(#dcfce7, #052e16);
     }
 }
 
@@ -139,6 +143,83 @@ export const ComponentStyles = `
 .afx-tabs-split .afx-menu-more { background: currentColor; -webkit-mask: var(--afx-tabs-chevron) center / contain no-repeat; mask: var(--afx-tabs-chevron) center / contain no-repeat; --afx-tabs-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 6l4 4 4-4' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
 .afx-tabs-split .afx-menu-more circle { display: none; }
 @media (forced-colors: active) { .afx-tabs .afx-tab[aria-selected=true] { border-bottom-color: Highlight; color: Highlight; } }
+
+/*
+ * Mega menu: a bar of top-level items, the one the current page is in underlined in the accent
+ * colour, opening panels of links in one to three columns. The selectors outrank a page's bare
+ * button and heading styles.
+ */
+.afx-mega { --afx-mega-color: var(--afx-mega-accent, var(--afx-accent)); --afx-mega-column-width: 12.5em; --afx-mega-column-gap: 1em; display: block; min-width: 0; color: var(--afx-text); text-align: start; }
+.afx-mega *, .afx-mega *::before, .afx-mega *::after { box-sizing: border-box; }
+.afx-mega-bar { display: flex; align-items: stretch; gap: .5em; min-height: 3.5em; padding-inline: .5em; border-bottom: 1px solid var(--afx-border); background: var(--afx-surface); }
+.afx-mega-start, .afx-mega-end { display: flex; align-items: center; flex: none; gap: .5em; }
+.afx-mega-start:empty, .afx-mega-end:empty { display: none; }
+.afx-mega-end { margin-inline-start: auto; }
+.afx-mega-list { display: flex; align-items: stretch; flex: 1 1 auto; min-width: 0; overflow: hidden; }
+.afx-mega-list > * { display: flex; flex: none; }
+.afx-mega-list > [hidden] { display: none; }
+.afx-mega-item { --afx-mega-item-color: var(--afx-mega-item-accent, var(--afx-mega-color)); display: flex; align-items: stretch; }
+.afx-mega .afx-mega-top { display: inline-flex; align-items: center; gap: .5em; min-height: 0; margin: 0; padding: 0 .85em; border: 0; border-block: 2px solid transparent; border-radius: 0; outline: 0; background: none; box-shadow: none; color: var(--afx-text); font: inherit; font-size: .875em; font-weight: 500; line-height: 1.5; text-decoration: none; white-space: nowrap; cursor: pointer; transition: color .15s, border-color .15s, background-color .15s; appearance: none; }
+.afx-mega .afx-mega-top:hover { background: var(--afx-surface-subtle); color: var(--afx-text); text-decoration: none; }
+.afx-mega .afx-mega-open > .afx-mega-top { background: var(--afx-surface-subtle); }
+.afx-mega .afx-mega-active > .afx-mega-top { border-bottom-color: var(--afx-mega-item-color); color: var(--afx-mega-item-color); }
+.afx-mega .afx-mega-top:focus-visible { outline: 2px solid var(--afx-mega-item-color); outline-offset: -4px; }
+.afx-mega-icon { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 1.25em; height: 1.25em; opacity: .85; }
+.afx-mega-icon:empty { display: none; }
+.afx-mega-icon svg, .afx-mega-icon img { width: 100%; height: 100%; }
+.afx-mega-icon i, .afx-mega-link-icon i { font-size: 1.15em; font-style: normal; line-height: 1; }
+.afx-mega-icon-image { display: block; width: 100%; height: 100%; background: currentColor; -webkit-mask: var(--afx-icon) center / contain no-repeat; mask: var(--afx-icon) center / contain no-repeat; }
+.afx-mega-chevron { flex: none; width: .875em; height: .875em; margin-inline-end: -.25em; opacity: .6; transition: transform .15s; }
+.afx-mega-open .afx-mega-chevron { transform: rotate(180deg); }
+
+/* The panel: under the bar, lined up with its item, in the top layer so nothing clips it. */
+.afx-mega .afx-mega-panel { position: fixed; z-index: var(--afx-popup-z); inset: auto; width: max-content; max-width: calc(100vw - 16px); height: auto; margin: 0; padding: .625em; overflow: auto; overscroll-behavior: contain; border: 1px solid var(--afx-border); border-radius: 0 0 calc(var(--afx-radius) + 2px) calc(var(--afx-radius) + 2px); background: var(--afx-surface); box-shadow: var(--afx-shadow); color: var(--afx-text); font: inherit; font-size: .875em; line-height: 1.4; text-align: start; animation: afx-pop .12s ease-out; }
+.afx-mega .afx-mega-panel:not(.afx-mega-panel-open) { display: none; }
+.afx-mega-content { columns: var(--afx-mega-column-width) var(--afx-mega-columns, 1); column-gap: var(--afx-mega-column-gap); width: calc(var(--afx-mega-columns, 1) * var(--afx-mega-column-width) + (var(--afx-mega-columns, 1) - 1) * var(--afx-mega-column-gap)); max-width: 100%; }
+.afx-mega-entry, .afx-mega-group { break-inside: avoid; }
+.afx-mega-group { padding-bottom: .375em; }
+.afx-mega .afx-mega-link { display: flex; align-items: flex-start; gap: .625em; width: 100%; min-height: 0; margin: 0; padding: .4375em .625em; border: 0; border-radius: calc(var(--afx-radius) - 2px); outline: 0; background: transparent; box-shadow: none; color: var(--afx-text); font: inherit; font-weight: 400; line-height: 1.4; text-align: start; text-decoration: none; cursor: pointer; break-inside: avoid; appearance: none; }
+.afx-mega .afx-mega-link:hover, .afx-mega .afx-mega-link:focus-visible { background: color-mix(in srgb, var(--afx-mega-item-color) 10%, var(--afx-surface)); color: var(--afx-text); text-decoration: none; }
+.afx-mega .afx-mega-link:focus-visible { outline: 2px solid var(--afx-mega-item-color); outline-offset: -2px; }
+.afx-mega .afx-mega-link[aria-current=page] { background: color-mix(in srgb, var(--afx-mega-item-color) 10%, var(--afx-surface)); color: var(--afx-mega-item-color); font-weight: 600; }
+.afx-mega .afx-mega-link[aria-disabled=true] { background: transparent; color: var(--afx-muted); opacity: .6; cursor: default; }
+.afx-mega-link-icon { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 1.125em; height: 1.4em; color: var(--afx-muted); }
+.afx-mega-link-icon .afx-mega-icon-image { height: 1.125em; }
+.afx-mega-link-text { display: flex; flex-direction: column; gap: .125em; min-width: 0; }
+.afx-mega-description { color: var(--afx-muted); font-size: .875em; font-weight: 400; }
+.afx-mega-badge { display: inline-block; margin-inline-start: .5em; padding: .125em .5em; border-radius: 999px; background: var(--afx-mega-badge-background); color: var(--afx-mega-badge-foreground); font-size: .72em; font-weight: 600; line-height: 1.4; vertical-align: .1em; }
+.afx-mega .afx-mega-header { margin: .625em .625em .25em; padding: 0; color: var(--afx-muted); font-size: .75em; font-weight: 600; letter-spacing: .05em; line-height: 1.4; text-transform: uppercase; break-after: avoid; }
+.afx-mega .afx-mega-content > :first-child > .afx-mega-header, .afx-mega .afx-mega-content > .afx-mega-header:first-child, .afx-mega .afx-mega-content > :first-child > .afx-mega-group > .afx-mega-header { margin-top: .25em; }
+.afx-mega .afx-mega-separator { height: 0; margin: .375em .625em; border: 0; border-top: 1px solid var(--afx-border); break-after: avoid; }
+
+/* Not enough room for the labels: icons only, the label kept for screen readers. */
+.afx-mega-icons .afx-mega-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.afx-mega.afx-mega-icons .afx-mega-top { padding-inline: .7em; }
+.afx-mega-icons .afx-mega-chevron { display: none; }
+
+/* Not even room for the icons: a menu button, the items stacked under the bar, and panels opening in place. */
+.afx-mega .afx-mega-toggle { display: none; align-items: center; justify-content: center; align-self: center; flex: none; order: 2; width: 2.25em; height: 2.25em; margin: 0 0 0 auto; padding: 0; border: 1px solid var(--afx-border); border-radius: var(--afx-radius); outline: 0; background: transparent; box-shadow: none; color: var(--afx-text); font: inherit; cursor: pointer; appearance: none; }
+.afx-mega .afx-mega-toggle:hover { background: var(--afx-surface-subtle); }
+.afx-mega .afx-mega-toggle:focus-visible { outline: 2px solid var(--afx-mega-color); outline-offset: 2px; }
+.afx-mega-toggle svg { width: 1.125em; height: 1.125em; }
+.afx-mega.afx-mega-collapsed .afx-mega-toggle { display: inline-flex; }
+.afx-mega-collapsed > .afx-mega-bar { flex-wrap: wrap; row-gap: 0; padding-top: .5em; }
+.afx-mega-collapsed:not(.afx-mega-expanded) > .afx-mega-bar { padding-bottom: .5em; }
+.afx-mega-collapsed .afx-mega-end { order: 1; }
+.afx-mega.afx-mega-collapsed .afx-mega-end:not(:empty) ~ .afx-mega-toggle { margin-inline-start: 0; }
+.afx-mega-collapsed .afx-mega-list { display: none; order: 3; flex: 1 0 100%; flex-direction: column; overflow: visible; padding-bottom: .5em; }
+.afx-mega-collapsed.afx-mega-expanded .afx-mega-list { display: flex; }
+.afx-mega-collapsed .afx-mega-list > * { display: block; }
+.afx-mega-collapsed .afx-mega-list > [hidden] { display: none; }
+.afx-mega-collapsed .afx-mega-item { flex-direction: column; }
+.afx-mega.afx-mega-collapsed .afx-mega-top { justify-content: flex-start; width: 100%; padding: .625em .75em; border-block: 0; border-inline-start: 3px solid transparent; }
+.afx-mega.afx-mega-collapsed .afx-mega-active > .afx-mega-top { border-inline-start-color: var(--afx-mega-item-color); }
+.afx-mega-collapsed .afx-mega-chevron { margin-inline-start: auto; }
+/* A panel that is not shown as a popover is display: none in the browser's own styles. */
+.afx-mega.afx-mega-collapsed .afx-mega-panel-open { display: block; }
+.afx-mega.afx-mega-collapsed .afx-mega-panel { position: static; width: auto; max-width: none; max-height: none; padding: .25em 0 .5em 1.5em; overflow: visible; border: 0; border-radius: 0; background: transparent; box-shadow: none; animation: none; }
+.afx-mega-collapsed .afx-mega-content { width: auto; }
+@media (forced-colors: active) { .afx-mega .afx-mega-active > .afx-mega-top { border-bottom-color: Highlight; color: Highlight; } }
 
 .afx { display: block; min-width: 0; color: var(--afx-text); text-align: start; }
 .afx *, .afx *::before, .afx *::after { box-sizing: border-box; }

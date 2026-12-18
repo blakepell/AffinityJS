@@ -52,3 +52,18 @@ tab-control textarea{margin:0}
 .status-dot{display:inline-block;width:7px;height:7px;margin-inline-end:6px;border-radius:50%;background:var(--site-success);vertical-align:1px}
 .status-dot.busy{background:#d97706}
 html[data-theme=dark] tab-control pre.snippet{background:transparent}
+
+/* Mega menu example: a brand and an avatar at the ends of the bar, and a page under it with room for the panels. */
+mega-menu{display:block}
+/* The brand gives up its name before the menu gives up its labels. */
+.mega-frame{container-type:inline-size}
+@container (max-width:560px){.mega-brand-text{display:none}}
+.mega-frame{border:1px solid #dee2e6;border-radius:var(--site-radius);overflow:hidden;background:white;transition:max-width .2s}
+.mega-brand{display:inline-flex;align-items:center;gap:8px;padding:0 6px;color:inherit;font-weight:650;text-decoration:none;white-space:nowrap}
+.mega-logo{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:6px;background:var(--afx-mega-accent,var(--afx-accent));color:#fff;font-size:12px}
+.mega-avatar{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#e9ecef;color:#495057;font-size:11px;font-weight:650}
+.mega-page{min-height:260px;padding:20px 22px;background:#f8f9fa}
+.mega-page h2{margin-top:2px}
+html[data-theme=dark] .mega-frame{border-color:#ffffff1a;background:#101828}
+html[data-theme=dark] .mega-page{background:#0b101c}
+html[data-theme=dark] .mega-avatar{background:#ffffff1a;color:#d1d5dc}

@@ -374,6 +374,7 @@ Importing `affinity.js` registers these form controls and display components. Th
 | `<badge-label>` | `BadgeLabel` | None (display only) |
 | `<shield-badge>` | `Shield` | None (display only) |
 | `<tab-control>` / `<tab-item>` | `TabControl` / `TabItem` | String, the selected tab's name |
+| `<mega-menu>` / `<mega-menu-item>` | `MegaMenu` / `MegaMenuItem` | None (navigation) |
 | `<drawer-panel>` | `Drawer` | Boolean, whether it is open |
 | `<dropdown-button>` | `DropdownButton` | None (a menu of actions) |
 | `<settings-item>` | `SettingsItem` | Boolean, whether an expandable item is open |
@@ -574,6 +575,39 @@ A row of tabs, styled like the studio's source tabs, with the selected tab's pan
 Elements marked `slot="end"` sit at the right of the tab line, on the same line, and are compiled in the page's scope. Use them for status text, buttons or menus. The `afx-tabs-action` class draws a small outlined button like the studio's Copy button, and its hover colour follows the selected tab's accent. A `<dropdown-button>` in the end slot is made the same size. Wrap an `afx-tabs-action` button and an icon-only `<dropdown-button>` in `<span class="afx-tabs-split">` to make a split button whose menu part shows a chevron.
 
 `Bordered` draws the control as a card with a border, rounded corners and padded panels. Panel padding is `--afx-tabs-padding`. `AriaLabel` names the list of tabs. The control uses `role="tablist"`, `tab` and `tabpanel`. Only the selected tab is in the Tab order. The arrow keys move to and select the next or previous enabled tab, and wrap around. Home and End go to the first and last. `TabControl` and `TabItem` are exported from `affinity.js`.
+
+### Mega menu
+
+```html
+<mega-menu current="{{Path}}" accent="#066fd1" aria-label="Main" @item-click="Go($args)">
+    <a slot="start" href="/">Acme</a>
+    <mega-menu-item label="Home" url="/" icon="/icons/home.svg"></mega-menu-item>
+    <mega-menu-item label="Forms" columns="2" match="/forms">
+        <h6>Inputs</h6>
+        <a href="/forms/elements">Form elements</a>
+        <a href="/forms/mask">Input mask <span class="afx-mega-badge">New</span></a>
+        <hr>
+        <a href="/forms/layout">Form layouts</a>
+    </mega-menu-item>
+    <span slot="end">...</span>
+</mega-menu>
+
+<mega-menu items="{{Menu}}" current="{{Path}}"></mega-menu>
+```
+
+A navigation bar of top-level items whose panels hold links in one to three columns, like the top menu of an admin template. Each `<mega-menu-item>` has a `Label` and, if you want one, an `Icon`: an image URL drawn in the text colour, or a class list for an icon font such as `ti ti-forms`. `slot="icon"` takes an inline SVG instead. The markup between an item's tags is its panel: links, buttons, headings (`h1` to `h6`), `<hr>` separators, and `<div class="afx-mega-group">` blocks that keep a heading with its links. The `afx-mega-badge` class draws a small "New" badge. `Columns` (1, 2 or 3) sets the number of columns in the panel, and `Columns` on the menu is the default. Links fill each column down, then across. An item with a `Url` and nothing in its panel is a plain link.
+
+`Items` builds the same menu from data, for an app that sends down only the pages a user may open. Each top-level entry is `{ Text, Icon, Columns, Match, Name, Url, Accent, Items }`. Each panel entry is a link `{ Text, Url, Badge, Description, Icon, Target }`, a command `{ Text, Command }` or `{ Text, Action: args => … }`, a group `{ Text, Items: [links] }` drawn as a heading over its links, a heading `{ Header }`, or a separator (`'-'` or `{ Separator: true }`). Any entry may have `Hidden` and `Disabled`, as values or functions of the entry. A top-level item whose panel ends up empty and that has no `Url` is not shown, and empty groups, stray headings and stray separators are dropped. Items written in markup come after the data ones.
+
+`Current` is the address of the current page; blank uses the browser's address, and follows `popstate` and `hashchange`. A top-level item is underlined in the accent colour while the current page is one of its panel's links, its own `Url`, or in its `Match` area. `Match` is a comma-separated list of prefixes that end on a whole segment, so `/forms` covers `/forms/validation` but not `/formsets`. The link to the current page gets `aria-current="page"` and is drawn in the accent colour. Paths are compared without a trailing slash, `index.html` or the query string. A hash in a link must match too, so hash-routed links such as `#/forms/combobox` work. `Area` names the active item outright by its `name` (or else its label), for a server that knows the section. Call `Refresh()` after changing links some other way.
+
+`Accent` colours the underline and the current link. When it is blank, the menu uses `--afx-mega-accent` if a page sets it, and otherwise `--afx-accent`. `accent` on an item overrides it for that item. Badges use `--afx-mega-badge-foreground` and `--afx-mega-badge-background`, and the column width is `--afx-mega-column-width` (`12.5em`).
+
+Clicking an item opens its panel under the bar, in the top layer so nothing clips it. Only one panel is open at a time. `OpenOnHover` also opens panels when the pointer rests on an item. A click outside, Escape or Tab out closes it. `ItemClick` is raised with `{ Item, Text, Href, Command, Top, Event }` when a link or command is chosen; call `Event.preventDefault()` to route in the page instead of following the link. `OpenChanged` is raised with `{ Item, IsOpen }`. `Open(item, focus)` takes a `<mega-menu-item>`, a position or a key, and `Close()` closes the panel. `MenuItems`, `OpenItem` and `ActiveItem` describe the items.
+
+When the items do not fit, the labels are hidden (kept for screen readers and shown as tooltips) if every item has an icon. If they still do not fit, the bar collapses behind a menu button, the items stack under it, and panels open in place. `CollapseWidth` (pixels) collapses the bar below that width whatever fits. `slot="start"` (a brand) and `slot="end"` (search, a user menu) sit at the ends of the bar.
+
+The menu is a `<nav>` named by `AriaLabel`, with buttons that use `aria-expanded` and `aria-controls`, and plain links, as in the disclosure pattern for site navigation. The Left and Right arrow keys move between items, and Home and End go to the first and last. If a panel is open, moving to another item opens that item's panel. Down and Up open a panel at its first or last link and move through its links. Escape closes the panel and returns focus to its item. `MegaMenu` and `MegaMenuItem` are exported from `affinity.js`.
 
 ### Gravatar
 

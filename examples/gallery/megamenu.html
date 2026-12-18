@@ -1,0 +1,77 @@
+<section id="app" x-cloak>
+    <h3>An admin menu, sent down as data</h3>
+    <div class="mega-frame" style="max-width: {{Width}}">
+        <mega-menu items="{{Menu}}" current="{{Path}}" accent="{{Accent}}" open-on-hover="{{Hover}}" aria-label="Admin" @item-click="Go($args)">
+            <a slot="start" class="mega-brand" href="#/dashboards/default" @click.prevent="Path = '#/dashboards/default'"><span class="mega-logo">A</span><span class="mega-brand-text">Acme admin</span></a>
+            <span slot="end" class="mega-avatar" title="{{Role}}">{{Initials}}</span>
+        </mega-menu>
+        <div class="mega-page">
+            <span class="caption">{{Crumb}}</span>
+            <h2>{{Page}}</h2>
+            <p class="hint">Signed in as <strong>{{Role}}</strong>. The menu shows {{Count}} of {{Total}} pages.</p>
+        </div>
+    </div>
+    <div class="columns">
+        <label>Signed in as
+            <select x-model="Role">
+                <option>Administrator</option>
+                <option>Editor</option>
+                <option>Viewer</option>
+            </select>
+        </label>
+        <label>Interface columns
+            <select x-model="InterfaceColumns">
+                <option value="1">1</option>
+                <option value="2">2</option>
+                <option value="3">3</option>
+            </select>
+        </label>
+        <label>Container width
+            <select x-model="Width">
+                <option value="100%">Full</option>
+                <option value="480px">480px</option>
+                <option value="320px">320px</option>
+            </select>
+        </label>
+        <label>Accent <input type="color" x-model="Accent"></label>
+    </div>
+    <div class="actions">
+        <label class="check-option"><input type="checkbox" x-model="Hover"> Open on hover</label>
+        <button @click="Path = '#/forms/combobox'">Go to Forms › Combobox</button>
+        <button @click="Path = '#/extra/tasks/kanban'">Go to Extra › Kanban</button>
+    </div>
+
+    <h3>A docs menu, written in markup</h3>
+    <mega-menu current="{{DocPath}}" accent="#16a34a" aria-label="Docs" @item-click="DocGo($args)">
+        <strong slot="start" class="mega-brand">Docs</strong>
+        <mega-menu-item label="Guide" columns="2" match="/guide">
+            <h6>Getting started</h6>
+            <a href="/guide/install">Install</a>
+            <a href="/guide/first-app">Your first app</a>
+            <a href="/guide/razor">Razor Pages</a>
+            <h6>Concepts</h6>
+            <a href="/guide/binding">Binding</a>
+            <a href="/guide/components">Components</a>
+            <a href="/guide/events">Events <span class="afx-mega-badge">New</span></a>
+        </mega-menu-item>
+        <mega-menu-item label="Components" columns="3" match="/components">
+            <div class="afx-mega-group"><h6>Inputs</h6><a href="/components/text-box">Text box</a><a href="/components/number-box">Number box</a><a href="/components/date-picker">Date picker</a></div>
+            <div class="afx-mega-group"><h6>Display</h6><a href="/components/pill">Pill</a><a href="/components/shield">Shield</a><a href="/components/badge-label">Badge label</a></div>
+            <div class="afx-mega-group"><h6>Layout</h6><a href="/components/tab-control">Tab control</a><a href="/components/drawer">Drawer</a><a href="/components/mega-menu">Mega menu</a></div>
+        </mega-menu-item>
+        <mega-menu-item label="API" url="/api"></mega-menu-item>
+        <mega-menu-item label="Blog" url="/blog" match="/blog"></mega-menu-item>
+    </mega-menu>
+    <div class="columns">
+        <label>Current page <input x-model="DocPath" aria-label="Current page"></label>
+    </div>
+    <div class="actions">
+        <button @click="DocPath = '/guide/advanced/caching'">/guide/advanced/caching</button>
+        <button @click="DocPath = '/blog/2026/12/mega-menus'">/blog/2026/12/mega-menus</button>
+        <button @click="DocPath = '/about'">/about</button>
+    </div>
+    <div class="result">
+        <span class="caption">CURRENT PAGES</span>
+        <p>Admin: <code>{{Path}}</code> · Docs: <code>{{DocPath}}</code> · Last clicked: <code>{{LastClick || 'nothing yet'}}</code></p>
+    </div>
+</section>
