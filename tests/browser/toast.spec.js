@@ -28,7 +28,8 @@ test('the example shows toasts in the corners of the browser window, not its fra
         const css = getComputedStyle(element), accent = getComputedStyle(element.querySelector('.afx-toast-accent'));
         return { background: css.backgroundColor, radius: css.borderTopLeftRadius, accent: accent.backgroundColor, accentWidth: accent.width, width: element.getBoundingClientRect().width };
     });
-    expect(style).toMatchObject({ background: 'rgb(68, 39, 38)', radius: '8px', accent: 'rgb(255, 153, 164)', accentWidth: '4px' });
+    // The site's examples/radii.css themes --afx-toast-radius to --site-radius (6px) over the library's 8px default.
+    expect(style).toMatchObject({ background: 'rgb(68, 39, 38)', radius: '6px', accent: 'rgb(255, 153, 164)', accentWidth: '4px' });
     expect(style.width).toBeGreaterThanOrEqual(300);
     expect(style.width).toBeLessThanOrEqual(380);
     expect(await corners(card)).toMatchObject({ top: 16, right: 16 });

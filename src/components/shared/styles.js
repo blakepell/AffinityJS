@@ -7,6 +7,10 @@
  *     :root { --afx-accent: #0f766e; --afx-radius: 4px; }
  *
  * Colours follow the page's `color-scheme` (light or dark) through light-dark().
+ *
+ * A theme bridge maps the tokens onto a CSS framework's own variables. It is opted in with
+ * an attribute on <html> or any container, for example data-afx-theme="bootstrap".
+ * Bridges only set --afx-* tokens: no control rule may depend on a bridge.
  */
 export const ComponentStyles = `
 :where(:root) {
@@ -68,6 +72,42 @@ export const ComponentStyles = `
         --afx-mega-badge-foreground: light-dark(#15803d, #4ade80);
         --afx-mega-badge-background: light-dark(#dcfce7, #052e16);
     }
+}
+
+/*
+ * Bootstrap theme bridge (Bootstrap 5.3): data-afx-theme="bootstrap" on <html> or a container.
+ * The controls keep their shapes and take Bootstrap's colours and radius, following a custom
+ * Bootstrap theme and data-bs-theme="dark". The tokens are declared again under every nested
+ * [data-bs-theme], because a custom property takes its var() values where it is declared.
+ * When a new token is added above, map it here too.
+ */
+:where([data-afx-theme=bootstrap], [data-afx-theme=bootstrap] [data-bs-theme]) {
+    --afx-accent: var(--bs-primary, #0d6efd);
+    --afx-text: var(--bs-body-color, #212529);
+    --afx-muted: var(--bs-secondary-color, #6c757d);
+    --afx-placeholder: var(--bs-secondary-color, #6c757d);
+    --afx-border: var(--bs-border-color, #dee2e6);
+    --afx-border-strong: color-mix(in srgb, var(--bs-border-color, #dee2e6), var(--bs-body-color, #212529) 25%);
+    --afx-surface: var(--bs-body-bg, #fff);
+    --afx-surface-subtle: var(--bs-tertiary-bg, #f8f9fa);
+    --afx-danger: var(--bs-form-invalid-color, var(--bs-danger, #dc3545));
+    --afx-warning: var(--bs-warning-text-emphasis, #664d03);
+    --afx-radius: var(--bs-border-radius, .375rem);
+    --afx-shadow: var(--bs-box-shadow, 0 .5rem 1rem rgb(0 0 0 / .15));
+    --afx-pill-info-foreground: var(--bs-primary-text-emphasis, #052c65);
+    --afx-pill-info-background: var(--bs-primary-bg-subtle, #cfe2ff);
+    --afx-pill-warning-foreground: var(--bs-warning-text-emphasis, #664d03);
+    --afx-pill-warning-background: var(--bs-warning-bg-subtle, #fff3cd);
+    --afx-pill-error-foreground: var(--bs-danger-text-emphasis, #58151c);
+    --afx-pill-error-background: var(--bs-danger-bg-subtle, #f8d7da);
+    --afx-pill-critical-foreground: #fff;
+    --afx-pill-critical-background: var(--bs-danger, #dc3545);
+    --afx-pill-debug-foreground: var(--bs-secondary-text-emphasis, #2b2f32);
+    --afx-pill-debug-background: var(--bs-secondary-bg-subtle, #e2e3e5);
+    --afx-badge-background: var(--bs-danger, #dc3545);
+    --afx-badge-foreground: #fff;
+    --afx-mega-badge-foreground: var(--bs-success-text-emphasis, #0a3622);
+    --afx-mega-badge-background: var(--bs-success-bg-subtle, #d1e7dd);
 }
 
 
@@ -190,7 +230,7 @@ export const ComponentStyles = `
 .afx-mega-badge { display: inline-block; margin-inline-start: .5em; padding: .125em .5em; border-radius: 999px; background: var(--afx-mega-badge-background); color: var(--afx-mega-badge-foreground); font-size: .72em; font-weight: 600; line-height: 1.4; vertical-align: .1em; }
 .afx-mega .afx-mega-header { margin: .625em .625em .25em; padding: 0; color: var(--afx-muted); font-size: .75em; font-weight: 600; letter-spacing: .05em; line-height: 1.4; text-transform: uppercase; break-after: avoid; }
 .afx-mega .afx-mega-content > :first-child > .afx-mega-header, .afx-mega .afx-mega-content > .afx-mega-header:first-child, .afx-mega .afx-mega-content > :first-child > .afx-mega-group > .afx-mega-header { margin-top: .25em; }
-.afx-mega .afx-mega-separator { height: 0; margin: .375em .625em; border: 0; border-top: 1px solid var(--afx-border); break-after: avoid; }
+.afx-mega .afx-mega-separator { height: 0; margin: .375em .625em; border: 0; border-top: 1px solid var(--afx-border); opacity: 1; break-after: avoid; }
 
 /* Not enough room for the labels: icons only, the label kept for screen readers. */
 .afx-mega-icons .afx-mega-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -305,7 +345,7 @@ export const ComponentStyles = `
 .afx .afx-options { max-height: 15em; padding: .25em; overflow: auto; overscroll-behavior: contain; }
 .afx .afx-option { display: flex; align-items: center; gap: .625em; margin: 0; padding: .4375em .625em; border-radius: calc(var(--afx-radius) - 2px); color: var(--afx-text); font: inherit; font-size: .9375em; font-weight: 400; line-height: 1.4; cursor: pointer; user-select: none; }
 .afx .afx-option:hover { background: var(--afx-surface-subtle); }
-.afx .afx-check { flex: none; width: 1.0625em; height: 1.0625em; margin: 0; accent-color: var(--afx-accent); cursor: pointer; }
+.afx .afx-check { flex: none; width: 1.0625em; height: 1.0625em; margin: 0; font: inherit; accent-color: var(--afx-accent); cursor: pointer; }
 .afx .afx-check:focus-visible { outline: 2px solid var(--afx-accent); outline-offset: 2px; }
 .afx .afx-empty { margin: 0; padding: .75em; color: var(--afx-muted); font-size: .875em; text-align: center; }
 
@@ -388,7 +428,7 @@ export const ComponentStyles = `
 .afx .afx-table-step:focus { border-color: var(--afx-accent); outline: 2px solid var(--afx-accent); outline-offset: 1px; }
 .afx .afx-table-step:disabled { border-color: var(--afx-border); background: var(--afx-surface); color: var(--afx-muted); opacity: .5; cursor: default; }
 .afx .afx-table-scroll { overflow-x: auto; border: 1px solid var(--afx-border); border-radius: calc(var(--afx-radius) + 2px); background: var(--afx-surface); }
-.afx .afx-table-grid { width: 100%; margin: 0; border: 0; border-collapse: collapse; border-spacing: 0; color: var(--afx-text); font: inherit; font-size: .9375em; line-height: 1.4; text-align: start; }
+.afx .afx-table-grid { width: 100%; margin: 0; border: 0; border-collapse: collapse; caption-side: top; border-spacing: 0; color: var(--afx-text); font: inherit; font-size: .9375em; line-height: 1.4; text-align: start; }
 .afx .afx-table-caption { caption-side: top; padding: .625em .875em; border-bottom: 1px solid var(--afx-border); color: var(--afx-text); font-weight: 600; text-align: start; }
 .afx .afx-table-grid th { padding: 0; border: 0; background: var(--afx-surface-subtle); font-weight: 600; text-align: start; white-space: nowrap; }
 .afx .afx-table-grid td { padding: .5em .875em; border: 0; border-top: 1px solid color-mix(in srgb, var(--afx-border) 60%, transparent); text-align: start; vertical-align: top; overflow-wrap: break-word; }
@@ -475,7 +515,7 @@ export const ComponentStyles = `
 .afx .afx-menu-item-icon:not([style*="--afx-icon"]) { background: transparent; }
 .afx .afx-menu:not(.afx-menu-iconic) .afx-menu-item-icon { display: none; }
 .afx .afx-menu-item-text { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-.afx .afx-menu-separator { display: block; height: 1px; margin: .3125em -.3125em; padding: 0; border: 0; background: var(--afx-border); }
+.afx .afx-menu-separator { display: block; height: 1px; margin: .3125em -.3125em; padding: 0; border: 0; background: var(--afx-border); color: inherit; opacity: 1; }
 .afx .afx-menu-header { padding: .625em .75em .25em; color: var(--afx-muted); font-size: .75em; font-weight: 600; letter-spacing: .05em; line-height: 1.4; text-transform: uppercase; user-select: none; }
 .afx .afx-menu-entry:first-child .afx-menu-header { padding-top: .375em; }
 @media (forced-colors: active) {
@@ -641,6 +681,7 @@ export const ComponentStyles = `
 
 /* Expandable: the whole header toggles, the chevron button carries the keyboard focus and the state. */
 .afx-settings-toggle { grid-area: toggle; display: inline-grid; place-items: center; width: 2em; height: 2em; margin: -.25em -.25em -.25em .5em; padding: 0; border: 0; border-radius: calc(var(--afx-radius) - 2px); outline: 0; background: transparent; box-shadow: none; color: var(--afx-muted); font: inherit; line-height: 1; cursor: inherit; appearance: none; }
+button.afx-settings-toggle { appearance: none; }
 .afx-settings-toggle:hover { background: transparent; }
 .afx-settings-toggle:disabled { background: transparent; opacity: 1; cursor: inherit; }
 .afx-settings-toggle svg { width: 1em; height: 1em; transition: transform var(--afx-settings-duration) ease; }
@@ -703,6 +744,8 @@ export const ComponentStyles = `
 .afx-dialog-message:only-child { margin-top: .125em; color: var(--afx-text); font-size: 1em; }
 .afx-dialog-footer { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .5em; padding: .875em 1.5em; border-top: 1px solid var(--afx-border); background: var(--afx-surface-subtle); }
 .afx-dialog-button { display: inline-flex; align-items: center; justify-content: center; min-height: 2.375em; margin: 0; padding: .5em 1.125em; border: 1px solid var(--afx-border-strong); border-radius: var(--afx-radius); outline: 0; background: var(--afx-surface); box-shadow: none; color: var(--afx-text); font: inherit; font-size: .875em; font-weight: 600; line-height: 1.25; cursor: pointer; appearance: none; transition: background-color .12s ease, border-color .12s ease, box-shadow .12s ease; }
+/* Bootstrap's [type=button] rule ties with one class and comes later: the element name outranks it. */
+button.afx-dialog-button { appearance: none; }
 .afx-dialog-button:hover { background: var(--afx-surface-subtle); }
 .afx-dialog-button:focus { border-color: var(--afx-accent); outline: 2px solid var(--afx-accent); outline-offset: 2px; }
 .afx-dialog-confirm { border-color: var(--afx-accent); background: var(--afx-accent); color: var(--afx-surface); }

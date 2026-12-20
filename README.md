@@ -1088,6 +1088,45 @@ The components add one `<style data-affinity-styles>` element to the document wh
 
 The tags are block elements that fill their container; set width and spacing on the tag itself. A page whose Content Security Policy forbids inline styles can link the stylesheet instead: `npm run build` writes `build/affinity.css`, and a `<link rel="stylesheet" href="affinity.css" data-affinity-styles>` in the page stops the components from injecting their own. The same text is exported as `ComponentStyles`.
 
+### CSS frameworks (Tailwind, Bootstrap)
+
+The components do not depend on a CSS framework. They render their own `afx-` prefixed classes and carry their own stylesheet, so the same build works on a plain page, a Tailwind page and a Bootstrap page. Their look does not change with the framework, apart from text that inherits the page's font.
+
+On a Bootstrap 5.3 site, the controls keep their own palette by default. To have them take the site's Bootstrap theme instead, opt in with one attribute on `<html>`, `<body>` or any container:
+
+```html
+<html lang="en" data-afx-theme="bootstrap">
+```
+
+The controls keep their shapes and spacing, and take their accent, text, border, surface, danger, warning and pill colors, radius and popup shadow from Bootstrap's `--bs-*` variables. A custom Bootstrap theme (a different `--bs-primary`, for example) carries over, and `data-bs-theme="dark"`, on the page or a nested container, switches them to Bootstrap's dark colors. Shields and toasts keep their own colors. A page's own `--afx-*` properties still win over the bridge. Outside an opted-in element, the controls keep their default palette, so one page can mix the two.
+
+`/examples/bootstrap.html?ex=tabcontrol` shows any gallery example on a Bootstrap page. Its checkboxes switch Bootstrap, the theme bridge and dark mode on and off.
+
+#### Rules for new controls
+
+Each new control has to follow these rules to look the same on every page:
+
+1. **One stylesheet.** All control CSS goes in `ComponentStyles` (`src/components/shared/styles.js`), under the control's own root class. Do not write a framework-specific copy of a control or of its CSS.
+2. **Prefixed classes only.** Every class in a template starts with `afx-`. Bootstrap and Tailwind own names such as `active`, `show`, `collapse`, `btn`, `badge` and `hidden`.
+3. **Tokens, not literal colors.** Colors, radius and shadow come from `--afx-*` properties. A new shared token gets a default in the `:where(:root)` block (with a `light-dark()` value) and a mapping in the Bootstrap theme bridge just below it.
+4. **Style every element the template renders.** Bootstrap's Reboot and Tailwind's preflight restyle bare elements, and the framework's stylesheet loads after ours, so it wins any tie. Reach each element with a selector stronger than one class: `.afx .afx-name` (most controls) or `button.afx-name`. A lone `.afx-name` ties with Reboot's `[type=button]` and loses. Set every property those resets touch:
+
+   | Element | Set explicitly |
+   | --- | --- |
+   | `button`, `input`, `select`, `textarea` | `margin`, `padding`, `border`, `border-radius`, `background`, `color`, `font: inherit` (or a `font-size`), `line-height`, `appearance` |
+   | `a` | `color`, `text-decoration` |
+   | `h1`–`h6`, `p` | `margin`, `font-size`, `font-weight`, `line-height` |
+   | `ul`, `ol` | `margin`, `padding`, `list-style` |
+   | `hr` | `margin`, `border`, `height`, `color`, `opacity: 1` |
+   | `table`, `caption`, `th` | `border-collapse`, `caption-side`, `text-align` |
+   | `label` | `display`, `margin` |
+   | `img`, `svg` | `display`, `vertical-align` (or place them in a flex container) |
+   | `dialog` | `margin`, `padding`, `border`, `color`, `background`, `max-width`, `max-height` |
+
+   Content that a page puts in a slot is the page's, and follows the page's styles.
+5. **Don't show `[hidden]` elements.** Bootstrap hides them with `display: none !important`. Use `[hidden]` only to hide.
+6. **Test on Bootstrap.** Add the control's gallery example to the list in `examples/bootstrap.html` and `tests/browser/bootstrap.spec.js`. That spec compares every element inside the controls between a plain page and a Bootstrap page, and fails on any difference.
+
 ### Writing your own field
 
 `Field` and `InputField` are exported for controls that should share this layout and behavior. A typed input only describes how text and value convert; `CurrencyBox` is a few field defaults on top of `NumberBox`.

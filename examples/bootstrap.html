@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>AffinityJS on Bootstrap</title>
+    <!--
+        Shows a gallery example on a Bootstrap 5.3 page, to check that the controls look the same
+        there as on a plain page. Query parameters:
+            ex=tabcontrol   the gallery example to show (examples/gallery/<ex>.html and .js)
+            bs=0            leave Bootstrap out (the plain page to compare against)
+            bridge=1        opt in to the Bootstrap theme bridge (the controls take Bootstrap's colours)
+            dark=1          Bootstrap's dark theme (data-bs-theme="dark")
+    -->
+    <script>
+        (function () {
+            var query = new URLSearchParams(location.search);
+            var root = document.documentElement;
+            if (query.get('bs') !== '0') document.write('<link rel="stylesheet" href="/examples/vendor/bootstrap.min.css">');
+            if (query.get('bridge') === '1') root.setAttribute('data-afx-theme', 'bootstrap');
+            if (query.get('dark') === '1') root.setAttribute('data-bs-theme', 'dark');
+            // A plain page has no colour-scheme of its own; Bootstrap's dark theme sets one.
+            else if (query.get('bs') === '0') root.style.colorScheme = 'light';
+            // Without Bootstrap, give the page the body font, line height and box sizing that
+            // Bootstrap (and Tailwind's preflight) give it, so only Bootstrap's element rules differ.
+            if (query.get('bs') === '0') root.classList.add('harness-plain');
+        })();
+    </script>
+    <style>
+        [x-cloak] { display: none !important; }
+        .harness-plain *, .harness-plain *::before, .harness-plain *::after { box-sizing: border-box; }
+        .harness-plain body { margin: 0; color: #212529; background: #fff; font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", "Liberation Sans", Arial, sans-serif; font-size: 1rem; font-weight: 400; line-height: 1.5; }
+        body { padding: 1.5rem; }
+        .harness-bar { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid #8884; font: 14px system-ui, sans-serif; }
+        .harness-bar select { width: auto; }
+        text-box, number-box, currency-box, masked-text-box, multi-select, multi-column-combo-box { display: block; max-width: 32rem; margin: 0 0 1rem; }
+        .actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin: .8rem 0; }
+        .columns { display: flex; flex-wrap: wrap; gap: 1rem; }
+    </style>
+</head>
+<body>
+    <form class="harness-bar" id="harness">
+        <label>Example
+            <select name="ex" id="harness-example"></select>
+        </label>
+        <label><input type="checkbox" name="bs" value="1" id="harness-bs"> Bootstrap</label>
+        <label><input type="checkbox" name="bridge" value="1" id="harness-bridge"> Bootstrap theme</label>
+        <label><input type="checkbox" name="dark" value="1" id="harness-dark"> Dark</label>
+    </form>
+    <div id="harness-example-host"></div>
+    <script type="module">
+        const examples = ['badgelabel', 'combobox', 'currencybox', 'datatable', 'datepicker', 'daterange', 'drawer', 'dropdownbutton',
+            'filter', 'forms', 'gravatar', 'maskedtextbox', 'megamenu', 'multiselect', 'numberbox', 'pill', 'settingsitem', 'shield',
+            'tabcontrol', 'textbox', 'timepicker', 'toast'];
+        const query = new URLSearchParams(location.search);
+        const example = examples.includes(query.get('ex')) ? query.get('ex') : 'tabcontrol';
+
+        // The bar: changing anything reloads the page with the new query.
+        const form = document.getElementById('harness');
+        const select = document.getElementById('harness-example');
+        for (const name of examples) select.add(new Option(name, name, false, name === example));
+        document.getElementById('harness-bs').checked = query.get('bs') !== '0';
+        document.getElementById('harness-bridge').checked = query.get('bridge') === '1';
+        document.getElementById('harness-dark').checked = query.get('dark') === '1';
+        form.addEventListener('change', () => {
+            const next = new URLSearchParams({ ex: select.value, bs: form.bs.checked ? '1' : '0' });
+            if (form.bridge.checked) next.set('bridge', '1');
+            if (form.dark.checked) next.set('dark', '1');
+            location.search = next.toString();
+        });
+
+        const html = await (await fetch(`/examples/gallery/${example}.html`)).text();
+        const host = document.getElementById('harness-example-host');
+        host.innerHTML = html;
+        // Mark what the page wrote, so a test can tell it from what the controls render: markup a
+        // page slots into a control follows the page's styles, and is not the control's to keep.
+        for (const element of host.querySelectorAll('*')) element.setAttribute('data-page', '');
+        await import(`/examples/gallery/${example}.js`);
+        document.body.setAttribute('data-harness-ready', '');
+    </script>
+</body>
+</html>
