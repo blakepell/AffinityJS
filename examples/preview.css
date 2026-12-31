@@ -67,3 +67,7 @@ mega-menu{display:block}
 html[data-theme=dark] .mega-frame{border-color:#ffffff1a;background:#101828}
 html[data-theme=dark] .mega-page{background:#0b101c}
 html[data-theme=dark] .mega-avatar{background:#ffffff1a;color:#d1d5dc}
+
+/* Carousel example */
+.sample-slide { display: grid; place-items: center; width: 100%; height: clamp(14rem, 42vw, 26rem); color: white; font-size: clamp(1.25rem, 4vw, 2.5rem); font-weight: 600; }
+.afx-carousel-dialog .sample-slide { height: 70vh; }

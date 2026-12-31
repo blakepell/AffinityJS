@@ -6,7 +6,7 @@ import { test, expect } from '@playwright/test';
 // computed styles of every element the controls render are compared.
 //
 // When you add a control, add its gallery example here and to examples/bootstrap.html.
-const examples = ['badgelabel', 'combobox', 'currencybox', 'datatable', 'datepicker', 'daterange', 'drawer', 'dropdownbutton',
+const examples = ['badgelabel', 'carousel', 'combobox', 'currencybox', 'datatable', 'datepicker', 'daterange', 'drawer', 'dropdownbutton',
     'gravatar', 'maskedtextbox', 'megamenu', 'multiselect', 'numberbox', 'pill', 'settingsitem', 'shield', 'tabcontrol', 'textbox',
     'timepicker', 'toast'];
 

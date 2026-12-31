@@ -373,6 +373,7 @@ Importing `affinity.js` registers these form controls and display components. Th
 | `<pill-control>` | `Pill` | None (display only) |
 | `<badge-label>` | `BadgeLabel` | None (display only) |
 | `<shield-badge>` | `Shield` | None (display only) |
+| `<carousel-control>` | `Carousel` | — |
 | `<tab-control>` / `<tab-item>` | `TabControl` / `TabItem` | String, the selected tab's name |
 | `<mega-menu>` / `<mega-menu-item>` | `MegaMenu` / `MegaMenuItem` | None (navigation) |
 | `<drawer-panel>` | `Drawer` | Boolean, whether it is open |
@@ -553,6 +554,28 @@ A magnifier, a watermark while empty, and a clear button once there is text. `Va
 ```
 
 A GitHub-style badge: a label on the left joined to a value on the right, ported from the Mosaic WPF `Shield`. `Label` and `Value` are text. Markup between the tags (an icon, a link, bound text) is [slotted](#slots) into the right side in place of `Value`. `LabelBackground` and `LabelForeground` colour the left side, `ValueBackground` and `ValueForeground` the right, with any CSS colour or theme variable; blank uses `--afx-shield-label-background` (`#555`), `--afx-shield-label-foreground` (white), `--afx-shield-value-background` (CornflowerBlue, `#6495ed`) and `--afx-shield-value-foreground` (white). `CornerRadius` (pixels, default `2`) rounds only the four outer corners; the join stays square. With no label, the value is shown alone and rounded all round. `Shield` is exported from `affinity.js`.
+
+### Carousel
+
+Each direct child element is one slide. Use images with descriptive alt text or wrap
+each slide's content in a single element.
+
+```html
+<carousel-control id="screens" aria-label="Product screenshots" interval="5000">
+    <img src="overview.png" alt="Project overview">
+    <img src="details.png" alt="Project details">
+</carousel-control>
+```
+
+The carousel stays on the selected slide by default. Add `auto-rotate` to advance
+every `interval` milliseconds (default 5000). Manual navigation restarts the interval.
+Bind `auto-rotate="{{Rotate}}"` to a checkbox to let readers pause.
+
+Call `App.GetInstance(document.getElementById('screens')).Show()` to open the current
+slide in a modal. Close it with Escape, the backdrop, the close button or `Hide()`.
+Add `overlay` to the tag to keep the carousel hidden and paused between openings.
+Use `Previous()`, `Next()`, `Select(index)` and the zero-based `SelectedIndex`
+to navigate from code.
 
 ### Tab control
 

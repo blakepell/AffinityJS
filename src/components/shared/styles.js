@@ -138,6 +138,27 @@ export const ComponentStyles = `
 .afx-shield-value a { color: inherit; }
 @media (forced-colors: active) { .afx-shield { outline: 1px solid CanvasText; } }
 
+carousel-control { display: block; min-width: 0; }
+.afx-carousel-dialog { width: min(92vw, 80rem); max-width: none; max-height: 92vh; margin: auto; padding: 0; border: 0; border-radius: var(--afx-radius); background: var(--afx-surface); box-shadow: var(--afx-shadow); }
+.afx-carousel-dialog::backdrop { background: rgb(9 15 30 / .72); }
+.afx-carousel { position: relative; overflow: hidden; border-radius: var(--afx-radius); background: var(--afx-surface-subtle); color: var(--afx-text); }
+.afx-carousel-slides { display: grid; place-items: center; min-height: 10rem; }
+.afx-carousel-slides > img { max-width: 100%; max-height: 82vh; object-fit: contain; }
+.afx-carousel[hidden], .afx-carousel > [hidden], .afx-carousel-slides > [hidden] { display: none; }
+.afx-carousel > button, .afx-carousel-dots > button { display: grid; place-items: center; margin: 0; padding: 0; border: 0; border-radius: 50%; font: inherit; color: white; cursor: pointer; }
+.afx-carousel > button { position: absolute; width: 2.5rem; height: 2.5rem; background: rgb(15 23 42 / .65); }
+.afx-carousel > button:hover { background: rgb(15 23 42 / .9); }
+.afx-carousel > button:focus-visible, .afx-carousel-dots > button:focus-visible { outline: 2px solid white; outline-offset: -3px; }
+.afx-carousel-prev, .afx-carousel-next { top: 50%; transform: translateY(-50%); }
+.afx-carousel-prev { left: .75rem; }
+.afx-carousel-next, .afx-carousel-close { right: .75rem; }
+.afx-carousel-close { top: .75rem; }
+.afx-carousel-dots { position: absolute; bottom: .75rem; left: 50%; transform: translateX(-50%); display: flex; flex-wrap: wrap; justify-content: center; width: max-content; max-width: 90%; padding: 2px 5px; border-radius: 1rem; background: rgb(15 23 42 / .65); }
+.afx-carousel-dots > button { width: 24px; height: 24px; background: transparent; }
+.afx-carousel-dot::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; opacity: .5; }
+.afx-carousel-dot:hover::before, .afx-carousel-dot[aria-current]::before { opacity: 1; }
+.afx-carousel-dot[aria-current]::before { width: 10px; height: 10px; }
+
 /*
  * Tab control: muted tabs on a line, the selected one in the accent colour with an accent
  * underline, and an end slot at the right of the same line. The selectors outrank a page's bare

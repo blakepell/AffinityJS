@@ -1,0 +1,14 @@
+<section id="app" x-cloak>
+    <carousel-control aria-label="Sample slides" auto-rotate="{{Rotate}}" interval="{{Seconds * 1000}}">
+        <div class="sample-slide" style="background: linear-gradient(120deg, #173766, #3765ae)">First Slide</div>
+        <div class="sample-slide" style="background: linear-gradient(120deg, #164b49, #107e74)">Second Slide</div>
+        <div class="sample-slide" style="background: linear-gradient(120deg, #492d72, #8050aa)">Third Slide</div>
+    </carousel-control>
+    <div class="actions">
+        <button type="button" @click="Expand()">Open overlay</button>
+        <label class="check-option"><input type="checkbox" x-model="Rotate"> Auto-rotate</label>
+    </div>
+    <label>Seconds per slide
+        <input type="number" min="1" step="1" x-model="Seconds">
+    </label>
+</section>

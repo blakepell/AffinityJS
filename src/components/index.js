@@ -1,4 +1,6 @@
 import { App } from '../core.js';
+import { Carousel } from './carousel/carousel.js';
+export { Carousel };
 import { Pill } from './pill/pill.js';
 export { Pill };
 import { TextBox } from './text-box/text-box.js';
@@ -28,6 +30,7 @@ export { InputField, inputTemplate, inputAttributes } from './shared/input-field
 export { ComponentStyles } from './shared/styles.js';
 export { TextBox, NumberBox, CurrencyBox, DatePicker, DateRange, TimePicker, MaskedTextBox, Masks, SearchBox, MultiSelect, MultiColumnComboBox, Gravatar, gravatarHash, DataTable, BadgeLabel, formatBadgeCount, Drawer, DropdownButton, formatUrl, SettingsItem, SettingsRow, SettingsGroup, Shield, TabControl, TabItem, MegaMenu, MegaMenuItem };
 
+App.RegisterComponent('carousel-control', Carousel);
 App.RegisterComponent('text-box', TextBox);
 App.RegisterComponent('number-box', NumberBox);
 App.RegisterComponent('currency-box', CurrencyBox);
